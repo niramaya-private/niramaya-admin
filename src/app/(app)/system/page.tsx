@@ -1,37 +1,61 @@
 "use client";
 import { useState } from "react";
 import { useApi } from "@/lib/use-api";
-import { Button, Chip, ErrorNote, Loading, Notice, PageHeader, Panel, Status, Table, Td, clock } from "@/components/ui";
+import { Button } from "@/components/shadcn/button";
+import { Callout, LedgerRow, Notice, PageHeader, Panel, SectionLabel, Skeleton } from "@/components/app/primitives";
+import { Chip, Status } from "@/components/app/chip";
+import { Facts } from "@/components/app/drawer";
+import { Icon } from "@/components/app/icons";
+import { clock } from "@/components/app/format";
 import { errText, t } from "@/i18n";
 
 type Sys = { version: string; env: string; postgres: string; neo4j: string; storage: string; providers: Record<string, boolean | string> };
 
 export default function System() {
-  const { data, error, reload, loading } = useApi<Sys>("/api/admin/system");
+  const { data, error, reload, fetching } = useApi<Sys>("/api/admin/system");
   const [at, setAt] = useState(() => new Date().toISOString());
-  if (error) return <><PageHeader title={t("system.title")} /><ErrorNote message={errText(error)} onRetry={reload} /></>;
-  if (!data) return <><PageHeader title={t("system.title")} /><Loading rows={5} /></>;
+  if (error) return <><PageHeader title={t("system.title")} /><Notice title={errText(error)} body={t("common.nothing_lost")} onRetry={reload} /></>;
+  if (!data) return <><PageHeader title={t("system.title")} /><Skeleton className="h-[240px] w-full rounded-panel opacity-30" /></>;
   const svc = [["Postgres", data.postgres], ["Neo4j", data.neo4j], [t("system.storage"), data.storage]] as const;
   const up = svc.filter(([, s]) => s === "up").length;
   const label = (s: string) => (s === "up" ? "ok" : s.startsWith("down") ? "down" : "unchecked");
+  const allUp = up === svc.length;
   return (
     <>
-      <PageHeader title={t("system.title")} sub={t("system.sub")} action={<Button variant="primary" icon="refresh" disabled={loading} onClick={() => { void reload(); setAt(new Date().toISOString()); }}>{t("system.check")}</Button>} />
-      <div style={{ marginBottom: 16 }}><Notice tone={up === svc.length ? "neem" : "check"} icon={up === svc.length ? "check" : "alert"} title={t("system.answer", { a: up, b: svc.length })}>{t("system.notice_sub")}</Notice></div>
-      <div className="cols2" style={{ gridTemplateColumns: "1.4fr 1fr" }}>
-        <Panel title={t("system.services")} tight>
-          <Table caption={t("system.services")} head={[t("system.service"), t("common.status"), t("system.detail"), t("system.last_check")]}>
-            {svc.map(([n, s]) => <tr key={n}><Td>{n}</Td><Td>{label(s) === "ok" ? <Status s="active" label={t("system.up")} /> : label(s) === "down" ? <Chip tone="stop" icon="alert">{t("system.down")}</Chip> : <Status s="not_checked" label={t("status.not_checked")} />}</Td><Td className="mono muted">{s === "up" ? "-" : s}</Td><Td className="mono muted">{clock(at)}</Td></tr>)}
-          </Table>
+      <PageHeader
+        title={t("system.title")}
+        sub={t("system.sub")}
+        actions={<Button busy={fetching} onClick={() => { reload(); setAt(new Date().toISOString()); }}><Icon name="refresh" size={15} />{t("system.check")}</Button>}
+      />
+      <Callout className="mb-22" tone={allUp ? "quiet" : "risk"} icon={allUp ? "check" : "alert"} title={t("system.answer", { a: up, b: svc.length })}>{t("system.notice_sub")}</Callout>
+      <div className="grid items-start gap-22 lg:grid-cols-[1.4fr_1fr]">
+        <Panel>
+          <SectionLabel>{t("system.services")}</SectionLabel>
+          <ul className="m-0 mt-6 list-none p-0">
+            {svc.map(([n, s]) => (
+              <LedgerRow key={n} label={<span><b className="font-semibold">{n}</b>{s !== "up" ? <span className="ml-8 font-num text-caption text-dim-2">{s}</span> : null}</span>}>
+                <span className="font-num text-caption text-dim-2">{clock(at)}</span>
+                {label(s) === "ok" ? <Status s="active" label={t("system.up")} /> : label(s) === "down" ? <Chip tone="stop" icon="alert">{t("system.down")}</Chip> : <Status s="not_checked" label={t("status.not_checked")} />}
+              </LedgerRow>
+            ))}
+          </ul>
         </Panel>
-        <div className="stack">
-          <Panel title={t("system.providers")} footer={t("system.keys_note")} tight>
-            <Table caption={t("system.providers")} head={[t("system.provider"), t("common.status")]}>
-              {Object.entries(data.providers).map(([n, s]) => <tr key={n}><Td>{n === "tts" ? "TTS" : n.charAt(0).toUpperCase() + n.slice(1)}</Td>
-                <Td>{typeof s === "boolean" ? (s ? <Status s="active" label={t("system.on")} /> : <Chip tone="draft" icon="pencil">{t("system.offline_fake")}</Chip>) : <Chip tone="off">{s}</Chip>}</Td></tr>)}
-            </Table>
+        <div className="flex flex-col gap-22">
+          <Panel>
+            <SectionLabel>{t("system.providers")}</SectionLabel>
+            <ul className="m-0 mt-6 list-none p-0">
+              {Object.entries(data.providers).map(([n, s]) => (
+                <LedgerRow key={n} label={n === "tts" ? "TTS" : n.charAt(0).toUpperCase() + n.slice(1)}>
+                  {typeof s === "boolean" ? (s ? <Status s="active" label={t("system.on")} /> : <Chip tone="draft" icon="pencil">{t("system.offline_fake")}</Chip>) : <Chip tone="off">{s}</Chip>}
+                </LedgerRow>
+              ))}
+            </ul>
+            <p className="m-0 mt-14 text-caption text-dim-2">{t("system.keys_note")}</p>
           </Panel>
-          <Panel title={t("system.build")}><dl className="dl" style={{ gridTemplateColumns: "100px 1fr" }}><dt>{t("system.version_k")}</dt><dd className="mono">{data.version}</dd><dt>{t("system.env")}</dt><dd className="mono">{data.env}</dd><dt>{t("system.console")}</dt><dd className="mono">{process.env.NEXT_PUBLIC_APP_VERSION}</dd></dl></Panel>
+          <Panel>
+            <SectionLabel>{t("system.build")}</SectionLabel>
+            <Facts className="mt-14" items={[{ label: t("system.version_k"), value: <span className="font-num text-caption">{data.version}</span> }, { label: t("system.env"), value: <span className="font-num text-caption">{data.env}</span> }, { label: t("system.console"), value: <span className="font-num text-caption">{process.env.NEXT_PUBLIC_APP_VERSION}</span> }]} />
+          </Panel>
         </div>
       </div>
     </>

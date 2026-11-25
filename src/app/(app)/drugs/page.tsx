@@ -1,13 +1,23 @@
 "use client";
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import { api } from "@/lib/api";
 import { useApi } from "@/lib/use-api";
-import { Chip, ErrorNote, Loading, Notice, PageHeader, Panel, Table, Td, Button, when } from "@/components/ui";
+import { Button } from "@/components/shadcn/button";
+import { Input } from "@/components/shadcn/input";
+import { Bar, Callout, Notice, PageHeader, Panel, SectionLabel, Skeleton } from "@/components/app/primitives";
+import { Chip } from "@/components/app/chip";
+import { Facts } from "@/components/app/drawer";
+import { Icon } from "@/components/app/icons";
+import { DataTable, type DataTableColumn } from "@/components/app/data-table";
+import { when } from "@/components/app/format";
 import { errText, t } from "@/i18n";
 
-type Cov = { curated: { drugs: number; interaction_rules: number; status: string }; brands: number; ingredients: number; interaction_pairs: number; pairs_by_severity: Record<string, number>;
-  imports: { id: number; kind: string; source: string; licence: string; attribution: string; rows: number; status: string; imported_at: string; file_sha256: string }[]; note: string };
+type Cov = {
+  curated: { drugs: number; interaction_rules: number; status: string }; brands: number; ingredients: number; interaction_pairs: number; pairs_by_severity: Record<string, number>;
+  imports: { id: number; kind: string; source: string; licence: string; attribution: string; rows: number; status: string; imported_at: string; file_sha256: string }[]; note: string;
+};
 type Look = { curated: string | null; resolution: { via: string; ingredients: string[]; agreement: number } | null; brands: { brand: string; manufacturer: string | null; price_inr: number | null; discontinued: boolean; ingredients: string[] }[] };
+type Imp = Cov["imports"][number];
 const n = (x: number) => x.toLocaleString("en-IN");
 
 export default function Drugs() {
@@ -17,54 +27,104 @@ export default function Drugs() {
   const [asked, setAsked] = useState("");
   const [err, setErr] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
-  const look = async () => { setErr(null); setBusy(true); try { setRes((await api<Look>(`/api/admin/drugs/lookup?q=${encodeURIComponent(q)}`)).data); setAsked(q); } catch (e) { setErr(errText(e)); setRes(null); } finally { setBusy(false); } };
-  if (cov.error) return <><PageHeader title={t("drugs.title")} /><ErrorNote message={errText(cov.error)} onRetry={cov.reload} /></>;
-  if (!cov.data) return <><PageHeader title={t("drugs.title")} /><Loading rows={6} /></>;
+  const look = async () => {
+    setErr(null);
+    setBusy(true);
+    try {
+      setRes((await api<Look>(`/api/admin/drugs/lookup?q=${encodeURIComponent(q)}`)).data);
+      setAsked(q);
+    } catch (e) {
+      setErr(errText(e));
+      setRes(null);
+    } finally {
+      setBusy(false);
+    }
+  };
+  const importColumns = useMemo<DataTableColumn<Imp>[]>(
+    () => [
+      { id: "source", header: t("drugs.source"), accessorFn: (i) => i.source, enableHiding: false, cell: ({ row }) => <span>{row.original.source} <span className="font-num text-caption text-dim-2">{when(row.original.imported_at)}</span></span>, meta: { priority: 1, label: t("drugs.source") } },
+      { id: "hash", header: t("drugs.file_hash"), enableSorting: false, cell: ({ row }) => <span className="font-num text-caption text-dim-2">{row.original.file_sha256.slice(0, 12)}</span>, meta: { hideBelow: "md", label: t("drugs.file_hash") } },
+      { id: "rows", header: t("drugs.rows_k"), accessorFn: (i) => i.rows, cell: ({ row }) => <span className="font-num">{n(row.original.rows)}</span>, meta: { align: "right", priority: 2, label: t("drugs.rows_k") } },
+      { id: "licence", header: t("drugs.licence"), enableSorting: false, cell: ({ row }) => <span className="block truncate">{row.original.licence} <span className="text-dim-2">{row.original.attribution}</span></span>, meta: { grow: true, hideBelow: "lg", label: t("drugs.licence") } },
+      { id: "status", header: t("common.status"), enableSorting: false, cell: () => <Chip tone="draft" icon="pencil">{t("status.not_reviewed")}</Chip>, meta: { align: "right", priority: 1, label: t("common.status") } },
+    ],
+    []
+  );
+  if (cov.error) return <><PageHeader title={t("drugs.title")} /><Notice title={errText(cov.error)} body={t("common.nothing_lost")} onRetry={cov.reload} /></>;
+  if (!cov.data) return <><PageHeader title={t("drugs.title")} /><Skeleton className="h-[240px] w-full rounded-panel opacity-30" /></>;
   const c = cov.data;
   const total = Math.max(1, c.brands, c.interaction_pairs);
   const first = res?.brands[0];
+  const coverage = [
+    { label: t("drugs.curated"), v: c.curated.drugs, max: c.curated.drugs, chip: <Chip tone="draft" icon="pencil">{t("drugs.curated_state", { rules: c.curated.interaction_rules })}</Chip> },
+    { label: t("drugs.brands"), v: c.brands, max: total, chip: <Chip tone="draft" icon="pencil">{t("status.not_reviewed")}</Chip> },
+    { label: t("drugs.pairs"), v: c.interaction_pairs, max: total, chip: <Chip tone="draft" icon="pencil">{t("status.not_reviewed")}</Chip> },
+  ];
   return (
     <>
       <PageHeader title={t("drugs.title")} sub={t("drugs.sub")} />
-      <Panel title={t("drugs.lookup")}>
-        <form className="row" onSubmit={(e) => { e.preventDefault(); void look(); }}>
-          <input className="input" style={{ height: 44, fontSize: 16 }} aria-label={t("drugs.lookup")} placeholder={t("drugs.lookup_placeholder")} value={q} onChange={(e) => setQ(e.target.value)} minLength={2} required />
-          <Button type="submit" variant="primary" size="lg" icon="search" disabled={busy || q.trim().length < 2}>{t("drugs.search")}</Button>
+      <Panel>
+        <SectionLabel>{t("drugs.lookup")}</SectionLabel>
+        <form className="mt-14 flex flex-wrap items-center gap-12" onSubmit={(e) => { e.preventDefault(); void look(); }}>
+          <Input data-primary-search className="min-w-0 flex-1" aria-label={t("drugs.lookup")} placeholder={t("drugs.lookup_placeholder")} value={q} onChange={(e) => setQ(e.target.value)} minLength={2} required />
+          <Button type="submit" busy={busy} disabled={q.trim().length < 2}><Icon name="search" size={15} />{t("drugs.search")}</Button>
         </form>
-        {err && <div style={{ marginTop: 12 }}><ErrorNote message={err} /></div>}
-        {res && (
-          <div className="stack" style={{ marginTop: 16 }}>
-            {res.curated || res.resolution ? (<>
-              <div className="row wrap"><h2 style={{ margin: 0, fontSize: 24 }}>{res.curated ?? first?.brand ?? asked}</h2>
-                {res.curated ? <Chip tone="confirmed" icon="check">{t("drugs.in_curated")}</Chip> : <Chip tone="draft" icon="pencil">{t("drugs.partial")}</Chip>}<Chip tone="draft" icon="pencil">{t("status.not_reviewed")}</Chip></div>
-              {res.resolution && <dl className="dl"><dt>{t("drugs.ingredients")}</dt><dd className="mono">{res.resolution.ingredients.join(" + ")}</dd><dt>{t("drugs.resolved_by")}</dt><dd>{t(`drugs.via.${res.resolution.via}`)}</dd><dt>{t("drugs.agreement_k")}</dt><dd>{t("drugs.agreement", { pct: Math.round(res.resolution.agreement * 100) })}</dd>{first && <><dt>{t("drugs.maker")}</dt><dd>{first.manufacturer ?? "-"}</dd></>}</dl>}
-              <Notice tone="check" icon="alert" title={t("drugs.not_checked_title")}>{t("drugs.not_checked_body")}</Notice></>)
-              : <Notice tone="wash" icon="dash" title={t("drugs.unknown")}>{t("drugs.unknown_note")}</Notice>}
-            {res.brands.length > 0 && <div className="tablewrap"><table className="tbl"><caption className="sr">{t("drugs.brands")}</caption><tbody>{res.brands.map((b) => <tr key={b.brand}><td><b style={{ fontWeight: 500 }}>{b.brand}</b>{b.discontinued && <span className="muted"> {t("drugs.discontinued")}</span>}</td><td className="mono muted">{b.ingredients.join(" + ")}</td><td className="muted">{b.manufacturer ?? "-"}</td><td className="mono">{b.price_inr ? `Rs ${b.price_inr}` : "-"}</td></tr>)}</tbody></table></div>}
-          </div>)}
+        {err ? <Notice className="mt-14" title={err} /> : null}
+        {res ? (
+          <div className="mt-22 flex flex-col gap-14">
+            {res.curated || res.resolution ? (
+              <>
+                <div className="flex flex-wrap items-center gap-12">
+                  <h2 className="m-0 font-disp text-h2 tracking-disp">{res.curated ?? first?.brand ?? asked}</h2>
+                  {res.curated ? <Chip tone="confirmed" icon="check">{t("drugs.in_curated")}</Chip> : <Chip tone="draft" icon="pencil">{t("drugs.partial")}</Chip>}
+                  <Chip tone="draft" icon="pencil">{t("status.not_reviewed")}</Chip>
+                </div>
+                {res.resolution ? (
+                  <Facts items={[{ label: t("drugs.ingredients"), value: <span className="font-num text-caption">{res.resolution.ingredients.join(" + ")}</span> }, { label: t("drugs.resolved_by"), value: t(`drugs.via.${res.resolution.via}`) }, { label: t("drugs.agreement_k"), value: t("drugs.agreement", { pct: Math.round(res.resolution.agreement * 100) }) }, ...(first ? [{ label: t("drugs.maker"), value: first.manufacturer ?? "-" }] : [])]} className="sm:grid-cols-2" />
+                ) : null}
+                <Callout tone="risk" icon="alert" title={t("drugs.not_checked_title")}>{t("drugs.not_checked_body")}</Callout>
+              </>
+            ) : (
+              <Callout icon="dash" title={t("drugs.unknown")}>{t("drugs.unknown_note")}</Callout>
+            )}
+            {res.brands.length > 0 ? (
+              <ul className="m-0 list-none p-0">
+                {res.brands.map((b) => (
+                  <li key={b.brand} className="grid grid-cols-[1fr_auto] gap-x-14 border-b border-rule py-12 last:border-b-0 md:grid-cols-[1.2fr_1.2fr_1fr_auto]">
+                    <span><b className="font-semibold">{b.brand}</b>{b.discontinued ? <span className="text-dim-2"> {t("drugs.discontinued")}</span> : null}</span>
+                    <span className="font-num text-caption text-dim-2">{b.ingredients.join(" + ")}</span>
+                    <span className="hidden text-dim-2 md:block">{b.manufacturer ?? "-"}</span>
+                    <span className="font-num text-caption">{b.price_inr ? `Rs ${b.price_inr}` : "-"}</span>
+                  </li>
+                ))}
+              </ul>
+            ) : null}
+          </div>
+        ) : null}
       </Panel>
 
-      <div style={{ margin: "24px 0" }}><Notice tone="check" icon="alert" title={t("drugs.coverage_note")}>{c.note}</Notice></div>
-      <Panel title={t("drugs.coverage")}>
-        <div className="stack">
-          {([
-            [t("drugs.curated"), c.curated.drugs, c.curated.drugs, "f-neem", <Chip key="a" tone="draft" icon="pencil">{t("drugs.curated_state", { rules: c.curated.interaction_rules })}</Chip>],
-            [t("drugs.brands"), c.brands, total, "f-draft", <Chip key="b" tone="draft" icon="pencil">{t("status.not_reviewed")}</Chip>],
-            [t("drugs.pairs"), c.interaction_pairs, total, "f-draft", <Chip key="c" tone="draft" icon="pencil">{t("status.not_reviewed")}</Chip>],
-          ] as const).map(([label, v, max, cls, chip]) => (
-            <div key={label}><div className="row" style={{ marginBottom: 4 }}><b style={{ fontWeight: 500 }}>{label}</b><span className="mono">{n(v)}</span><span className="right">{chip}</span></div>
-              <div className="track" role="img" aria-label={`${label}: ${n(v)}`}><i className={cls} style={{ width: `${Math.max(2, (v / max) * 100)}%` }} /></div></div>))}
-          <p className="nav-note">{Object.entries(c.pairs_by_severity).map(([k, v]) => `${n(v)} ${k}`).join(", ")}. {t("drugs.ingredients")}: {n(c.ingredients)}.</p>
+      <Callout className="my-22" tone="risk" icon="alert" title={t("drugs.coverage_note")}>{c.note}</Callout>
+      <Panel>
+        <SectionLabel>{t("drugs.coverage")}</SectionLabel>
+        <div className="mt-14 flex flex-col gap-18">
+          {coverage.map((x) => (
+            <div key={x.label}>
+              <div className="mb-6 flex items-center justify-between gap-12"><b className="font-semibold">{x.label}</b><span className="flex items-center gap-10"><span className="font-num text-body-s">{n(x.v)}</span>{x.chip}</span></div>
+              <Bar percent={Math.max(2, (x.v / x.max) * 100)} fill="bg-ink" label={`${x.label}: ${n(x.v)}`} />
+            </div>
+          ))}
+          <p className="m-0 text-caption text-dim-2">{Object.entries(c.pairs_by_severity).map(([k, v]) => `${n(v)} ${k}`).join(", ")}. {t("drugs.ingredients")}: {n(c.ingredients)}.</p>
         </div>
       </Panel>
-      <div style={{ marginTop: 24 }}>
-        <Panel title={t("drugs.imports")} tight footer={t("drugs.attribution")}>
-          {c.imports.length === 0 ? <p className="muted" style={{ padding: 16, margin: 0 }}>{t("drugs.no_imports")}</p> :
-            <Table caption={t("drugs.imports")} head={[t("drugs.source"), t("drugs.file_hash"), t("drugs.rows_k"), t("drugs.licence"), t("common.status")]}>
-              {c.imports.map((i) => <tr key={i.id}><Td>{i.source}<span className="muted mono" style={{ marginLeft: 8 }}>{when(i.imported_at)}</span></Td><Td className="mono muted">{i.file_sha256.slice(0, 12)}</Td><Td className="mono">{n(i.rows)}</Td><Td className="ell">{i.licence}<span className="muted"> {i.attribution}</span></Td><Td><Chip tone="draft" icon="pencil">{t("status.not_reviewed")}</Chip></Td></tr>)}
-            </Table>}
-        </Panel>
-      </div>
+      <Panel className="mt-22">
+        <SectionLabel>{t("drugs.imports")}</SectionLabel>
+        {c.imports.length === 0 ? (
+          <p className="m-0 mt-14 text-body-s text-dim-2">{t("drugs.no_imports")}</p>
+        ) : (
+          <div className="mt-14"><DataTable data={c.imports} columns={importColumns} getRowId={(i) => String(i.id)} label={t("drugs.imports")} densityStorageKey="drug-imports" /></div>
+        )}
+        <p className="m-0 mt-14 border-t border-rule pt-12 text-caption text-dim-2">{t("drugs.attribution")}</p>
+      </Panel>
     </>
   );
 }

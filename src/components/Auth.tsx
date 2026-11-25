@@ -3,7 +3,9 @@ import { createContext, useCallback, useContext, useEffect, useRef, useState } f
 import { usePathname, useRouter } from "next/navigation";
 import { api, ApiError, authEvents, tokenStore } from "@/lib/api";
 import type { Tokens } from "@/lib/types";
-import { Button, Dialog, Loading, Mascot } from "./ui";
+import { Button } from "@/components/shadcn/button";
+import { Modal, Skeleton } from "@/components/app/primitives";
+import { Mascot } from "@/components/app/mascot";
 import { t } from "@/i18n";
 
 type User = Tokens["user"];
@@ -68,11 +70,23 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     if (user && path === "/login") router.replace("/");
   }, [ready, user, path, router]);
 
-  if (!ready) return <main style={{ padding: 32 }}><Loading /></main>;
-  if (!user && path !== "/login") return <main style={{ padding: 32 }} aria-label={t("common.redirecting")}><Loading /></main>;
+  if (!ready || (!user && path !== "/login")) {
+    return (
+      <main aria-busy="true" aria-label={t("common.redirecting")} className="flex min-h-screen items-center justify-center bg-bg">
+        <Skeleton className="h-[22px] w-[160px] rounded-sm" />
+      </main>
+    );
+  }
   return <AuthCtx.Provider value={{ user, signIn: (tk) => { tokenStore.set({ access: tk.access_token, refresh: tk.refresh_token }); setUser(tk.user); }, signOut }}>{children}
-    <Dialog open={warn && !!user} onClose={() => setWarn(false)} title={t("idle.title")} footer={<><Button onClick={() => { void signOut(); }}>{t("auth.sign_out")}</Button><Button variant="primary" onClick={() => setWarn(false)}>{t("idle.stay")}</Button></>}>
-      <div style={{ display: "flex", gap: 14, alignItems: "center" }}><Mascot state="sleeping" size={64} /><p>{t("idle.body")}</p></div>
-    </Dialog>
+    <Modal open={warn && !!user} onClose={() => setWarn(false)} title={t("idle.title")}>
+      <div className="flex items-center gap-14">
+        <Mascot state="sleeping" size={64} />
+        <p className="m-0 text-body-s text-dim-2">{t("idle.body")}</p>
+      </div>
+      <div className="mt-18 flex flex-wrap items-center justify-end gap-12 border-t border-rule pt-18">
+        <Button variant="ghost" size="sm" onClick={() => { void signOut(); }}>{t("auth.sign_out")}</Button>
+        <Button size="sm" onClick={() => setWarn(false)}>{t("idle.stay")}</Button>
+      </div>
+    </Modal>
   </AuthCtx.Provider>;
 }

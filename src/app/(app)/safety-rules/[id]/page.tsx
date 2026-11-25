@@ -1,57 +1,126 @@
 "use client";
 import Link from "next/link";
+import { useId } from "react";
 import { useParams } from "next/navigation";
 import { useApi } from "@/lib/use-api";
 import type { SafetyRules } from "@/lib/types";
-import { sevChip, Button, Chip, ErrorNote, Field, Icon, Loading, Notice, Panel, Status, PageHeader } from "@/components/ui";
+import { Button } from "@/components/shadcn/button";
+import { Callout, LedgerRow, Notice, PageHeader, Panel, SectionLabel, Skeleton } from "@/components/app/primitives";
+import { Chip, SeverityChip, Status, Tag } from "@/components/app/chip";
+import { Field, Select, TextArea } from "@/components/app/form";
+import { Facts } from "@/components/app/drawer";
+import { Icon } from "@/components/app/icons";
 import { errText, t } from "@/i18n";
+
+const Tags = ({ items }: { items: string[] }) => (items.length === 0 ? <>-</> : <span className="flex flex-wrap gap-4">{items.map((a) => <Tag key={a}>{a}</Tag>)}</span>);
 
 export default function RuleDetail() {
   const { id } = useParams<{ id: string }>();
+  const fieldId = useId();
   const { data, error, reload } = useApi<SafetyRules>("/api/admin/safety-rules");
-  if (error) return <ErrorNote message={errText(error)} onRetry={reload} />;
-  if (!data) return <Loading rows={6} />;
-  const rule = data.rules.find((r) => r.id === id), proc = data.procedures.find((p) => p.id === id);
-  const back = <Link href="/safety-rules" className="back"><Icon name="chev" />{t("rules.back")}</Link>;
-  if (!rule && !proc) return <>{back}<PageHeader title={t("rules.not_found")} /><Notice tone="wash" icon="dash" title={t("status.not_found")}>{t("rules.not_found_body", { id })}</Notice></>;
+  if (error) return <Notice title={errText(error)} body={t("common.nothing_lost")} onRetry={reload} />;
+  if (!data) return <Skeleton className="h-[240px] w-full rounded-panel opacity-30" />;
+  const rule = data.rules.find((r) => r.id === id);
+  const proc = data.procedures.find((p) => p.id === id);
+  const back = (
+    <Link href="/safety-rules" className="mb-14 inline-flex items-center gap-6 text-caption text-dim-2 no-underline hover:text-ink">
+      <Icon name="chevronLeft" size={14} />{t("rules.back")}
+    </Link>
+  );
+  if (!rule && !proc) {
+    return <>{back}<PageHeader title={t("rules.not_found")} /><Callout icon="dash" title={t("status.not_found")}>{t("rules.not_found_body", { id })}</Callout></>;
+  }
   const lbl = data.labels;
   const names = (xs: string[], m: Record<string, string>) => xs.map((x) => m[x] ?? x);
   const usedBy = rule ? data.procedures.filter((p) => p.rule_ids.includes(rule.id)) : [];
   return (
     <>
       {back}
-      <div className="row wrap" style={{ gap: 8, marginBottom: 8 }}><span className="mono muted">{id}</span><Status s="draft" label={t("status.draft")} />{rule && sevChip(rule.severity)}<Chip tone="off">{data.ruleset.engine}</Chip></div>
-      <PageHeader title={rule ? t(`rules.kind.${rule.kind}`) : proc!.name} sub={rule ? rule.text : t("rules.proc_sub", { cat: proc!.category })}
-        action={<Button variant="primary" icon="approve" disabled title={t("rules.no_review_api")}>{t("rules.mark_reviewed")}</Button>} />
-      <div className="split">
-        <div className="stack">
-          <Panel title={t("rules.says")}>
-            {rule ? <dl className="dl"><dt>{t("rules.text")}</dt><dd>{rule.text}</dd><dt>{t("rules.kind")}</dt><dd className="mono">{rule.kind}</dd><dt>{t("rules.applies")}</dt><dd className="chips">{rule.applies_to.map((a) => <Chip key={a} sq>{lbl.agents[a] ?? lbl.hold[a] ?? lbl.conditions[a] ?? lbl.labs[a] ?? a}</Chip>)}</dd></dl>
-              : <dl className="dl"><dt>{t("rules.category")}</dt><dd>{proc!.category}</dd><dt>{t("rules.bleeding")}</dt><dd>{proc!.bleeding}</dd><dt>{t("rules.side")}</dt><dd>{proc!.laterality ? t("rules.side_needed") : t("rules.side_no")}</dd>
-                <dt>{t("rules.agents")}</dt><dd className="chips">{names(proc!.uses, lbl.agents).map((a) => <Chip key={a} sq>{a}</Chip>)}{proc!.uses.length === 0 && "-"}</dd>
-                <dt>{t("rules.hold")}</dt><dd className="chips">{names(proc!.hold, lbl.hold).map((a) => <Chip key={a} sq>{a}</Chip>)}{proc!.hold.length === 0 && "-"}</dd>
-                <dt>{t("rules.conditions")}</dt><dd className="chips">{names(proc!.conditions, lbl.conditions).map((a) => <Chip key={a} sq>{a}</Chip>)}{proc!.conditions.length === 0 && "-"}</dd>
-                <dt>{t("rules.labs")}</dt><dd className="chips">{names(proc!.labs, lbl.labs).map((a) => <Chip key={a} sq>{a}</Chip>)}{proc!.labs.length === 0 && "-"}</dd></dl>}
-          </Panel>
-          {proc && <Panel title={t("rules.rule_ids")} tight><ul className="ledger" style={{ padding: "0 16px" }}>{proc.rule_ids.map((r) => <li key={r}><Link href={`/safety-rules/${r}`} className="mono">{r}</Link><span className="v"><Status s="draft" label={t("status.draft")} /></span></li>)}</ul></Panel>}
-          {rule && <Panel title={t("rules.used_by")} sub={t("rules.used_n", { n: usedBy.length })} tight><ul className="ledger" style={{ padding: "0 16px" }}>{usedBy.slice(0, 12).map((p) => <li key={p.id}><Link href={`/safety-rules/${p.id}`}>{p.name}</Link><span className="v mono muted">{p.id}</span></li>)}{usedBy.length === 0 && <li className="muted">-</li>}</ul></Panel>}
-          <Panel title={t("rules.source_owner")}>
-            <dl className="dl"><dt>{t("rules.source")}</dt><dd>{rule?.source ?? "prototype"}</dd><dt>{t("rules.owner")}</dt><dd>{rule?.owner ?? data.ruleset.owner}</dd><dt>{t("rules.reviewed_by")}</dt><dd>{t("rules.nobody")}</dd><dt>{t("rules.reviewed_on")}</dt><dd>-</dd><dt>{t("common.status")}</dt><dd><Status s="draft" label={t("status.draft")} /></dd></dl>
-          </Panel>
-          <Panel title={t("rules.history")}><ol className="timeline"><li className="todo"><b>{t("rules.hist_none")}</b><small>{t("rules.hist_note")}</small></li></ol></Panel>
-        </div>
-        <aside className="sticky stack">
-          <Panel title={t("rules.mark_reviewed")}>
-            <div className="stack">
-              <Notice tone="check" icon="info" title={t("rules.not_available")}>{t("rules.no_review_api")}</Notice>
-              <Field label={t("rules.clinician")}>{(i) => <select id={i} className="select" disabled><option>{t("rules.pick_clinician")}</option></select>}</Field>
-              <Field label={t("rules.review_note")}>{(i) => <textarea id={i} className="textarea" disabled />}</Field>
-              <Button variant="primary" disabled>{t("rules.send_approval")}</Button>
-              <Button disabled>{t("rules.propose")}</Button>
-              <p className="nav-note">{t("rules.read_only")}</p>
+      <div className="mb-10 flex flex-wrap items-center gap-8">
+        <span className="font-num text-caption text-dim-2">{id}</span>
+        <Status s="draft" label={t("status.draft")} />
+        {rule ? <SeverityChip severity={rule.severity} /> : null}
+        <Chip tone="off">{data.ruleset.engine}</Chip>
+      </div>
+      <PageHeader
+        title={rule ? t(`rules.kind.${rule.kind}`) : proc!.name}
+        sub={rule ? rule.text : t("rules.proc_sub", { cat: proc!.category })}
+        actions={<Button disabled title={t("rules.no_review_api")}><Icon name="approvals" size={15} />{t("rules.mark_reviewed")}</Button>}
+      />
+      <div className="grid items-start gap-22 xl:grid-cols-[minmax(0,1fr)_380px]">
+        <div className="flex min-w-0 flex-col gap-22">
+          <Panel>
+            <SectionLabel>{t("rules.says")}</SectionLabel>
+            <div className="mt-14">
+              {rule ? (
+                <Facts items={[{ label: t("rules.text"), value: rule.text }, { label: t("rules.kind"), value: <span className="font-num text-caption">{rule.kind}</span> }, { label: t("rules.applies"), value: <Tags items={rule.applies_to.map((a) => lbl.agents[a] ?? lbl.hold[a] ?? lbl.conditions[a] ?? lbl.labs[a] ?? a)} /> }]} />
+              ) : (
+                <Facts items={[
+                  { label: t("rules.category"), value: proc!.category },
+                  { label: t("rules.bleeding"), value: proc!.bleeding },
+                  { label: t("rules.side"), value: proc!.laterality ? t("rules.side_needed") : t("rules.side_no") },
+                  { label: t("rules.agents"), value: <Tags items={names(proc!.uses, lbl.agents)} /> },
+                  { label: t("rules.hold"), value: <Tags items={names(proc!.hold, lbl.hold)} /> },
+                  { label: t("rules.conditions"), value: <Tags items={names(proc!.conditions, lbl.conditions)} /> },
+                  { label: t("rules.labs"), value: <Tags items={names(proc!.labs, lbl.labs)} /> },
+                ]} />
+              )}
             </div>
           </Panel>
-        </aside>
+          {proc ? (
+            <Panel>
+              <SectionLabel>{t("rules.rule_ids")}</SectionLabel>
+              <ul className="m-0 mt-6 list-none p-0">
+                {proc.rule_ids.map((r) => (
+                  <LedgerRow key={r} label={<Link href={`/safety-rules/${r}`} className="font-num text-caption text-ink underline underline-offset-[3px]">{r}</Link>}><Status s="draft" label={t("status.draft")} /></LedgerRow>
+                ))}
+              </ul>
+            </Panel>
+          ) : null}
+          {rule ? (
+            <Panel>
+              <SectionLabel>{t("rules.used_by")} · {t("rules.used_n", { n: usedBy.length })}</SectionLabel>
+              <ul className="m-0 mt-6 list-none p-0">
+                {usedBy.slice(0, 12).map((p) => (
+                  <LedgerRow key={p.id} label={<Link href={`/safety-rules/${p.id}`} className="text-ink underline underline-offset-[3px]">{p.name}</Link>}><span className="text-caption text-dim-2">{p.id}</span></LedgerRow>
+                ))}
+                {usedBy.length === 0 ? <li className="py-12 text-dim-2">-</li> : null}
+              </ul>
+            </Panel>
+          ) : null}
+          <Panel>
+            <SectionLabel>{t("rules.source_owner")}</SectionLabel>
+            <Facts className="mt-14 sm:grid-cols-2" items={[
+              { label: t("rules.source"), value: rule?.source ?? "prototype" },
+              { label: t("rules.owner"), value: rule?.owner ?? data.ruleset.owner },
+              { label: t("rules.reviewed_by"), value: t("rules.nobody") },
+              { label: t("rules.reviewed_on"), value: "-" },
+              { label: t("common.status"), value: <Status s="draft" label={t("status.draft")} /> },
+            ]} />
+          </Panel>
+          <Panel>
+            <SectionLabel>{t("rules.history")}</SectionLabel>
+            <div className="mt-14 flex gap-12">
+              <span aria-hidden className="mt-4 h-10 w-10 flex-none rounded-pill border-hair border-dashed border-dim-2" />
+              <div><p className="m-0 text-body-s text-dim-2">{t("rules.hist_none")}</p><p className="m-0 text-caption text-dim-2">{t("rules.hist_note")}</p></div>
+            </div>
+          </Panel>
+        </div>
+        <Panel className="xl:sticky xl:top-0">
+          <SectionLabel>{t("rules.mark_reviewed")}</SectionLabel>
+          <div className="mt-14 flex flex-col gap-14">
+            <Callout icon="info" title={t("rules.not_available")}>{t("rules.no_review_api")}</Callout>
+            <Field id={`${fieldId}-c`} label={t("rules.clinician")}>
+              <Select id={`${fieldId}-c`} disabled><option>{t("rules.pick_clinician")}</option></Select>
+            </Field>
+            <Field id={`${fieldId}-n`} label={t("rules.review_note")}>
+              <TextArea id={`${fieldId}-n`} rows={3} disabled />
+            </Field>
+            <Button disabled>{t("rules.send_approval")}</Button>
+            <Button variant="ghost" disabled>{t("rules.propose")}</Button>
+            <p className="m-0 text-caption text-dim-2">{t("rules.read_only")}</p>
+          </div>
+        </Panel>
       </div>
     </>
   );

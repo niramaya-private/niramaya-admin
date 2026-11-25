@@ -2,7 +2,13 @@
 import { Suspense } from "react";
 import { useApi } from "@/lib/use-api";
 import { useUrlState } from "@/lib/url-state";
-import { Button, Chip, ErrorNote, Loading, PageHeader, Panel, Seg, Status, rel } from "@/components/ui";
+import { Button } from "@/components/shadcn/button";
+import { EmptyState, LedgerRow, Notice, PageHeader, Panel, SectionLabel, Skeleton } from "@/components/app/primitives";
+import { Chip, Status } from "@/components/app/chip";
+import { Icon } from "@/components/app/icons";
+import { ColumnChart, StackBar } from "@/components/app/charts";
+import { Tabs } from "@/components/app/controls";
+import { rel } from "@/components/app/format";
 import { errText, t } from "@/i18n";
 
 type Foot = { title: string; points: { day: string; value: number }[] };
@@ -11,6 +17,18 @@ type Dur = { count: number; average: number | null; median: number | null };
 type Ai = { drafts: number; confirmed: number; edited_by_doctor: number; edit_rate: number | null; note: string };
 type Dev = { devices: { id: string; name: string; status: string; last_seen_at: string | null; online: boolean }[] };
 const pct = (n: number | null) => (n == null ? "-" : `${Math.round(n * 100)}%`);
+
+function Figure({ label, value, sub }: { label: string; value: React.ReactNode; sub?: string }) {
+  return (
+    <div className="min-w-0">
+      <SectionLabel>{label}</SectionLabel>
+      <p className="m-0 mt-6 font-num text-[40px] font-medium leading-none tracking-num">{value}</p>
+      {sub ? <p className="m-0 mt-4 text-caption text-dim-2">{sub}</p> : null}
+    </div>
+  );
+}
+
+const Block4 = () => <Skeleton className="mt-14 h-[80px] w-full rounded-sm" />;
 
 function Reports() {
   const u = useUrlState({ days: "30" });
@@ -23,39 +41,114 @@ function Reports() {
   const err = f.error ?? a.error ?? d.error ?? ai.error ?? dev.error;
   const exportCsv = () => {
     const rows = [["day", "consults"], ...(f.data?.points ?? []).map((p) => [p.day, String(p.value)])];
-    const l = document.createElement("a"); l.href = URL.createObjectURL(new Blob([rows.map((r) => r.join(",")).join("\n")], { type: "text/csv" })); l.download = `consults-${days}d.csv`; l.click(); URL.revokeObjectURL(l.href);
+    const l = document.createElement("a");
+    l.href = URL.createObjectURL(new Blob([rows.map((r) => r.join(",")).join("\n")], { type: "text/csv" }));
+    l.download = `consults-${days}d.csv`;
+    l.click();
+    URL.revokeObjectURL(l.href);
   };
   const pts = f.data?.points ?? [];
-  const max = Math.max(1, ...pts.map((p) => p.value));
   const online = (dev.data?.devices ?? []).filter((x) => x.status !== "revoked");
   const up = online.filter((x) => x.online).length;
+  const noShow = (a.data?.no_show_rate ?? 0) * 100;
   return (
     <>
-      <PageHeader title={t("reports.title")} sub={t("reports.sub")} action={<><Seg label={t("reports.period")} value={days} onChange={(n) => u.set({ days: String(n) })} options={[7, 30, 90].map((n) => ({ id: n, label: t("reports.days", { n }) }))} /><Button variant="primary" icon="download" disabled={!f.data} onClick={exportCsv}>{t("reports.export")}</Button></>} />
-      {err && <div style={{ marginBottom: 16 }}><ErrorNote message={errText(err)} onRetry={() => { f.reload(); a.reload(); d.reload(); ai.reload(); dev.reload(); }} /></div>}
-      <Panel title={t("reports.footfall")} sub={t("reports.last_n", { n: days })} className="" >
-        {!f.data ? <div className="skel" style={{ height: 180 }} /> : pts.length === 0 ? <p className="muted">{t("reports.no_data")}</p> : (<>
-          <div className="bars" role="img" aria-label={pts.map((p) => `${p.day}: ${p.value}`).join(", ")}>
-            {pts.map((p, i) => <div key={p.day} className={`b ${i === pts.length - 1 ? "hi" : ""}`} title={`${p.day}: ${p.value}`}><span>{pts.length <= 31 ? p.value : ""}</span><i style={{ height: `${Math.max(2, (p.value / max) * 85)}%` }} /></div>)}
-          </div>
-          <div className="axis"><span style={{ textAlign: "left" }}>{pts[0].day}</span><span style={{ textAlign: "right" }}>{pts.at(-1)?.day}</span></div></>)}
+      <PageHeader
+        title={t("reports.title")}
+        sub={t("reports.sub")}
+        actions={
+          <>
+            <Tabs label={t("reports.period")} value={String(days)} onChange={(n) => u.set({ days: n })} tabs={[7, 30, 90].map((n) => ({ id: String(n), label: t("reports.days", { n }) }))} />
+            <Button disabled={!f.data} onClick={exportCsv}><Icon name="download" size={15} />{t("reports.export")}</Button>
+          </>
+        }
+      />
+      {err ? (
+        <Notice className="mb-22" title={errText(err)} body={t("common.nothing_lost")} onRetry={() => { f.reload(); a.reload(); d.reload(); ai.reload(); dev.reload(); }} />
+      ) : null}
+      <Panel>
+        <SectionLabel>{t("reports.footfall")} · {t("reports.last_n", { n: days })}</SectionLabel>
+        {!f.data ? (
+          <Skeleton className="mt-14 h-[180px] w-full rounded-sm" />
+        ) : pts.length === 0 ? (
+          <EmptyState title={t("reports.no_data")} />
+        ) : (
+          <>
+            <div className="mt-14"><ColumnChart points={pts} height={180} showValues={pts.length <= 31} /></div>
+            <p className="m-0 mt-8 flex justify-between font-num text-micro uppercase tracking-micro text-dim-2"><span>{pts[0].day}</span><span>{pts[pts.length - 1].day}</span></p>
+          </>
+        )}
       </Panel>
-      <div className="cols2" style={{ marginTop: 24 }}>
-        <Panel title={t("reports.appointments")}>{!a.data ? <div className="skel" style={{ height: 80 }} /> : (<>
-          <div className="cols2"><div><p className="sect">{t("reports.total")}</p><div className="big num" style={{ fontSize: 40 }}>{a.data.total}</div></div><div><p className="sect">{t("reports.no_show")}</p><div className="big num" style={{ fontSize: 40 }}>{pct(a.data.no_show_rate)}</div></div></div>
-          <div className="track" style={{ marginTop: 12 }} role="img" aria-label={t("reports.no_show")}><i className="f-neem" style={{ width: `${100 - (a.data.no_show_rate ?? 0) * 100}%` }} /><i className="f-draft" style={{ width: `${(a.data.no_show_rate ?? 0) * 100}%` }} /></div>
-          <p className="nav-note" style={{ marginTop: 8 }}>{Object.entries(a.data.by_status).map(([k, v]) => `${v} ${k.replace("_", " ")}`).join(", ") || t("reports.no_data")}</p></>)}</Panel>
-        <Panel title={t("reports.duration")}>{!d.data ? <div className="skel" style={{ height: 80 }} /> : (
-          <div className="cols3"><div><p className="sect">{t("reports.consults")}</p><div className="big num" style={{ fontSize: 40 }}>{d.data.count}</div></div><div><p className="sect">{t("reports.average")}</p><div className="big num" style={{ fontSize: 40 }}>{d.data.average ?? "-"}</div><p className="nav-note">{t("reports.minutes")}</p></div><div><p className="sect">{t("reports.median")}</p><div className="big num" style={{ fontSize: 40 }}>{d.data.median ?? "-"}</div><p className="nav-note">{t("reports.minutes")}</p></div></div>)}</Panel>
-        <Panel title={t("reports.ai")} footer={ai.data?.note}>{!ai.data ? <div className="skel" style={{ height: 80 }} /> : (<>
-          <div className="track" role="img" aria-label={`${ai.data.confirmed} ${t("reports.confirmed")}, ${ai.data.drafts - ai.data.confirmed} ${t("reports.drafts")}`}><i className="f-neem" style={{ width: `${ai.data.drafts ? (ai.data.confirmed / ai.data.drafts) * 100 : 0}%` }} /><i className="f-draft" style={{ width: `${ai.data.drafts ? ((ai.data.drafts - ai.data.confirmed) / ai.data.drafts) * 100 : 0}%` }} /></div>
-          <div className="chips" style={{ margin: "10px 0" }}><Chip tone="confirmed" icon="check">{t("reports.confirmed")} {ai.data.confirmed}</Chip><Chip tone="draft" icon="pencil">{t("reports.drafts")} {ai.data.drafts - ai.data.confirmed}</Chip></div>
-          <p className="sect">{t("reports.edit_rate")}</p><div className="big num" style={{ fontSize: 32 }}>{pct(ai.data.edit_rate)}</div></>)}</Panel>
-        <Panel title={t("reports.devices")} footer={t("reports.devices_foot")}>{!dev.data ? <div className="skel" style={{ height: 80 }} /> : online.length === 0 ? <p className="muted">{t("devices.empty")}</p> : (<>
-          <p className="sect">{t("reports.online_now")}</p><div className="big num" style={{ fontSize: 40 }}>{up} <span className="muted" style={{ fontSize: 20 }}>{t("overview.l.of", { a: "", b: online.length }).trim()}</span></div>
-          <ul className="ledger" style={{ marginTop: 8 }}>{online.slice(0, 6).map((x) => <li key={x.id}>{x.name}<span className="muted" style={{ fontSize: 12 }}>{rel(x.last_seen_at)}</span><span className="v"><Status s={x.online ? "online" : "offline"} label={t(x.online ? "devices.online" : "devices.offline")} /></span></li>)}</ul></>)}</Panel>
+      <div className="mt-22 grid gap-22 lg:grid-cols-2">
+        <Panel>
+          <SectionLabel>{t("reports.appointments")}</SectionLabel>
+          {!a.data ? <Block4 /> : (
+            <>
+              <div className="mt-14 grid grid-cols-2 gap-22">
+                <Figure label={t("reports.total")} value={a.data.total} />
+                <Figure label={t("reports.no_show")} value={pct(a.data.no_show_rate)} />
+              </div>
+              <div className="mt-14"><StackBar label={t("reports.no_show")} parts={[{ pct: 100 - noShow, className: "bg-ink" }, { pct: noShow, className: "bg-bucket-fixed" }]} /></div>
+              <p className="m-0 mt-8 text-caption text-dim-2">{Object.entries(a.data.by_status).map(([k, v]) => `${v} ${k.replace("_", " ")}`).join(", ") || t("reports.no_data")}</p>
+            </>
+          )}
+        </Panel>
+        <Panel>
+          <SectionLabel>{t("reports.duration")}</SectionLabel>
+          {!d.data ? <Block4 /> : (
+            <div className="mt-14 grid grid-cols-3 gap-22">
+              <Figure label={t("reports.consults")} value={d.data.count} />
+              <Figure label={t("reports.average")} value={d.data.average ?? "-"} sub={t("reports.minutes")} />
+              <Figure label={t("reports.median")} value={d.data.median ?? "-"} sub={t("reports.minutes")} />
+            </div>
+          )}
+        </Panel>
+        <Panel>
+          <SectionLabel>{t("reports.ai")}</SectionLabel>
+          {!ai.data ? <Block4 /> : (
+            <>
+              <div className="mt-14">
+                <StackBar
+                  label={`${ai.data.confirmed} ${t("reports.confirmed")}, ${ai.data.drafts - ai.data.confirmed} ${t("reports.drafts")}`}
+                  parts={[{ pct: ai.data.drafts ? (ai.data.confirmed / ai.data.drafts) * 100 : 0, className: "bg-ink" }, { pct: ai.data.drafts ? ((ai.data.drafts - ai.data.confirmed) / ai.data.drafts) * 100 : 0, className: "bg-ink-wash" }]}
+                />
+              </div>
+              <div className="my-10 flex flex-wrap gap-8">
+                <Chip tone="confirmed" icon="check">{t("reports.confirmed")} {ai.data.confirmed}</Chip>
+                <Chip tone="draft" icon="pencil">{t("reports.drafts")} {ai.data.drafts - ai.data.confirmed}</Chip>
+              </div>
+              <Figure label={t("reports.edit_rate")} value={pct(ai.data.edit_rate)} />
+              <p className="m-0 mt-14 border-t border-rule pt-12 text-caption text-dim-2">{ai.data.note}</p>
+            </>
+          )}
+        </Panel>
+        <Panel>
+          <SectionLabel>{t("reports.devices")}</SectionLabel>
+          {!dev.data ? <Block4 /> : online.length === 0 ? (
+            <p className="m-0 mt-14 text-body-s text-dim-2">{t("devices.empty")}</p>
+          ) : (
+            <>
+              <div className="mt-14"><Figure label={t("reports.online_now")} value={<>{up} <span className="text-[20px] text-dim-2">{t("overview.l.of", { a: "", b: online.length }).trim()}</span></>} /></div>
+              <ul className="m-0 mt-10 list-none p-0">
+                {online.slice(0, 6).map((x) => (
+                  <LedgerRow key={x.id} label={<span>{x.name} <span className="text-caption text-dim-2">{rel(x.last_seen_at)}</span></span>}>
+                    <Status s={x.online ? "online" : "offline"} label={t(x.online ? "devices.online" : "devices.offline")} />
+                  </LedgerRow>
+                ))}
+              </ul>
+              <p className="m-0 mt-14 border-t border-rule pt-12 text-caption text-dim-2">{t("reports.devices_foot")}</p>
+            </>
+          )}
+        </Panel>
       </div>
     </>
   );
 }
-export default function ReportsPage() { return <Suspense fallback={<Loading />}><Reports /></Suspense>; }
+
+export default function ReportsPage() {
+  return (
+    <Suspense fallback={<Skeleton className="h-[240px] w-full rounded-panel opacity-30" />}>
+      <Reports />
+    </Suspense>
+  );
+}

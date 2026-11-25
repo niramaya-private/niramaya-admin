@@ -1,5 +1,5 @@
-import { Shell } from "@/components/Shell";
+import { ProtectedLayout } from "@/components/ProtectedLayout";
 
 export default function AppLayout({ children }: { children: React.ReactNode }) {
-  return <Shell>{children}</Shell>;
+  return <ProtectedLayout>{children}</ProtectedLayout>;
 }

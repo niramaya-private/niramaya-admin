@@ -1,17 +1,39 @@
 "use client";
-import { useCallback, useEffect, useState } from "react";
-import { api, ApiError, type Envelope } from "./api";
+import { keepPreviousData, useQuery, useQueryClient } from "@tanstack/react-query";
+import { api, ApiError } from "./api";
 
-/** Fetch on mount and when the path changes. Keeps the last good data while reloading. */
+/** Query key of a GET through the API wrapper, so a page can refresh or invalidate it by path. */
+export const apiKey = (path: string) => ["api", path] as const;
+
+/**
+ * One GET through the API wrapper, cached by path. The last good data stays on
+ * screen while a new path or a refetch loads, `loading` is true only until the
+ * first answer, and `reload` asks again.
+ */
 export function useApi<T>(path: string | null) {
-  const [res, setRes] = useState<Envelope<T> | null>(null);
-  const [error, setError] = useState<ApiError | null>(null);
-  const [loading, setLoading] = useState(!!path);
-  const load = useCallback(async () => {
-    if (!path) return;
-    setLoading(true); setError(null);
-    try { setRes(await api<T>(path)); } catch (e) { setError(e instanceof ApiError ? e : new ApiError("UNKNOWN", "Something went wrong.", 0)); } finally { setLoading(false); }
-  }, [path]);
-  useEffect(() => { load(); }, [load]);
-  return { data: res?.data ?? null, meta: res?.meta ?? {}, error, loading, reload: load };
+  const q = useQuery({
+    queryKey: apiKey(path ?? ""),
+    queryFn: () => api<T>(path as string),
+    enabled: !!path,
+    placeholderData: keepPreviousData,
+  });
+  const error = q.error instanceof ApiError ? q.error : q.error ? new ApiError("UNKNOWN", "Something went wrong.", 0) : null;
+  return {
+    data: q.data?.data ?? null,
+    meta: q.data?.meta ?? {},
+    error,
+    loading: q.isLoading,
+    fetching: q.isFetching,
+    reload: () => void q.refetch(),
+  };
+}
+
+/** Refresh the live counts in the rail and the bell after an action changed them. */
+export function useRefreshCounts() {
+  const client = useQueryClient();
+  return () => {
+    for (const path of ["/api/admin/dashboard", "/api/admin/privacy-requests?status=open", "/api/admin/safety-rules"]) {
+      void client.invalidateQueries({ queryKey: apiKey(path) });
+    }
+  };
 }
