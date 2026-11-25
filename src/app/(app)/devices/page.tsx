@@ -102,12 +102,12 @@ function Devices() {
       <div className="split wide">
         <div className="stack">
           {error ? <ErrorNote message={errText(error)} onRetry={reload} /> : (
-            <Table caption={t("devices.title")} head={[t("devices.name"), t("devices.id"), t("devices.doctor"), t("common.status"), t("devices.last_seen"), { label: "", cls: "act" }]}
+            <Table caption={t("devices.title")} head={[t("devices.name"), t("devices.doctor"), t("common.status"), t("devices.last_seen"), { label: "", cls: "act" }]}
               footer={data ? <span>{t("devices.showing", { n: Math.min(rows.length, 100), total: data.length })} {t("devices.online_means")}</span> : undefined}>
-              {!data ? <SkeletonRows cols={6} /> : rows.length === 0 ? <tr><td colSpan={6}><Empty title={t("devices.empty")} hint={t("devices.empty_hint")} icon="cpu" action={<Button icon="plus" onClick={() => setReg(true)}>{t("devices.register")}</Button>} /></td></tr> :
+              {!data ? <SkeletonRows cols={5} /> : rows.length === 0 ? <tr><td colSpan={5}><Empty title={t("devices.empty")} hint={t("devices.empty_hint")} icon="cpu" action={<Button icon="plus" onClick={() => setReg(true)}>{t("devices.register")}</Button>} /></td></tr> :
                 rows.slice(0, 100).map((d) => (
                   <Row key={d.id} selected={d.id === selected} onOpen={() => d.status === "active" && u.set({ selected: d.id })}>
-                    <Td><b style={{ fontWeight: 500 }}>{d.name}</b></Td><Td className="mono muted">{d.id.slice(0, 8)}</Td>
+                    <Td><div className="who"><span><b>{d.name}</b><small className="mono">{d.id.slice(0, 8)}</small></span></div></Td>
                     <Td>{d.doctor_name ?? <span className="muted">{t("devices.unassigned")}</span>}</Td>
                     <Td><Status s={stat(d)} label={t(`devices.${stat(d)}`)} /></Td>
                     <Td>{d.status === "revoked" ? t("devices.revoked_on") : rel(d.last_seen_at)}</Td>

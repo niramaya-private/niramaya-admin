@@ -68,7 +68,7 @@ export default function Overview() {
               <li>{t("overview.l.chain")} {chain ? <Chip tone={chain.ok ? "confirmed" : "stop"} icon={chain.ok ? "shield" : "alert"}>{chain.ok ? t("overview.l.sealed", { time: clock(chain.at) }) : t("chain.broken")}</Chip> : <Chip tone="unknown" icon="dash">{t("chain.checking")}</Chip>}<span className="v">{chain ? (chain.ok ? t("overview.l.breaks0") : t("overview.l.breaks_bad")) : "-"}</span></li>
               <li>{t("overview.l.bg")}<span className="v">{x.break_glass_unreviewed}</span></li>
               <li>{t("overview.l.denials")}<span className="v">{x.access_denials_24h}</span></li>
-              <li>{t("overview.l.rules")} <Chip tone="draft" icon="pencil">{t("status.not_reviewed")}</Chip><span className="v">{rules.data ? t("overview.l.of", { a: nRev, b: nRules }) : "-"}</span></li>
+              <li>{t("overview.l.rules")}<span className="v">{rules.data ? t("overview.l.of", { a: nRev, b: nRules }) : "-"}</span></li>
               <li>{t("overview.l.drugs")} <Chip tone="draft" icon="pencil">{t("status.not_reviewed")}</Chip><span className="v">DDInter</span></li>
             </ul>
           </Panel>

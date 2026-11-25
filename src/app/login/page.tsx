@@ -119,7 +119,7 @@ export default function LoginPage() {
 
             {error && (locked
               ? <div style={{ marginTop: 14 }}><Notice tone="check" icon="clock" title={t("login.locked_title")}>{t("login.locked_body")}</Notice></div>
-              : <p role="alert" className="field err" style={{ marginTop: 12, color: "var(--stop)", fontSize: 13 }}><Icon name="alert" size={14} />{error.text}</p>)}
+              : <p role="alert" className="errline" style={{ marginTop: 12 }}><Icon name="alert" size={14} />{error.text}</p>)}
 
             <Button type="submit" variant="primary" size="lg" className="w-full" style={{ width: "100%", marginTop: 18 }} disabled={!ready || busy || locked}>{cta}</Button>
             {step !== "identifier" && <button type="button" className="btn ghost" style={{ width: "100%", marginTop: 6 }} onClick={startOver}>{t("login.start_over")}</button>}

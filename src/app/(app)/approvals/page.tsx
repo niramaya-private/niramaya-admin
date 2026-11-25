@@ -31,11 +31,11 @@ function Detail({ r, me, onClose, onDone }: { r: ApprovalRow; me: string | undef
     <div className="stack">
       <div className="row wrap" style={{ gap: 8 }}><span className="mono muted">{apId(r.id)}</span><Status s={r.status} label={t(`approvals.s.${r.status}`)} />
         {r.status === "pending" && <Chip tone="check" icon="clock">{t("approvals.expires_in", { v: rel(r.expires_at) })}</Chip>}</div>
-      <p className="muted" style={{ margin: 0 }}>{t("approvals.asked_by", { who: r.requested_by ?? "", ago: rel(r.created_at) })}</p>
+      <p className="muted" style={{ margin: 0 }}>{t(r.status === "pending" ? "approvals.asked_by" : "approvals.asked_plain", { who: r.requested_by ?? "", ago: rel(r.created_at) })}</p>
 
       <section className="panel"><header><h2>{t("approvals.what_changes")}</h2></header><div className="body">
         {o ? (<>
-          <dl className="dl"><dt>{t("approvals.finding")}</dt><dd className="mono">{o.finding_key ?? "-"}</dd><dt>{t("approvals.rule")}</dt><dd className="mono">{o.rule_id ?? "-"}</dd></dl>
+          <dl className="dl"><dt>{t("approvals.finding")}</dt><dd className="mono">{o.finding_key ? o.finding_key.split(".").slice(0, 2).join(".") : "-"}</dd><dt>{t("approvals.rule")}</dt><dd className="mono">{o.rule_id ?? "-"}</dd></dl>
           <p className="nav-note" style={{ marginTop: 12 }}>{t("approvals.override_note")}</p></>)
           : <div className="diff"><div><h4>{t("approvals.request")}</h4><b>{r.summary}</b><p className="muted" style={{ margin: "4px 0 0" }}>{t(`approvals.action.${r.action}`)}</p></div>
             <div><h4>{t("approvals.after")}</h4><p style={{ margin: 0 }}>{t(`approvals.after.${r.action}`)}</p></div></div>}
@@ -46,7 +46,7 @@ function Detail({ r, me, onClose, onDone }: { r: ApprovalRow; me: string | undef
       <section className="panel"><header><h2>{t("approvals.why4")}</h2></header><div className="body">
         <ol className="timeline">
           <li><b>{t("approvals.t.requested")}</b><small>{r.requested_by}, {when(r.created_at)}</small></li>
-          <li className={r.status === "pending" ? "now" : ""}><b>{t("approvals.t.waiting")}</b><small>{r.status === "pending" ? t("approvals.t.waiting_sub") : r.decided_by ? t("approvals.t.decided", { who: r.decided_by, at: when(r.decided_at) }) : t("approvals.s.expired")}</small></li>
+          <li className={r.status === "pending" ? "now" : ""}><b>{t("approvals.t.waiting")}</b><small>{r.status === "pending" ? t("approvals.t.waiting_sub") : r.decided_by ? t("approvals.t.decided", { who: r.decided_by, at: when(r.decided_at) }) : t(`approvals.s.${r.status}`)}</small></li>
           <li className={r.status === "pending" ? "todo" : ""}><b>{t("approvals.t.done")}</b><small>{t("approvals.t.done_sub")}</small></li>
         </ol></div></section>
 
@@ -57,7 +57,7 @@ function Detail({ r, me, onClose, onDone }: { r: ApprovalRow; me: string | undef
             : (<>
               <Notice tone="neem" icon="shield" title={t("approvals.other_ok")}>{t("approvals.other_ok_sub")}</Notice>
               {rejecting && <Field label={t("approvals.reject_reason")} hint={t("approvals.reject_hint")}>{(id) => <textarea id={id} className="textarea" value={note} onChange={(e) => setNote(e.target.value)} maxLength={200} autoFocus />}</Field>}
-              {err && <p role="alert" className="field err" style={{ color: "var(--stop)" }}>{err}</p>}
+              {err && <p role="alert" className="errline">{err}</p>}
               {!rejecting
                 ? <><Button variant="primary" size="lg" icon="check" style={{ width: "100%" }} disabled={busy} onClick={() => decide("approve")}>{t("approvals.approve_go")}</Button>
                   <Button size="lg" style={{ width: "100%" }} disabled={busy} onClick={() => setRejecting(true)}>{t("approvals.reject_open")}</Button></>
@@ -94,7 +94,7 @@ function Approvals() {
         <span className="urlline right">{u.hint() || "?status=pending"}</span>
       </div>
       {error ? <ErrorNote message={errText(error)} onRetry={reload} /> : (
-        <Table caption={t("approvals.title")} head={[t("approvals.id"), t("approvals.what"), t("approvals.requested"), t("approvals.asked"), t("approvals.expires"), { label: t("approvals.decision"), cls: "act" }]}
+        <Table caption={t("approvals.title")} head={[t("approvals.id"), t("approvals.what"), t("approvals.requested"), t("approvals.asked"), t("approvals.col_expires"), { label: t("approvals.decision"), cls: "act" }]}
           footer={data ? <><span>{t("common.range", { from: rows.length ? 1 : 0, to: rows.length, total: rows.length })}</span><span><Icon name="info" size={13} /> {t("approvals.foot")}</span></> : undefined}>
           {!data || (loading && !data) ? <SkeletonRows cols={6} /> : rows.length === 0 ? <tr><td colSpan={6}><Empty mascot={status === "pending" && !type && !by ? "done" : undefined} title={t(status === "pending" ? "approvals.empty" : "approvals.empty_other")} hint={t("approvals.empty_hint")} /></td></tr> :
             rows.map((r) => {

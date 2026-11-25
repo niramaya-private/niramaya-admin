@@ -381,3 +381,14 @@ dialog.sheetdlg::backdrop{background:var(--scrim)}
 .meter{height:8px;border-radius:999px;background:var(--wash);border:1px solid var(--line);overflow:hidden}
 .meter i{display:block;height:100%;background:var(--neem-500)}
 .scrollx{overflow-x:auto}
+
+.ic{vertical-align:-3px}
+.tfoot>span{display:inline-flex;align-items:center;gap:6px}
+.tbl .who a{color:var(--ink)} .tbl .who a:hover{text-decoration:underline}
+@media (min-width:1280px){.split.wide{grid-template-columns:minmax(0,1fr) 400px}}
+.tbl td.ell{max-width:240px}
+.bars .b{max-width:56px}
+.cols2,.cols3{align-items:start}
+dialog.sheetdlg{margin:auto;inset:0;position:fixed;height:fit-content}
+.errline{display:flex;gap:6px;align-items:center;color:var(--stop);font-size:13px;margin:0}
+.btn.primary{color:#fff}.mark{color:#fff}.drawer-x{}

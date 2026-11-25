@@ -36,12 +36,12 @@ function BreakGlass() {
       <div className="split">
         <div>
           {error ? <ErrorNote message={errText(error)} onRetry={reload} /> : (
-            <Table caption={t("bg.title")} head={[t("bg.id"), t("bg.doctor"), t("bg.patient"), t("bg.reason"), t("bg.when"), t("common.status")]} footer={data ? <span>{t("bg.foot")}</span> : undefined}>
-              {!data ? <SkeletonRows cols={6} /> : rows.length === 0 ? <tr><td colSpan={6}><Empty mascot="done" title={t("bg.empty")} hint={t("bg.empty_hint")} /></td></tr> :
+            <Table caption={t("bg.title")} head={[t("bg.doctor"), t("bg.reason"), t("bg.when"), t("common.status")]} footer={data ? <span>{t("bg.foot")}</span> : undefined}>
+              {!data ? <SkeletonRows cols={4} /> : rows.length === 0 ? <tr><td colSpan={4}><Empty mascot="done" title={t("bg.empty")} hint={t("bg.empty_hint")} /></td></tr> :
                 rows.map((b) => (
                   <Row key={b.id} selected={b.id === selId} onOpen={() => !b.reviewed_at && pick(b)}>
-                    <Td className="mono">BG-{b.id.replace(/-/g, "").slice(0, 4).toUpperCase()}</Td><Td>{b.doctor}</Td><Td className="mono muted">{t("bg.patient_ref", { ref: b.patient_ref })}</Td>
-                    <Td className="ell" >{b.reason}</Td><Td className="mono muted">{when(b.created_at)}</Td>
+                    <Td><div className="who"><span><b>{b.doctor}</b><small className="mono">BG-{b.id.replace(/-/g, "").slice(0, 4).toUpperCase()}, {t("bg.patient_ref", { ref: b.patient_ref })}</small></span></div></Td>
+                    <Td className="ell">{b.reason}</Td><Td className="mono muted">{when(b.created_at)}</Td>
                     <Td>{b.reviewed_at ? <Status s={b.review_outcome === "justified" ? "justified" : "unjustified"} label={t(`bg.${b.review_outcome}`)} /> : b.active ? <Chip tone="check" icon="clock">{t("bg.open_for", { v: rel(b.expires_at).replace(/^in /, "") })}</Chip> : <Chip tone="check" icon="alert">{t("bg.needs_review")}</Chip>}</Td>
                   </Row>))}
             </Table>)}
@@ -55,7 +55,7 @@ function BreakGlass() {
                 <div className="field"><span className="lbl">{t("bg.verdict")}</span>
                   <div className="seg" role="group" aria-label={t("bg.verdict")}>{["justified", "unjustified"].map((o) => <button key={o} aria-pressed={outcome === o} onClick={() => setOutcome(o)}>{t(`bg.${o}`)}</button>)}</div></div>
                 <Field label={t("bg.note")}>{(id) => <textarea id={id} className="textarea" value={note} onChange={(e) => setNote(e.target.value)} maxLength={300} />}</Field>
-                {err && <p role="alert" className="field err" style={{ color: "var(--stop)" }}>{err}</p>}
+                {err && <p role="alert" className="errline">{err}</p>}
                 <Button variant="primary" disabled={busy} onClick={save}>{t("bg.submit")}</Button>
                 <p className="nav-note">{t("bg.final")}</p>
               </div>)}

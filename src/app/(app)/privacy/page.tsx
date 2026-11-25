@@ -43,7 +43,7 @@ function Privacy() {
               <Notice tone="check" icon="lock" title={t("privacy.retention")}>{t("privacy.law_note")}</Notice>
               <div className="field"><span className="lbl">{t("privacy.outcome")}</span><div className="seg" role="group" aria-label={t("privacy.outcome")}>{["done", "declined"].map((o) => <button key={o} aria-pressed={outcome === o} onClick={() => setOutcome(o)}>{t(`privacy.o.${o}`)}</button>)}</div></div>
               <Field label={t("privacy.note")} hint={t("privacy.note_hint")}>{(id) => <textarea id={id} className="textarea" minLength={5} maxLength={300} value={note} onChange={(e) => setNote(e.target.value)} />}</Field>
-              {err && <p role="alert" className="field err" style={{ color: "var(--stop)" }}>{err}</p>}
+              {err && <p role="alert" className="errline">{err}</p>}
               <Button variant="primary" disabled={note.trim().length < 5} onClick={save}>{t("privacy.resolve_go")}</Button>
             </div>)}
         </Panel></aside>

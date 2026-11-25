@@ -72,7 +72,7 @@ function Settings() {
                 <div style={{ flex: 1 }}><b style={{ fontWeight: 600 }}>{t("settings.safety.second_review")}</b><p className="muted" style={{ margin: "2px 0 0" }}>{t("settings.safety.second_review_hint")}</p></div>
                 <Chip tone={v.procedure_second_review.on ? "on" : "check"} icon={v.procedure_second_review.on ? "check" : "alert"}>{v.procedure_second_review.on ? t("common.on") : t("common.off")}</Chip>
               </div>
-              {errs["procedure_second_review.on"] && <p role="alert" className="field err" style={{ color: "var(--stop)" }}>{errs["procedure_second_review.on"]}</p>}
+              {errs["procedure_second_review.on"] && <p role="alert" className="errline">{errs["procedure_second_review.on"]}</p>}
               <Notice tone="check" icon="shield" title={t("settings.safety.reviewed_title")}>{t("settings.safety.reviewed_body")} <Link href="/safety-rules">{t("nav.safety_rules")}</Link></Notice>
             </div>
           </Panel>}

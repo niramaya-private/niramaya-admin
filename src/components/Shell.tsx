@@ -111,9 +111,13 @@ export function Shell({ children }: { children: React.ReactNode }) {
   const rules = useApi<{ rules: unknown[] }>("/api/admin/safety-rules");
   const [chain, setChain] = useState<Chain>(null);
   const verify = useCallback(async () => {
-    try { const r = (await api<{ ok: boolean; checked: number; first_bad_id?: number }>("/api/admin/audit/verify")).data; const c = { ...r, at: new Date().toISOString() }; setChain(c); return c; } catch { return null; }
+    try { const r = (await api<{ ok: boolean; checked: number; first_bad_id?: number }>("/api/admin/audit/verify")).data; const c = { ...r, at: new Date().toISOString() }; setChain(c); sessionStorage.setItem("niramaya.admin.chain", JSON.stringify(c)); return c; } catch { return null; }
   }, []);
-  useEffect(() => { void verify(); }, [verify]);
+  // One check per ten minutes per tab: every check writes an audit row, so page loads must not each add one.
+  useEffect(() => {
+    try { const c = JSON.parse(sessionStorage.getItem("niramaya.admin.chain") ?? "null") as Chain; if (c && Date.now() - new Date(c.at).getTime() < 10 * 60 * 1000) { setChain(c); return; } } catch { /* ignore */ }
+    void verify();
+  }, [verify]);
   const reloadCounts = useCallback(() => { dash.reload(); priv.reload(); }, [dash, priv]);
 
   const gKey = useRef(0);

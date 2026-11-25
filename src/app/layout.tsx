@@ -7,9 +7,9 @@ import { ToastProvider } from "@/components/ui";
 const inter = Inter({ subsets: ["latin"], variable: "--font-inter" });
 const fraunces = Fraunces({ subsets: ["latin"], variable: "--font-fraunces" });
 const mono = JetBrains_Mono({ subsets: ["latin"], variable: "--font-jetbrains" });
-const devanagari = Noto_Sans_Devanagari({ subsets: ["devanagari"], variable: "--font-devanagari" });
-const malayalam = Noto_Sans_Malayalam({ subsets: ["malayalam"], variable: "--font-malayalam" });
-const tamil = Noto_Sans_Tamil({ subsets: ["tamil"], variable: "--font-tamil" });
+const devanagari = Noto_Sans_Devanagari({ subsets: ["devanagari"], preload: false, variable: "--font-devanagari" });
+const malayalam = Noto_Sans_Malayalam({ subsets: ["malayalam"], preload: false, variable: "--font-malayalam" });
+const tamil = Noto_Sans_Tamil({ subsets: ["tamil"], preload: false, variable: "--font-tamil" });
 
 export const metadata: Metadata = { title: "Niramaya admin", description: "Clinic management console. Decision support only, synthetic data only.", robots: { index: false, follow: false } };
 

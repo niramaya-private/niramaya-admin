@@ -1,7 +1,7 @@
 "use client";
 import { createContext, useCallback, useContext, useEffect, useRef, useState } from "react";
 import { usePathname, useRouter } from "next/navigation";
-import { api, authEvents, tokenStore } from "@/lib/api";
+import { api, ApiError, authEvents, tokenStore } from "@/lib/api";
 import type { Tokens } from "@/lib/types";
 import { Button, Dialog, Loading, Mascot } from "./ui";
 import { t } from "@/i18n";
@@ -32,10 +32,19 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     let alive = true;
     (async () => {
       if (tokenStore.get()) {
-        try {
-          const me = (await api<User>("/api/me")).data;
-          if (alive) { if (me.role === "admin") setUser(me); else tokenStore.clear(); }  // a cancelled check must not touch the session
-        } catch { if (alive) tokenStore.clear(); }
+        // The API may be restarting: retry a few times on a server or network failure before giving up the session.
+        for (let attempt = 0; attempt < 4 && alive; attempt++) {
+          try {
+            const me = (await api<User>("/api/me")).data;
+            if (alive) { if (me.role === "admin") setUser(me); else tokenStore.clear(); }  // a cancelled check must not touch the session
+            break;
+          } catch (e) {
+            const transient = e instanceof ApiError && (e.status >= 500 || e.code === "NETWORK_ERROR");
+            if (transient && attempt < 3) { await new Promise((r) => setTimeout(r, 800)); continue; }
+            if (alive) tokenStore.clear();
+            break;
+          }
+        }
       }
       if (alive) setReady(true);
     })();
