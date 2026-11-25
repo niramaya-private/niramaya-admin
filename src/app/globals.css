@@ -1,0 +1,48 @@
+@import "tailwindcss";
+
+/* Design tokens. Components use these names, never raw colours. Dark mode swaps the values, not the classes. */
+@theme {
+  --color-brand-50: var(--brand-50);
+  --color-brand-100: var(--brand-100);
+  --color-brand-600: var(--brand-600);
+  --color-brand-700: var(--brand-700);
+  --color-ink: var(--ink);
+  --color-muted: var(--muted);
+  --color-line: var(--line);
+  --color-paper: var(--paper);
+  --color-card: var(--card);
+  --color-sidebar: var(--sidebar);
+  --color-warn: var(--warn);
+  --color-warn-bg: var(--warn-bg);
+  --color-danger: var(--danger);
+  --color-danger-bg: var(--danger-bg);
+  --color-ok: var(--ok);
+  --color-ok-bg: var(--ok-bg);
+  --color-info: var(--info);
+  --color-info-bg: var(--info-bg);
+  --font-sans: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans", "Noto Sans Devanagari", sans-serif;
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+}
+
+:root {
+  --brand-50: #eef7f1; --brand-100: #d6ecdd; --brand-600: #2f7d4f; --brand-700: #256640;
+  --ink: #16201a; --muted: #5a6860; --line: #dde4df; --paper: #f6f8f7; --card: #ffffff; --sidebar: #12261b;
+  --warn: #92400e; --warn-bg: #fef3c7; --danger: #b91c1c; --danger-bg: #fee2e2; --ok: #166534; --ok-bg: #dcfce7;
+  --info: #1e40af; --info-bg: #dbeafe;
+  color-scheme: light;
+}
+[data-theme="dark"] {
+  --brand-50: #14261c; --brand-100: #1b3a29; --brand-600: #4ca873; --brand-700: #6cc392;
+  --ink: #e8efe9; --muted: #9db0a4; --line: #29382f; --paper: #0d1510; --card: #131f18; --sidebar: #0a110d;
+  --warn: #fcd34d; --warn-bg: #3a2c08; --danger: #fca5a5; --danger-bg: #3b1212; --ok: #86efac; --ok-bg: #11301d;
+  --info: #93c5fd; --info-bg: #15264a;
+  color-scheme: dark;
+}
+
+html { background: var(--paper); color: var(--ink); }
+body { font-family: var(--font-sans); font-size: 14px; line-height: 1.5; -webkit-font-smoothing: antialiased; }
+:focus-visible { outline: 2px solid var(--brand-600); outline-offset: 2px; border-radius: 4px; }
+::selection { background: var(--brand-100); }
+@media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
+.skip-link { position: absolute; left: -9999px; }
+.skip-link:focus { left: 12px; top: 12px; z-index: 100; background: var(--card); padding: 8px 12px; border-radius: 8px; }
