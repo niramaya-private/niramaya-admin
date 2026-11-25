@@ -18,16 +18,22 @@ function CameraView({ id, name, onClose }: { id: string | null; name: string; on
   useEffect(() => {
     if (!id) return;
     let alive = true;
-    const tick = async () => {
-      try {
-        const s = (await api<CamStatus>(`/api/admin/devices/${id}/camera/status`)).data; if (alive) setSt(s);
-        const b = await apiBlob(`/api/admin/devices/${id}/camera`);
-        if (!alive) return;
-        const u = URL.createObjectURL(b); if (url.current) URL.revokeObjectURL(url.current); url.current = u; setSrc(u); setErr(null);
-      } catch (e) { if (alive) setErr(errText(e)); }
+    let last = -1;
+    // One request at a time. The server holds each request until a newer frame exists, so the picture follows the device's own pace.
+    const loop = async () => {
+      while (alive) {
+        try {
+          let h: Headers | null = null;
+          const b = await apiBlob(`/api/admin/devices/${id}/camera?after=${last}`, (x) => { h = x; });
+          if (!alive) return;
+          const heads = h as Headers | null;
+          if (heads) { last = Number(heads.get("X-Cam-Frames") ?? last); setSt({ live: Number(heads.get("X-Cam-Age") ?? 99) < 10, frames: last, candidates: Number(heads.get("X-Cam-Candidates") ?? 0), decoded: Number(heads.get("X-Cam-Decoded") ?? 0) }); }
+          const u = URL.createObjectURL(b); if (url.current) URL.revokeObjectURL(url.current); url.current = u; setSrc(u); setErr(null);
+        } catch (e) { if (!alive) return; setErr(errText(e)); await new Promise((r) => setTimeout(r, 1500)); }
+      }
     };
-    void tick(); const h = setInterval(tick, 1500);
-    return () => { alive = false; clearInterval(h); if (url.current) URL.revokeObjectURL(url.current); url.current = null; setSrc(null); setSt(null); };
+    void loop();
+    return () => { alive = false; if (url.current) URL.revokeObjectURL(url.current); url.current = null; setSrc(null); setSt(null); };
   }, [id]);
   return (
     <Dialog open={!!id} onClose={onClose} title={t("devices.camera_title", { name })} wide>

@@ -431,6 +431,6 @@
  "devices.camera_live": "Live",
  "devices.camera_stale": "No recent frames",
  "devices.camera_stats": "{frames} frames, {cand} QR-like patterns in view, {dec} decoded.",
- "devices.camera_hint": "Shows what the QR scanner sees, about every two seconds. Only a device flashed with the view build sends frames. Hold a QR code 15 to 25 cm away, flat and well lit.",
+ "devices.camera_hint": "Shows what the QR scanner sees, as fast as the device can send it. Only a device flashed with the view build sends frames. Hold a QR code 15 to 25 cm away, flat and well lit.",
  "error.NO_CAMERA_FRAME": "This device has not sent a camera frame in the last minute. It needs the view build."
 }
