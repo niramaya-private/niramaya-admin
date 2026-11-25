@@ -14,9 +14,10 @@ import {
 import { CommandPalette } from "./CommandPalette";
 import { Keycaps } from "./Keycaps";
 import { ShortcutHelp } from "./ShortcutHelp";
-import { focusPageSearch, flushPendingReveal } from "./dom-actions";
+import { focusPageSearch, pressLatestUndo } from "./dom-actions";
 import { useAppNavigate } from "@/components/app/motion";
 import { APP_ROUTES, recordRecentPage } from "./nav";
+import { t } from "@/i18n";
 
 /**
  * Sorted · keyboard shortcuts
@@ -174,7 +175,7 @@ export function ShortcutProvider({ children }: { children: React.ReactNode }) {
     for (const entry of Array.from(entries.current.values()).sort((a, b) => a.id - b.id)) {
       const binding = entry.get();
       if (!binding?.description || binding.enabled === false) continue;
-      const group = binding.group ?? "General";
+      const group = binding.group ?? t("keys.group_general");
       const key = `${group}|${entry.sequences.join(",")}|${binding.description}`;
       if (seen.has(key)) continue;
       seen.add(key);
@@ -259,7 +260,6 @@ export function ShortcutProvider({ children }: { children: React.ReactNode }) {
   // ── per route ────────────────────────────────────────────────────────────
   React.useEffect(() => {
     recordRecentPage(pathname);
-    return flushPendingReveal(pathname);
   }, [pathname]);
 
   const value = React.useMemo<ShortcutContextValue>(
@@ -292,7 +292,7 @@ export function ShortcutProvider({ children }: { children: React.ReactNode }) {
           className="pointer-events-none fixed bottom-18 left-18 z-[60] flex items-center gap-8 rounded-pill border-panel border-ink bg-bg px-14 py-6 font-sans text-caption text-dim-2"
         >
           <Keycaps keys={waitingOn.join(" ")} platform={platform} decorative />
-          then…
+          {t("keys.then")}
         </div>
       ) : null}
     </ShortcutContext.Provider>
@@ -312,30 +312,37 @@ function GlobalShortcuts({
     {
       keys: "mod+k",
       handler: onTogglePalette,
-      description: "Open the command palette",
-      group: "General",
+      description: t("keys.palette"),
+      group: t("keys.group_general"),
       allowInInputs: true,
       priority: -1,
     },
     {
       keys: "?",
       handler: onOpenHelp,
-      description: "Show keyboard shortcuts",
-      group: "General",
+      description: t("keys.sheet"),
+      group: t("keys.group_general"),
       priority: -1,
     },
     {
       keys: "/",
       handler: focusPageSearch,
-      description: "Search this page",
-      group: "General",
+      description: t("keys.search"),
+      group: t("keys.group_general"),
+      priority: -1,
+    },
+    {
+      keys: "u",
+      handler: pressLatestUndo,
+      description: t("keys.undo"),
+      group: t("keys.group_general"),
       priority: -1,
     },
     ...APP_ROUTES.map<ShortcutBinding>((route) => ({
       keys: `g ${route.key}`,
       handler: () => appNavigate(route.href),
-      description: route.label,
-      group: "Go to",
+      description: t(route.label),
+      group: t("keys.group_goto"),
       priority: -1,
     })),
   ]);

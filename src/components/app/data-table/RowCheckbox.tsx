@@ -1,6 +1,7 @@
 "use client";
 
 import type { Row } from "@tanstack/react-table";
+import { t } from "@/i18n";
 
 // The 18px box is wrapped in a label with a 44px hit area (`.tap`), so a
 // thumb can land it on a phone without the box itself growing. The label
@@ -26,7 +27,7 @@ export function RowCheckbox<T>({
     <label className="tap inline-flex">
       <input
         type="checkbox"
-        aria-label={rowLabel ? `Select ${rowLabel(row.original)}` : "Select row"}
+        aria-label={rowLabel ? t("table.select_row_named", { name: rowLabel(row.original) }) : t("table.select_row")}
         checked={selected.has(row.id)}
         disabled={!selectable}
         // `onClick`, not `onChange`: only the click carries `shiftKey`.

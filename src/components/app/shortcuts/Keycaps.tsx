@@ -4,6 +4,7 @@ import { Fragment } from "react";
 
 import { describeShortcut, shortcutKeycaps, type Platform } from "@/lib/shortcuts";
 import { cn } from "@/lib/utils";
+import { t } from "@/i18n";
 
 /** One keycap: a hairline box in the numeral face, the size of a line of caption text. */
 export const KBD_CLASS =
@@ -44,7 +45,7 @@ export function Keycaps({
             {ai > 0 ? <span className="font-sans text-caption text-dim-2">or</span> : null}
             {shortcutKeycaps(k, platform).map((chord, ci) => (
               <Fragment key={ci}>
-                {ci > 0 ? <span className="font-sans text-caption text-dim-2">then</span> : null}
+                {ci > 0 ? <span className="font-sans text-caption text-dim-2">{t("keys.then")}</span> : null}
                 <span className="inline-flex items-center gap-2">
                   {chord.map((cap, i) => (
                     <kbd key={i} className={KBD_CLASS}>

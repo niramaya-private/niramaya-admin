@@ -4,6 +4,7 @@ import { cn } from "@/lib/utils";
 import { Icon } from "@/components/app/icons";
 import { KBD_CLASS } from "./Keycaps";
 import { useShortcutContext } from "./ShortcutProvider";
+import { t } from "@/i18n";
 
 /**
  * "Press ? for shortcuts", under the rail's sign-out link.
@@ -28,8 +29,8 @@ export function ShortcutHint({
       <button
         type="button"
         onClick={ctx.openHelp}
-        aria-label="Keyboard shortcuts"
-        title="Keyboard shortcuts"
+        aria-label={t("keys.title")}
+        title={t("keys.title")}
         className={cn(
           "hidden h-[34px] w-[34px] flex-none items-center justify-center rounded-full border-hair border-rule bg-transparent p-0 font-sans text-caption font-semibold text-dim-2",
           "transition-colors duration-hover ease-out hover:border-ink hover:text-ink",
@@ -69,7 +70,7 @@ export function OpenPaletteButton({ className }: { className?: string }) {
       type="button"
       onClick={ctx.openPalette}
       aria-haspopup="dialog"
-      aria-label="Search and jump to"
+      aria-label={t("palette.title")}
       className={cn(
         "grid h-44 w-44 place-items-center rounded-pill border-panel border-ink bg-transparent text-ink",
         "transition-colors duration-hover ease-out hover:bg-ink-wash",

@@ -25,6 +25,7 @@ import { useRowSelection } from "./useRowSelection";
 import { useTableDensity } from "./useTableDensity";
 import { useTableVirtualizer } from "./useTableVirtualizer";
 import "./column-meta";
+import { t } from "@/i18n";
 
 /**
  * Sorted · DataTable
@@ -107,7 +108,7 @@ export function DataTable<T>({
   hasMore = false,
   onLoadMore,
   loadingMore = false,
-  loadMoreLabel = "Show more",
+  loadMoreLabel,
   autoLoadMore = false,
   loading = false,
   emptyState,
@@ -287,7 +288,7 @@ export function DataTable<T>({
       {hasMore && onLoadMore ? (
         <div ref={sentinelRef} className="mt-14 flex justify-center">
           <Button size="sm" variant="ghost" busy={loadingMore} onClick={() => onLoadMore()}>
-            {loadingMore ? "Loading…" : loadMoreLabel}
+            {loadingMore ? t("common.loading") : (loadMoreLabel ?? t("common.load_more"))}
           </Button>
         </div>
       ) : null}

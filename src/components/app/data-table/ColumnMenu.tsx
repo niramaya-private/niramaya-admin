@@ -9,6 +9,7 @@ import { MENU_CAPTION } from "@/lib/overlay-styles";
 import { MenuCheck, Popover } from "./Popover";
 import type { TableDensity } from "./useTableDensity";
 import { columnLabel } from "./column-meta";
+import { t } from "@/i18n";
 
 /**
  * Which columns show, and how tightly the rows sit. A column marked
@@ -41,14 +42,14 @@ export function ColumnMenu<T>({
     // The badge counts COLUMNS, so the accessible name says so: a bare number next to the
     // toolbar's "Showing 2 of 2" would read as a statement about the ROWS.
     <Popover
-      label="View"
+      label={t("table.view")}
       icon="columns"
-      heading="Columns"
+      heading={t("table.columns")}
       badge={changed > 0 ? `${changed}` : undefined}
       buttonLabel={
         changed > 0
-          ? `View, ${changed} ${changed === 1 ? "column" : "columns"} changed from the default`
-          : "View"
+          ? t("table.view_changed", { n: changed })
+          : t("table.view")
       }
       align="right"
       panelClassName="sm:w-[280px]"
@@ -80,16 +81,16 @@ export function ColumnMenu<T>({
           </LinkButton>
         </div>
       ) : null}
-      <p className={cn(MENU_CAPTION, "mt-8 border-t border-rule pt-12")}>Row density</p>
+      <p className={cn(MENU_CAPTION, "mt-8 border-t border-rule pt-12")}>{t("table.density")}</p>
       <div className="px-10 pb-6">
         <Segmented
           name={`${idPrefix}-density`}
-          ariaLabel="Row density"
+          ariaLabel={t("table.density")}
           value={density}
           onChange={onDensityChange}
           options={[
-            { value: "comfortable", label: "Comfortable" },
-            { value: "compact", label: "Compact" },
+            { value: "comfortable", label: t("table.comfortable") },
+            { value: "compact", label: t("table.compact") },
           ]}
         />
       </div>

@@ -11,6 +11,7 @@ import {
 } from "@/components/app/shortcuts";
 import { NotificationsBell } from "@/components/app/NotificationsBell";
 import { t } from "@/i18n";
+import { Icon } from "@/components/app/icons";
 import { RailLink } from "./RailLink";
 
 /**
@@ -20,7 +21,9 @@ import { RailLink } from "./RailLink";
  * only, measured from refs, so nothing in the layout moves).
  */
 
-const GROUPS: RouteGroup[] = ["menu", "trust", "operations"];
+const GROUPS: RouteGroup[] = ["menu", "trust"];
+/** The less-used screens sit behind one closed group, open on its own while one of them is current. */
+const MORE: RouteGroup = "operations";
 
 const useIsoLayoutEffect = typeof window === "undefined" ? useEffect : useLayoutEffect;
 
@@ -109,6 +112,11 @@ export function Rail({
     </li>
   );
 
+  const moreRoutes = APP_ROUTES.filter((r) => r.group === MORE);
+  const moreCurrent = moreRoutes.some((r) => isCurrent(pathname, r.href));
+  const [moreOpenByHand, setMoreOpenByHand] = useState(false);
+  const moreOpen = moreOpenByHand || moreCurrent;
+
   const settings = APP_ROUTES.find((r) => r.group === "settings");
   const initial = (name.trim()[0] ?? "?").toUpperCase();
 
@@ -126,7 +134,7 @@ export function Rail({
       />
 
       <div className="flex items-center justify-between gap-12 px-12">
-        <p className="m-0 flex items-center gap-8 font-disp text-[clamp(24px,3.6vh,28px)] font-extrabold leading-none tracking-disp">
+        <p className="m-0 flex items-center gap-8 font-disp text-[clamp(20px,3.2vh,24px)] font-extrabold leading-none tracking-disp">
           <span
             aria-hidden="true"
             className="grid h-[16px] w-[16px] flex-none grid-cols-2 gap-2 max-[700px]:hidden"
@@ -140,9 +148,7 @@ export function Rail({
         </p>
         {showBell ? <NotificationsBell counts={counts} /> : null}
       </div>
-      <p className="-mt-14 m-0 px-12 pl-[44px] font-num text-micro uppercase tracking-micro text-rail-dim">
-        {t("brand.tag")}
-      </p>
+
 
       <nav aria-label={t("nav.label")} className="flex flex-col gap-[clamp(16px,3vh,26px)]">
         {GROUPS.map((group) => (
@@ -153,6 +159,27 @@ export function Rail({
             </ul>
           </div>
         ))}
+        <div>
+          <h6 className="rail-group-title">
+            <button
+              type="button"
+              aria-expanded={moreOpen}
+              aria-controls="rail-more"
+              disabled={moreCurrent}
+              onClick={() => setMoreOpenByHand((open) => !open)}
+              className="flex w-full cursor-pointer items-center justify-between gap-8 border-0 bg-transparent p-0 text-left font-[inherit] text-[length:inherit] tracking-[inherit] text-[color:inherit] disabled:cursor-default"
+            >
+              <span>{t(`g.${MORE}`)}</span>
+              <span className="flex items-center gap-6">
+                {moreOpen ? null : <span className="opacity-70">{moreRoutes.length}</span>}
+                <Icon name="chevronDown" size={14} className={moreOpen ? "rotate-180 transition-transform" : "transition-transform"} />
+              </span>
+            </button>
+          </h6>
+          <ul id="rail-more" className={`m-0 list-none flex-col gap-4 p-0 ${moreOpen ? "flex" : "hidden"}`}>
+            {moreRoutes.map(row)}
+          </ul>
+        </div>
       </nav>
 
       <div className="mt-auto flex flex-col gap-[clamp(10px,1.8vh,16px)] border-t-hair border-rule pt-[clamp(10px,1.8vh,16px)]">

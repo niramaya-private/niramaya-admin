@@ -3,6 +3,7 @@ import * as React from "react";
 import { cn } from "@/lib/utils";
 import { Icon, type IconName } from "@/components/app/icons";
 import { LinkButton } from "@/components/app/link-button";
+import { t } from "@/i18n";
 
 /**
  * Loading, empty and error states, plus the sentence-length helper text they
@@ -115,7 +116,7 @@ export const Notice = React.forwardRef<
 ) {
   const retryControl = onRetry ? (
     <LinkButton onClick={onRetry} disabled={retrying} aria-busy={retrying || undefined} tone="ink">
-      {retrying ? "Trying again…" : "Try again"}
+      {retrying ? t("common.retrying") : t("common.retry")}
     </LinkButton>
   ) : null;
   const actions =

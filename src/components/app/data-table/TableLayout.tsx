@@ -7,6 +7,7 @@ import { columnLabel } from "./column-meta";
 import { renderSlot } from "./render-slot";
 import { RowCheckbox } from "./RowCheckbox";
 import type { RowsView } from "./rows-view";
+import { t } from "@/i18n";
 
 const HIDE_BELOW: Record<"md" | "lg" | "xl", string> = {
   md: "hidden md:table-cell",
@@ -79,7 +80,7 @@ export function TableLayout<T>({ view }: { view: RowsView<T> }) {
                 <input
                   ref={headerCheckbox}
                   type="checkbox"
-                  aria-label="Select all rows shown"
+                  aria-label={t("table.select_all")}
                   checked={allShownSelected}
                   onChange={toggleAllShown}
                   disabled={selectableCount === 0}
@@ -119,7 +120,7 @@ export function TableLayout<T>({ view }: { view: RowsView<T> }) {
                     <button
                       type="button"
                       onClick={header.column.getToggleSortingHandler()}
-                      title={`Sort by ${text}`}
+                      title={t("table.sort_by", { column: text })}
                       className={cn(
                         "inline-flex items-center gap-4 rounded-xs bg-transparent p-0",
                         "font-sans text-caption font-medium",

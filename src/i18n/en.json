@@ -26,7 +26,7 @@
   "common.close": "Close",
   "common.confirm": "Confirm",
   "common.details": "Details",
-  "common.load_more": "Load more",
+  "common.load_more": "Show more",
   "common.next": "Next",
   "common.prev": "Previous",
   "common.range": "{from} to {to} of {total}",
@@ -799,7 +799,7 @@
   "approvals.asked_plain": "{who} asked {ago}.",
   "common.retrying": "Trying again",
   "common.dismiss": "Dismiss",
-  "g.menu": "Menu",
+  "g.menu": "Admin",
   "kw.overview": "home,dashboard,today,summary",
   "kw.approvals": "second admin,pending,risky,decide",
   "kw.staff": "doctors,front desk,people,accounts,schedule",
@@ -892,5 +892,11 @@
   "bell.label_n": "What needs a person, {n} waiting",
   "bell.waiting": "{n} waiting for a person.",
   "bell.empty_title": "Nothing is waiting.",
-  "bell.empty_body": "Approvals, emergency accesses and privacy requests that need a person show up here."
+  "bell.empty_body": "Approvals, emergency accesses and privacy requests that need a person show up here.",
+  "table.view_changed": "View, {n} columns changed from the default",
+  "table.select_all": "Select all rows shown",
+  "table.select_row": "Select row",
+  "table.select_row_named": "Select {name}",
+  "table.select_toggle": "Select or unselect the row",
+  "table.clear_selection": "Clear the selection"
 }

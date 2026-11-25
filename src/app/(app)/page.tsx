@@ -6,7 +6,7 @@ import { useAuth } from "@/components/Auth";
 import { useShell } from "@/components/ProtectedLayout";
 import type { ApprovalRow, AuditRow, BG, Dash, SafetyRules } from "@/lib/types";
 import { Button } from "@/components/shadcn/button";
-import { Bar, EmptyState, Notice, Panel, SectionHead, SectionLabel, Skeleton, Stat } from "@/components/app/primitives";
+import { Bar, EmptyState, heroButtonClass, Notice, Panel, SectionHead, SectionLabel, Skeleton, Stat } from "@/components/app/primitives";
 import { HeroPanel, LedgerRow } from "@/components/app/blocks";
 import { Chip, Status } from "@/components/app/chip";
 import { ColumnChart } from "@/components/app/charts";
@@ -25,7 +25,6 @@ const greeting = () => {
   return h < 12 ? "greeting.morning" : h < 17 ? "greeting.afternoon" : "greeting.evening";
 };
 
-const outlineOnHero = "border-ink bg-transparent hover:bg-[rgba(26,26,26,.08)]";
 
 export default function Overview() {
   const { user } = useAuth();
@@ -118,12 +117,12 @@ export default function Overview() {
         </div>
 
         <div className="relative z-10 mt-26 flex flex-wrap gap-12">
-          <Button asChild variant="ghost" className={outlineOnHero}>
-            <Link href="/approvals?open=oldest">{t("palette.review_oldest")}</Link>
-          </Button>
-          <Button variant="ghost" className={outlineOnHero} onClick={() => void verify()}>
+          <Link href="/approvals?open=oldest" className={heroButtonClass("guiltfree", "ghost")}>
+            {t("palette.review_oldest")}
+          </Link>
+          <button type="button" onClick={() => void verify()} className={heroButtonClass("guiltfree", "ghost")}>
             {t("overview.verify")}
-          </Button>
+          </button>
         </div>
         <p className="relative z-10 mt-14 inline-flex items-center gap-8 rounded-pill bg-ink px-14 py-6 text-caption font-semibold text-bg">
           <Icon name={chain && !chain.ok ? "alert" : "check"} size={13} />

@@ -5,6 +5,7 @@ import { createContext, useCallback, useContext, useEffect, useRef, useState } f
 import { cn } from "@/lib/utils";
 import { Icon } from "@/components/app/icons";
 import { LinkButton } from "@/components/app/link-button";
+import { t } from "@/i18n";
 
 /**
  * Sorted · toasts
@@ -66,7 +67,7 @@ export function ToastProvider({ children }: { children: React.ReactNode }) {
   const timers = useRef<Map<number, ReturnType<typeof setTimeout>>>(new Map());
 
   const dismiss = useCallback((id: number) => {
-    setToasts((prev) => prev.filter((t) => t.id !== id));
+    setToasts((prev) => prev.filter((item) => item.id !== id));
     const timer = timers.current.get(id);
     if (timer) {
       clearTimeout(timer);
@@ -96,7 +97,7 @@ export function ToastProvider({ children }: { children: React.ReactNode }) {
   useEffect(() => {
     const pending = timers.current;
     return () => {
-      pending.forEach((t) => clearTimeout(t));
+      pending.forEach((timer) => clearTimeout(timer));
       pending.clear();
     };
   }, []);
@@ -110,9 +111,9 @@ export function ToastProvider({ children }: { children: React.ReactNode }) {
         aria-atomic="false"
         className="pointer-events-none fixed inset-x-18 bottom-18 z-[60] flex flex-col items-end gap-12 sm:inset-x-auto sm:right-32 sm:bottom-32"
       >
-        {toasts.map((t) => (
+        {toasts.map((item) => (
           <div
-            key={t.id}
+            key={item.id}
             className={cn(
               "ink-stage pointer-events-auto flex w-full max-w-[420px] items-start gap-12",
               "rounded-notice p-14 pr-10 shadow-[0_14px_36px_-16px_rgb(26_26_26/0.5)]",
@@ -123,32 +124,32 @@ export function ToastProvider({ children }: { children: React.ReactNode }) {
               aria-hidden
               className={cn(
                 "mt-2 grid h-22 w-22 flex-none place-items-center rounded-pill",
-                t.variant === "error" ? "bg-alert text-bg" : "bg-bucket-invest text-on-bucket"
+                item.variant === "error" ? "bg-alert text-bg" : "bg-bucket-invest text-on-bucket"
               )}
             >
-              <Icon name={t.variant === "error" ? "alert" : "check"} size={13} />
+              <Icon name={item.variant === "error" ? "alert" : "check"} size={13} />
             </span>
             <p className="m-0 min-w-0 flex-1 pt-2 text-body-s leading-[1.4] text-ink">
-              {t.message}
+              {item.message}
             </p>
-            {t.action ? (
+            {item.action ? (
               <LinkButton
                 // Lets the `u` shortcut press the newest Undo on offer.
-                data-toast-action={t.action.label}
+                data-toast-action={item.action.label}
                 onClick={() => {
-                  t.action?.onClick();
-                  dismiss(t.id);
+                  item.action?.onClick();
+                  dismiss(item.id);
                 }}
                 tone="ink"
                 className="flex-none pt-2 text-body-s font-semibold"
               >
-                {t.action.label}
+                {item.action.label}
               </LinkButton>
             ) : null}
             <button
               type="button"
-              onClick={() => dismiss(t.id)}
-              aria-label="Dismiss"
+              onClick={() => dismiss(item.id)}
+              aria-label={t("common.dismiss")}
               className="tap grid h-[26px] w-[26px] flex-none place-items-center rounded-pill bg-transparent text-dim-2 transition-colors duration-hover ease-out hover:bg-ink-wash hover:text-ink"
             >
               <Icon name="close" size={13} />

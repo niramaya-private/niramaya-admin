@@ -4,26 +4,18 @@ import * as React from "react";
 
 import type { Platform } from "@/lib/shortcuts";
 import { Modal } from "@/components/app/primitives";
+import { t } from "@/i18n";
 import { Keycaps } from "./Keycaps";
 import type { ListedShortcut } from "./ShortcutProvider";
 
 /** Always documented, though the palette handles them itself rather than through the registry. */
-const PALETTE_KEYS: ListedShortcut[] = [
-  {
-    keys: ["arrowdown", "arrowup"],
-    description: "Move through the results",
-    group: "In the command palette",
-  },
-  { keys: ["enter"], description: "Open the highlighted result", group: "In the command palette" },
-  {
-    keys: ["mod+enter"],
-    description: "Search transactions for what you typed",
-    group: "In the command palette",
-  },
-  { keys: ["escape"], description: "Close it", group: "In the command palette" },
+const paletteKeys = (): ListedShortcut[] => [
+  { keys: ["arrowdown", "arrowup"], description: t("keys.pal_move"), group: t("keys.group_palette") },
+  { keys: ["enter"], description: t("keys.pal_open"), group: t("keys.group_palette") },
+  { keys: ["escape"], description: t("keys.pal_close"), group: t("keys.group_palette") },
 ];
 
-const GROUP_ORDER = ["General", "Go to"];
+const groupOrder = () => [t("keys.group_general"), t("keys.group_goto")];
 
 /**
  * The `?` overlay: every shortcut registered right now, by group.
@@ -46,12 +38,12 @@ export function ShortcutHelp({
   const groups = React.useMemo(() => {
     if (!open) return [];
     const byGroup = new Map<string, ListedShortcut[]>();
-    for (const item of [...list(), ...PALETTE_KEYS]) {
+    for (const item of [...list(), ...paletteKeys()]) {
       byGroup.set(item.group, [...(byGroup.get(item.group) ?? []), item]);
     }
     const rank = (name: string) => {
-      const i = GROUP_ORDER.indexOf(name);
-      return i === -1 ? GROUP_ORDER.length : i;
+      const i = groupOrder().indexOf(name);
+      return i === -1 ? groupOrder().length : i;
     };
     return Array.from(byGroup.entries())
       .map(([name, items], index) => ({ name, items, index }))
@@ -62,8 +54,8 @@ export function ShortcutHelp({
     <Modal
       open={open}
       onClose={onClose}
-      title="Keyboard shortcuts"
-      description="Shortcuts pause while you are typing in a field, so they never get in the way of a search."
+      title={t("keys.title")}
+      description={t("keys.pause_note")}
       className="max-w-[780px]"
     >
       <div className="md:columns-2 md:gap-x-32">

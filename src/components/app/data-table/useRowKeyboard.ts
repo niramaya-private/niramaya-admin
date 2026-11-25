@@ -6,6 +6,7 @@ import { isInsideOpenPopup } from "@/lib/shortcuts";
 import { useShortcuts, type ShortcutBinding } from "@/components/app/shortcuts/ShortcutProvider";
 import type { DataTableShortcuts } from "./types";
 import type { useTableVirtualizer } from "./useTableVirtualizer";
+import { t } from "@/i18n";
 
 /**
  * One tab stop for the whole list: a roving tabindex with arrow, Home, End,
@@ -100,7 +101,7 @@ export function useRowKeyboard<T>({
   };
 
   // ── keyboard shortcuts ───────────────────────────────────────────────────
-  const shortcutGroup = shortcuts?.group ?? "List";
+  const shortcutGroup = shortcuts?.group ?? t("table.group");
 
   /** The row focus is on (or inside, such as its category button), or null. */
   const focusedRowIndex = (): number | null => {
@@ -143,7 +144,7 @@ export function useRowKeyboard<T>({
     {
       keys: "j",
       handler: step(1),
-      description: "Next row",
+      description: t("table.next_row"),
       group: shortcutGroup,
       enabled: Boolean(shortcuts),
       when: ownsKeys,
@@ -152,7 +153,7 @@ export function useRowKeyboard<T>({
     {
       keys: "k",
       handler: step(-1),
-      description: "Previous row",
+      description: t("table.prev_row"),
       group: shortcutGroup,
       enabled: Boolean(shortcuts),
       when: ownsKeys,
@@ -161,7 +162,7 @@ export function useRowKeyboard<T>({
     {
       keys: "x",
       handler: onFocusedRow((index) => toggleRow(index, false)),
-      description: "Select or unselect the row",
+      description: t("table.select_toggle"),
       group: shortcutGroup,
       enabled: Boolean(shortcuts) && enableSelection,
       when: ownsKeys,
@@ -169,7 +170,7 @@ export function useRowKeyboard<T>({
     {
       keys: "escape",
       handler: () => onSelectedIdsChange?.(new Set()),
-      description: "Clear the selection",
+      description: t("table.clear_selection"),
       group: shortcutGroup,
       enabled: Boolean(shortcuts) && enableSelection,
       when: () => ownsKeys() && selected.size > 0 && !isInsideOpenPopup(document.activeElement),

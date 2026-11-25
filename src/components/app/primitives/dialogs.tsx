@@ -13,6 +13,7 @@ import {
   useOverlay,
 } from "@/components/app/overlay";
 import { Helper } from "./feedback";
+import { t } from "@/i18n";
 
 /**
  * A centred overlay panel, built on the shared overlay foundation
@@ -135,7 +136,7 @@ export function Modal({
               <button
                 type="button"
                 onClick={onClose}
-                aria-label="Close"
+                aria-label={t("common.close")}
                 className="tap grid h-[36px] w-[36px] flex-none place-items-center rounded-pill border-panel border-ink bg-transparent text-ink transition-colors duration-hover ease-out hover:bg-ink-wash"
               >
                 <Icon name="close" size={15} />
@@ -231,10 +232,10 @@ export function useConfirm(): { confirm: Confirm; dialog: React.ReactNode } {
           size="sm"
           onClick={() => settle(false)}
         >
-          {pending.cancelLabel ?? "Cancel"}
+          {pending.cancelLabel ?? t("common.cancel")}
         </Button>
         <Button type="button" size="sm" onClick={() => settle(true)}>
-          {pending.confirmLabel ?? "Delete"}
+          {pending.confirmLabel ?? t("common.confirm")}
         </Button>
       </div>
     </Modal>
