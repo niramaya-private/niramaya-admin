@@ -85,26 +85,6 @@ export function FieldGrid({
   );
 }
 
-/** The row a form's submit button sits on. Hairline above, right-aligned. */
-export function FormActions({
-  className,
-  children,
-}: {
-  className?: string;
-  children: React.ReactNode;
-}) {
-  return (
-    <div
-      className={cn(
-        "mt-18 flex flex-wrap items-center justify-end gap-12 border-t border-rule pt-18",
-        className
-      )}
-    >
-      {children}
-    </div>
-  );
-}
-
 // ═══════════════════════════════════════════════════════════════════════════
 // Select
 // ═══════════════════════════════════════════════════════════════════════════
@@ -160,72 +140,6 @@ export const Select = React.forwardRef<HTMLSelectElement, SelectProps>(function 
 // Text-ish inputs
 // ═══════════════════════════════════════════════════════════════════════════
 
-/**
- * A partly-typed rupee figure: digits, at most one point, an optional leading
- * minus. Deliberately permissive about being INCOMPLETE ("", "-", "12.") so
- * the field can be typed into from the left without a character being
- * swallowed halfway through.
- */
-const MONEY_DRAFT = /^-?\d*(\.\d*)?$/;
-
-/**
- * A money input.
- *
- * Set in the mono face with tabular figures for the same reason every other
- * rupee figure is: so the digits you type line up with the digits the product
- * prints back at you.
- *
- * NOT `type="number"`. A number input whose contents the browser cannot parse
- * reports `.value` as the EMPTY STRING while still showing what was typed, so
- * a stray letter (an "e", which a number input accepts as exponent notation,
- * or a second point) left the person looking at "12e" above "Enter an amount"
- * with no way to see what the app thought was wrong: the app genuinely saw an
- * empty field. A text input with `inputMode="decimal"` gets the same numeric
- * keypad on a phone, keeps the minus sign, and never disagrees with itself
- * about what it holds. What can be typed into it is filtered here instead, so
- * every caller's `Number(value)` sees exactly what the person can see.
- *
- * `min` is honoured to the extent of refusing a minus sign where a negative
- * would be rejected anyway (a goal target, a budget limit); the callers still
- * range-check on submit, which is where a real message belongs.
- *
- * THE SCROLL WHEEL. A focused number input steps its value on every wheel
- * tick, so scrolling a long dialog past a focused amount quietly changed it.
- * A wheel over a focused field blurs it instead, and the page scrolls as the
- * person meant it to. Kept now that the field is text: it costs nothing and
- * the habit it protects is the reader's, not the browser's.
- */
-export const MoneyInput = React.forwardRef<
-  HTMLInputElement,
-  React.InputHTMLAttributes<HTMLInputElement> & { invalid?: boolean }
->(function MoneyInput({ className, onWheel, onChange, min, ...props }, ref) {
-  const allowNegative = min === undefined || Number(min) < 0;
-  return (
-    <Input
-      ref={ref}
-      type="text"
-      inputMode="decimal"
-      autoComplete="off"
-      min={min}
-      className={cn("money text-input", className)}
-      onWheel={(e) => {
-        if (document.activeElement === e.currentTarget) e.currentTarget.blur();
-        onWheel?.(e);
-      }}
-      onChange={(e) => {
-        const next = e.target.value;
-        // A rejected keystroke simply never reaches the caller's state, and a
-        // controlled input re-renders with what it had: the character does not
-        // appear, rather than appearing and being invisible to the code.
-        if (!MONEY_DRAFT.test(next)) return;
-        if (!allowNegative && next.startsWith("-")) return;
-        onChange?.(e);
-      }}
-      {...props}
-    />
-  );
-});
-
 export const DateInput = React.forwardRef<
   HTMLInputElement,
   React.InputHTMLAttributes<HTMLInputElement> & { invalid?: boolean }
@@ -258,56 +172,6 @@ export const TextArea = React.forwardRef<
 // ═══════════════════════════════════════════════════════════════════════════
 // Checkbox
 // ═══════════════════════════════════════════════════════════════════════════
-
-/**
- * A checkbox drawn as a small square in the house stroke.
- *
- * The native input is kept and only its paint is replaced (`appearance-none`),
- * so it stays a real checkbox: space toggles it, a label click reaches it, and
- * a screen reader announces its state without any aria plumbing.
- */
-export function Checkbox({
-  id,
-  label,
-  helper,
-  className,
-  ...props
-}: React.InputHTMLAttributes<HTMLInputElement> & {
-  id: string;
-  label: React.ReactNode;
-  helper?: React.ReactNode;
-}) {
-  return (
-    <div className={cn("flex items-start gap-12", className)}>
-      <span className="relative mt-2 grid h-22 w-22 flex-none place-items-center">
-        <input
-          id={id}
-          type="checkbox"
-          className={cn(
-            "peer h-22 w-22 appearance-none rounded-xs border-hair border-rule-2 bg-transparent",
-            "checked:bg-ink",
-            "focus-visible:outline-focus focus-visible:outline-[2.5px] focus-visible:outline-offset-[3px]",
-            "disabled:cursor-default disabled:opacity-[.55]"
-          )}
-          {...props}
-        />
-        <Icon
-          name="check"
-          size={13}
-          className="pointer-events-none absolute text-bg opacity-0 peer-checked:opacity-100"
-        />
-      </span>
-      <label htmlFor={id} className="min-w-0 select-none text-body-s text-ink">
-        {label}
-        {helper ? (
-          <span className="mt-2 block font-sans text-caption leading-[1.45] text-dim-2">
-            {helper}
-          </span>
-        ) : null}
-      </label>
-    </div>
-  );
-}
 
 // ═══════════════════════════════════════════════════════════════════════════
 // Segmented control · for a closed set of 2–4 options

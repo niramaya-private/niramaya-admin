@@ -45,7 +45,7 @@ export default function Drugs() {
       { id: "source", header: t("drugs.source"), accessorFn: (i) => i.source, enableHiding: false, cell: ({ row }) => <span>{row.original.source} <span className="font-num text-caption text-dim-2">{when(row.original.imported_at)}</span></span>, meta: { priority: 1, label: t("drugs.source") } },
       { id: "hash", header: t("drugs.file_hash"), enableSorting: false, cell: ({ row }) => <span className="font-num text-caption text-dim-2">{row.original.file_sha256.slice(0, 12)}</span>, meta: { hideBelow: "md", label: t("drugs.file_hash") } },
       { id: "rows", header: t("drugs.rows_k"), accessorFn: (i) => i.rows, cell: ({ row }) => <span className="font-num">{n(row.original.rows)}</span>, meta: { align: "right", priority: 2, label: t("drugs.rows_k") } },
-      { id: "licence", header: t("drugs.licence"), enableSorting: false, cell: ({ row }) => <span className="block truncate">{row.original.licence} <span className="text-dim-2">{row.original.attribution}</span></span>, meta: { grow: true, hideBelow: "lg", label: t("drugs.licence") } },
+      { id: "licence", header: t("drugs.licence"), enableSorting: false, cell: ({ row }) => <span className="block truncate">{row.original.licence} <span className="text-dim-2">{row.original.attribution}</span></span>, meta: { grow: true, hideBelow: "xl", label: t("drugs.licence") } },
       { id: "status", header: t("common.status"), enableSorting: false, cell: () => <Chip tone="draft" icon="pencil">{t("status.not_reviewed")}</Chip>, meta: { align: "right", priority: 1, label: t("common.status") } },
     ],
     []

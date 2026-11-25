@@ -492,10 +492,10 @@ export function DataTable<T>({
     const meta = cell.column.columnDef.meta;
     return cn(
       cellPad,
-      "pr-14 align-top last:pr-0",
+      "pr-14 align-middle last:pr-0",
       meta?.align === "right" ? "text-right" : "text-left",
       meta?.hideBelow && HIDE_BELOW[meta.hideBelow],
-      meta?.grow ? "w-full max-w-0" : "whitespace-nowrap",
+      meta?.grow ? "w-full max-w-0 overflow-hidden" : "whitespace-nowrap",
       meta?.cellClassName
     );
   };
@@ -731,7 +731,7 @@ const STICKY_TH = cn(
   // `lg` (see globals.css). Without the offset the header row stuck flush to
   // the top of the viewport and slid underneath that bar at tablet widths,
   // where the table is drawn but `<main>` is no longer the scrollport.
-  "sticky top-[var(--app-bar-h)] z-[2] bg-surface pb-8 pt-8 align-bottom",
+  "sticky top-[var(--app-bar-h)] z-[2] whitespace-nowrap bg-surface pb-8 pt-8 align-bottom",
   "border-b border-rule",
   "font-num text-label font-medium uppercase tracking-label text-dim"
 );

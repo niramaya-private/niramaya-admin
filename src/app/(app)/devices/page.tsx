@@ -103,7 +103,7 @@ function CameraPanel({ id, name }: { id: string | null; name: string }) {
         {state === "live" ? <Chip tone="on" icon="wifi">{t("devices.camera_live")}</Chip> : <Chip tone="draft" icon="dash">{t(`devices.cam.${state}`)}</Chip>}
       </div>
       <div className="mt-14 flex flex-col gap-14">
-        <div className="relative aspect-[4/3] overflow-hidden rounded-sm bg-ink">
+        <div className="relative mx-auto aspect-[4/3] w-full max-w-[560px] overflow-hidden rounded-sm bg-ink">
           {src ? (
             // eslint-disable-next-line @next/next/no-img-element
             <img src={src} alt={t("devices.camera_alt")} className="h-full w-full object-contain" />
@@ -215,7 +215,7 @@ function Devices() {
         cell: ({ row }) => <span className="block"><b className="block font-semibold">{row.original.name}</b><span className="block font-num text-micro uppercase tracking-micro text-dim-2">{row.original.id.slice(0, 8)}</span></span>,
         meta: { grow: true, priority: 1, label: t("devices.name") },
       },
-      { id: "doctor", header: t("devices.doctor"), accessorFn: (d) => d.doctor_name ?? "", cell: ({ row }) => row.original.doctor_name ?? <span className="text-dim-2">{t("devices.unassigned")}</span>, meta: { hideBelow: "lg", label: t("devices.doctor") } },
+      { id: "doctor", header: t("devices.doctor"), accessorFn: (d) => d.doctor_name ?? "", cell: ({ row }) => row.original.doctor_name ?? <span className="text-dim-2">{t("devices.unassigned")}</span>, meta: { hideBelow: "xl", label: t("devices.doctor") } },
       { id: "status", header: t("common.status"), accessorFn: (d) => stat(d), cell: ({ row }) => <Status s={stat(row.original)} label={t(`devices.${stat(row.original)}`)} />, meta: { priority: 1, label: t("common.status") } },
       { id: "seen", header: t("devices.last_seen"), accessorFn: (d) => d.last_seen_at ?? "", cell: ({ row }) => (row.original.status === "revoked" ? t("devices.revoked_on") : rel(row.original.last_seen_at)), meta: { hideBelow: "md", priority: 2, label: t("devices.last_seen") } },
       {
@@ -273,6 +273,22 @@ function Devices() {
                 loading={loading}
                 columnMenu
                 densityStorageKey="devices"
+                renderCard={(d) => (
+                  <div>
+                    <div className="flex items-start justify-between gap-12">
+                      <span className="min-w-0"><b className="block truncate font-semibold">{d.name}</b><span className="block font-num text-micro uppercase tracking-micro text-dim-2">{d.id.slice(0, 8)}</span></span>
+                      <Status s={stat(d)} label={t(`devices.${stat(d)}`)} />
+                    </div>
+                    <p className="m-0 mt-6 text-caption text-dim-2">{d.doctor_name ?? t("devices.unassigned")} · {d.status === "revoked" ? t("devices.revoked_on") : rel(d.last_seen_at)}</p>
+                    {d.status === "active" ? (
+                      <div className="mt-10 flex flex-wrap gap-8">
+                        <Button size="sm" variant="ghost" aria-label={t("devices.camera_of", { name: d.name })} onClick={() => u.set({ selected: d.id })}><Icon name="camera" size={14} /></Button>
+                        <Button size="sm" variant="ghost" onClick={() => ask("rotate", d)}>{t("devices.rotate")}</Button>
+                        <Button size="sm" variant="ghost" onClick={() => ask("revoke", d)}>{t("devices.revoke")}</Button>
+                      </div>
+                    ) : null}
+                  </div>
+                )}
                 onRowClick={(d) => d.status === "active" && u.set({ selected: d.id })}
                 rowClassName={(d) => (d.id === selected ? "bg-ink-wash" : undefined)}
                 shortcuts={{ group: t("devices.title"), primary: true, actions: [{ keys: "o", description: t("devices.camera_pick"), run: (d) => (d.status === "active" ? u.set({ selected: d.id }) : false) }] }}

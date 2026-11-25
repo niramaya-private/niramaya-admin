@@ -21,7 +21,7 @@ function Consents() {
       {
         id: "scopes", header: t("consents.scopes"), enableSorting: false,
         cell: ({ row }) => <span className="flex flex-wrap gap-4">{row.original.scopes.map((s) => <Tag key={s}>{s}</Tag>)}</span>,
-        meta: { hideBelow: "lg", grow: true, label: t("consents.scopes") },
+        meta: { hideBelow: "xl", grow: true, label: t("consents.scopes") },
       },
       { id: "source", header: t("consents.source"), accessorFn: (c) => c.source, cell: ({ row }) => (row.original.source === "break_glass" ? <Chip tone="stop" icon="alert">{t("consents.break_glass")}</Chip> : row.original.source), meta: { hideBelow: "md", label: t("consents.source") } },
       { id: "expires", header: t("consents.expires"), accessorFn: (c) => c.expires_at, cell: ({ row }) => <span className="font-num text-caption text-dim-2">{when(row.original.expires_at)}</span>, meta: { hideBelow: "md", label: t("consents.expires") } },

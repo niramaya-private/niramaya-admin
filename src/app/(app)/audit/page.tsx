@@ -122,7 +122,7 @@ function Audit() {
       {
         id: "target", header: t("audit.target"), enableSorting: false,
         cell: ({ row }) => <span className="font-num text-caption text-dim-2">{row.original.resource_type ?? "-"}{row.original.resource_id ? ` ${row.original.resource_id.slice(0, 8)}` : ""}</span>,
-        meta: { hideBelow: "lg", label: t("audit.target") },
+        meta: { hideBelow: "xl", label: t("audit.target") },
       },
       { id: "outcome", header: t("audit.outcome"), accessorFn: (r) => r.outcome, cell: ({ row }) => <Status s={outcomeS(row.original.outcome)} label={t(`outcome.${row.original.outcome}`)} />, meta: { priority: 1, label: t("audit.outcome") } },
       {
@@ -133,7 +133,7 @@ function Audit() {
       {
         id: "sealed", header: t("audit.sealed"), enableSorting: false,
         cell: ({ row }) => row.original.sealed ? <Chip tone="confirmed" icon="check">#{row.original.id.toLocaleString("en-IN")}</Chip> : <Chip tone="draft" icon="clock">{t("audit.pending")}</Chip>,
-        meta: { hideBelow: "md", align: "right", label: t("audit.sealed") },
+        meta: { hideBelow: "lg", align: "right", label: t("audit.sealed") },
       },
     ],
     []

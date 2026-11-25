@@ -14,7 +14,7 @@ import {
 import { CommandPalette } from "./CommandPalette";
 import { Keycaps } from "./Keycaps";
 import { ShortcutHelp } from "./ShortcutHelp";
-import { focusPageSearch, flushPendingReveal } from "./dom-actions";
+import { focusPageSearch, pressLatestUndo } from "./dom-actions";
 import { t } from "@/i18n";
 import { APP_ROUTES, recordRecentPage } from "./nav";
 
@@ -248,7 +248,6 @@ export function ShortcutProvider({ children }: { children: React.ReactNode }) {
   // ── per route ────────────────────────────────────────────────────────────
   React.useEffect(() => {
     recordRecentPage(pathname);
-    return flushPendingReveal(pathname);
   }, [pathname]);
 
   const value = React.useMemo<ShortcutContextValue>(
@@ -296,6 +295,7 @@ function GlobalShortcuts({ onTogglePalette, onOpenHelp }: { onTogglePalette: () 
       priority: -1,
     },
     { keys: "?", handler: onOpenHelp, description: t("keys.sheet"), group: t("keys.group_general"), priority: -1 },
+    { keys: "u", handler: pressLatestUndo, description: t("keys.undo"), group: t("keys.group_general"), priority: -1 },
     { keys: "/", handler: focusPageSearch, description: t("keys.search"), group: t("keys.group_general"), priority: -1 },
     ...APP_ROUTES.map<ShortcutBinding>((route) => ({
       keys: `g ${route.key}`,

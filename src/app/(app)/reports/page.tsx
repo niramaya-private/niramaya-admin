@@ -79,7 +79,7 @@ function Reports() {
           </>
         )}
       </Panel>
-      <div className="mt-22 grid gap-22 lg:grid-cols-2">
+      <div className="mt-22 grid items-start gap-22 lg:grid-cols-2">
         <Panel>
           <SectionLabel>{t("reports.appointments")}</SectionLabel>
           {!a.data ? <Block4 /> : (

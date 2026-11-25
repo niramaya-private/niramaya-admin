@@ -1,7 +1,7 @@
 "use client";
 import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
-import { useEffect, useId, useMemo, useState } from "react";
+import { useEffect, useId, useMemo, useRef, useState } from "react";
 import { api } from "@/lib/api";
 import { useApi } from "@/lib/use-api";
 import { cn } from "@/lib/utils";
@@ -75,6 +75,19 @@ export default function StaffDetail() {
   const [windows, setWindows] = useState<Window[]>([]);
   const [leave, setLeave] = useState({ starts_on: "", ends_on: "", reason: "" });
   const [error, setError] = useState<string | null>(null);
+  // A removed leave leaves the list at once and the real DELETE goes out after the Undo window.
+  const [hiddenLeaves, setHiddenLeaves] = useState<Set<string>>(new Set());
+  const pendingLeaves = useRef(new Map<string, ReturnType<typeof setTimeout>>());
+  useEffect(() => {
+    const pending = pendingLeaves.current;
+    // Leaving the page commits what is still waiting rather than dropping it.
+    return () => {
+      pending.forEach((timer, leaveId) => {
+        clearTimeout(timer);
+        void api(`/api/admin/staff/${id}/leaves/${leaveId}`, { method: "DELETE", retry: false }).catch(() => undefined);
+      });
+    };
+  }, [id]);
   useEffect(() => {
     if (s.data) setEdit({ name: s.data.name ?? "", specialty: s.data.profile.specialty ?? "", registration_no: s.data.profile.registration_no ?? "", department_id: s.data.profile.department_id ?? "", phone: s.data.profile.phone ?? "" });
   }, [s.data]);
@@ -104,8 +117,41 @@ export default function StaffDetail() {
       await api(`/api/admin/staff/${id}`, { method: "PATCH", body: { name: edit.name, profile: { registration_no: edit.registration_no || null, specialty: edit.specialty || null, department_id: edit.department_id || null, languages: u.profile.languages, phone: edit.phone || null } } });
       s.reload();
     });
+  const unhide = (leaveId: string) =>
+    setHiddenLeaves((prev) => {
+      const next = new Set(prev);
+      next.delete(leaveId);
+      return next;
+    });
+  const removeLeave = (l: Leave) => {
+    setHiddenLeaves((prev) => new Set(prev).add(l.id));
+    pendingLeaves.current.set(
+      l.id,
+      setTimeout(async () => {
+        pendingLeaves.current.delete(l.id);
+        try {
+          await api(`/api/admin/staff/${id}/leaves/${l.id}`, { method: "DELETE" });
+          sched.reload();
+        } catch (e) {
+          unhide(l.id);
+          showToast(errText(e), "error");
+        }
+      }, 5000)
+    );
+    showToast(t("leave.removed"), "success", {
+      action: {
+        label: t("common.undo"),
+        onClick: () => {
+          clearTimeout(pendingLeaves.current.get(l.id));
+          pendingLeaves.current.delete(l.id);
+          unhide(l.id);
+        },
+      },
+    });
+  };
+  const leaves = (sched.data?.leaves ?? []).filter((l) => !hiddenLeaves.has(l.id));
   const mine = (devices.data ?? []).filter((d) => d.doctor_name && d.doctor_name === (u.name ?? ""));
-  const tabs = [{ id: "profile", label: t("staff.profile") }, ...(doctor ? [{ id: "schedule", label: t("sched.title") }, { id: "leave", label: t("leave.title"), count: sched.data?.leaves.length }, { id: "devices", label: t("nav.devices"), count: mine.length }] : [])];
+  const tabs = [{ id: "profile", label: t("staff.profile") }, ...(doctor ? [{ id: "schedule", label: t("sched.title") }, { id: "leave", label: t("leave.title"), count: leaves.length }, { id: "devices", label: t("nav.devices"), count: mine.length }] : [])];
   const name = u.name ?? u.identifier;
   const ask = async (kind: "deactivate" | "reset" | "signout") => {
     const ok = await confirm({ title: t(`confirm.${kind}.title`), body: t(`confirm.${kind}.body`, { name }), confirmLabel: t("common.confirm") });
@@ -168,7 +214,7 @@ export default function StaffDetail() {
               </div>
               {!sched.data ? <Skeleton className="mt-14 h-[200px] w-full rounded-sm" /> : (
                 <div className="mt-14 flex flex-col gap-14">
-                  <WeekGrid windows={windows} leaves={sched.data.leaves} slotLabel={(w) => `${w.slot_minutes}m`} />
+                  <WeekGrid windows={windows} leaves={leaves} slotLabel={(w) => `${w.slot_minutes}m`} />
                   <div className="flex flex-wrap gap-8">
                     <Chip tone="on">{t("sched.legend_work")}</Chip>
                     <Chip tone="off">{t("sched.legend_leave")}</Chip>
@@ -195,13 +241,13 @@ export default function StaffDetail() {
             <Panel>
               <SectionLabel>{t("leave.title")}</SectionLabel>
               <div className="mt-6 flex flex-col gap-18">
-                {(sched.data?.leaves ?? []).length === 0 ? (
+                {leaves.length === 0 ? (
                   <p className="m-0 mt-8 text-body-s text-dim-2">{t("leave.none")}</p>
                 ) : (
                   <ul className="m-0 list-none p-0">
-                    {(sched.data?.leaves ?? []).map((l) => (
+                    {leaves.map((l) => (
                       <LedgerRow key={l.id} label={<span><span className="font-num text-caption">{l.starts_on} → {l.ends_on}</span> <span className="text-dim-2">{l.reason ?? "-"}</span></span>}>
-                        <Button size="sm" variant="ghost" onClick={() => act(t("leave.removed"), async () => { await api(`/api/admin/staff/${id}/leaves/${l.id}`, { method: "DELETE" }); sched.reload(); })}>{t("common.remove")}</Button>
+                        <Button size="sm" variant="ghost" onClick={() => removeLeave(l)}>{t("common.remove")}</Button>
                       </LedgerRow>
                     ))}
                   </ul>

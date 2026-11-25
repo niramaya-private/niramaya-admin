@@ -3,6 +3,8 @@ import { keepPreviousData, useQuery, useQueryClient } from "@tanstack/react-quer
 import { api, ApiError } from "./api";
 
 /** Query key of a GET through the API wrapper, so a page can refresh or invalidate it by path. */
+const NO_META: Record<string, unknown> = {};
+
 export const apiKey = (path: string) => ["api", path] as const;
 
 /**
@@ -20,7 +22,7 @@ export function useApi<T>(path: string | null) {
   const error = q.error instanceof ApiError ? q.error : q.error ? new ApiError("UNKNOWN", "Something went wrong.", 0) : null;
   return {
     data: q.data?.data ?? null,
-    meta: q.data?.meta ?? {},
+    meta: q.data?.meta ?? NO_META,
     error,
     loading: q.isLoading,
     fetching: q.isFetching,

@@ -50,9 +50,9 @@ function Rules() {
         meta: { priority: 1, label: t("rules.name") },
       },
       { id: "severity", header: t("rules.severity"), accessorFn: (r) => r.severity, cell: ({ row }) => <SeverityChip severity={row.original.severity} />, meta: { priority: 1, label: t("rules.severity") } },
-      { id: "owner", header: t("rules.owner"), accessorFn: (r) => r.owner, cell: ({ row }) => <span className="text-dim-2">{row.original.owner}</span>, meta: { hideBelow: "lg", label: t("rules.owner") } },
+      { id: "owner", header: t("rules.owner"), accessorFn: (r) => r.owner, cell: ({ row }) => <span className="text-dim-2">{row.original.owner}</span>, meta: { hideBelow: "xl", label: t("rules.owner") } },
       { id: "source", header: t("rules.source"), accessorFn: (r) => r.source, cell: ({ row }) => <span className="block truncate text-dim-2">{row.original.source}</span>, meta: { grow: true, hideBelow: "xl", label: t("rules.source") } },
-      { id: "by", header: t("rules.reviewed_by"), enableSorting: false, cell: ({ row }) => <span className="text-dim-2">{row.original.reviewed_by ?? t("rules.nobody")}</span>, meta: { hideBelow: "lg", label: t("rules.reviewed_by") } },
+      { id: "by", header: t("rules.reviewed_by"), enableSorting: false, cell: ({ row }) => <span className="text-dim-2">{row.original.reviewed_by ?? t("rules.nobody")}</span>, meta: { hideBelow: "xl", label: t("rules.reviewed_by") } },
       { id: "status", header: t("common.status"), accessorFn: (r) => r.review_status, cell: ({ row }) => <Status s={row.original.review_status === "reviewed" ? "reviewed" : "draft"} label={row.original.review_status === "reviewed" ? t("status.reviewed") : t("status.draft")} />, meta: { align: "right", priority: 1, label: t("common.status") } },
     ],
     [] // eslint-disable-line react-hooks/exhaustive-deps

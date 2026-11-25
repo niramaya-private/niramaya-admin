@@ -17,7 +17,7 @@ export function Tabs({
   label: string;
 }) {
   return (
-    <div role="tablist" aria-label={label} className="inline-flex max-w-full flex-wrap items-center gap-2 rounded-pill border-hair border-rule-2 bg-surface p-2">
+    <div role="tablist" aria-label={label} className="inline-flex max-w-full flex-nowrap items-center gap-2 overflow-x-auto rounded-pill border-hair border-rule-2 bg-surface p-2">
       {tabs.map((tab) => (
         <button
           key={tab.id}
@@ -26,7 +26,7 @@ export function Tabs({
           aria-selected={value === tab.id}
           onClick={() => onChange(tab.id)}
           className={cn(
-            "inline-flex items-center gap-8 rounded-pill px-18 py-8 text-body-s transition-colors duration-hover ease-out",
+            "inline-flex flex-none items-center gap-8 whitespace-nowrap rounded-pill px-18 py-8 text-body-s transition-colors duration-hover ease-out",
             value === tab.id ? "bg-ink text-bg" : "text-dim-2 hover:text-ink"
           )}
         >

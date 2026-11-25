@@ -193,7 +193,7 @@ function Approvals() {
             <span className="font-semibold">{row.original.requested_by}{row.original.requested_by_id === user?.id ? ` ${t("approvals.you")}` : ""}</span>
           </span>
         ),
-        meta: { hideBelow: "lg", label: t("approvals.requested") },
+        meta: { hideBelow: "xl", label: t("approvals.requested") },
       },
       { id: "asked", header: t("approvals.asked"), accessorFn: (r) => r.created_at, cell: ({ row }) => rel(row.original.created_at), meta: { priority: 2, label: t("approvals.asked") } },
       {
@@ -203,7 +203,7 @@ function Approvals() {
           if (r.status !== "pending") return <span className="text-dim-2">{r.decided_by ? t("approvals.t.decided", { who: r.decided_by, at: when(r.decided_at) }) : "-"}</span>;
           return +new Date(r.expires_at) - now < SOON ? <Chip tone="check" icon="clock">{rel(r.expires_at)}</Chip> : rel(r.expires_at);
         },
-        meta: { hideBelow: "md", priority: 2, label: t("approvals.col_expires") },
+        meta: { hideBelow: "lg", priority: 2, label: t("approvals.col_expires") },
       },
       {
         id: "act", header: t("approvals.decision"), enableSorting: false, enableHiding: false,

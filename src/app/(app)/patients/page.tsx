@@ -61,7 +61,7 @@ export default function Patients() {
         meta: { grow: true, priority: 1, label: t("patients.patient") },
       },
       { id: "contact", header: t("patients.contact"), enableSorting: false, cell: ({ row }) => <span className="font-num text-caption">{row.original.contact}</span>, meta: { priority: 2, label: t("patients.contact") } },
-      { id: "joined", header: t("patients.joined"), accessorFn: (p) => p.joined, cell: ({ row }) => <span className="font-num text-caption text-dim-2">{when(row.original.joined)}</span>, meta: { hideBelow: "md", label: t("patients.joined") } },
+      { id: "joined", header: t("patients.joined"), accessorFn: (p) => p.joined, cell: ({ row }) => <span className="font-num text-caption text-dim-2">{when(row.original.joined)}</span>, meta: { hideBelow: "lg", label: t("patients.joined") } },
       {
         id: "consents", header: t("patients.consents"), accessorFn: (p) => p.active_consents,
         cell: ({ row }) => (row.original.active_consents > 0 ? <Chip tone="on" icon="check">{t("patients.active", { n: row.original.active_consents })}</Chip> : <Chip tone="off" icon="dash">{t("patients.none")}</Chip>),

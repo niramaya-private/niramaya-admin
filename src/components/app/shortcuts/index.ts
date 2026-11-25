@@ -10,4 +10,3 @@ export {
 export { Keycaps, KBD_CLASS } from "./Keycaps";
 export { OpenPaletteButton, ShortcutHint } from "./ShellControls";
 export { APP_ROUTES, routeForPath, type AppRoute } from "./nav";
-export { pressLatestUndo } from "./dom-actions";

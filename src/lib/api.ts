@@ -36,16 +36,6 @@ export function refreshTokens(): Promise<boolean> {
   return refreshing;
 }
 
-/** An image or file that needs the sign in header, so a plain img tag cannot fetch it. */
-export async function apiBlob(path: string, withHeaders?: (h: Headers) => void): Promise<Blob> {
-  const tok = tokenStore.get();
-  let res: Response;
-  try { res = await fetch(path, { headers: tok ? { authorization: `Bearer ${tok.access}` } : {}, cache: "no-store" }); } catch { throw new ApiError("NETWORK_ERROR", "Cannot reach the server.", 0); }
-  if (!res.ok) { let code = "UNKNOWN", msg = "Could not load."; try { const j = await res.json(); code = j.error?.code ?? code; msg = j.error?.message ?? msg; } catch { /* not json */ } throw new ApiError(code, msg, res.status); }
-  withHeaders?.(res.headers);
-  return res.blob();
-}
-
 export interface Envelope<T> { data: T; meta: Record<string, unknown> }
 type Opts = { method?: string; body?: unknown; retry?: boolean; raw?: boolean };
 

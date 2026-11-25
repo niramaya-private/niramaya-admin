@@ -36,79 +36,6 @@ export function Panel({
 }
 
 /**
- * A `Panel` whose body starts collapsed (or open, via `defaultOpen`) behind
- * a click on its own header. For supporting/audit-detail content that
- * doesn't need to compete with the primary content on a page for attention
- * on first load (a lots table under a holdings summary, a tax deduction
- * editor under the regime comparison a visit is usually actually for) —
- * everything is still one click away, just not fighting for the same amount
- * of visual weight as the thing the page is for. `meta` stays visible even
- * collapsed (e.g. a count), so the header alone answers "is there anything
- * here worth opening."
- */
-export function CollapsiblePanel({
-  title,
-  meta,
-  defaultOpen = false,
-  children,
-  className,
-  id,
-  open: controlledOpen,
-  onOpenChange,
-}: {
-  title: React.ReactNode;
-  meta?: React.ReactNode;
-  defaultOpen?: boolean;
-  children: React.ReactNode;
-  className?: string;
-  /** Forwarded to the root `Panel`: lets another screen deep-link here
-   * (e.g. an anchor href="#this-id") the same way a plain `Panel` would. */
-  id?: string;
-  /**
-   * Controlled mode. Pass this when the open state has to outlive the panel
-   * itself (a parent that can briefly stop rendering it during a refetch) or
-   * be set from outside (a deep link that should land on it opened). Without
-   * it the panel keeps its own state, as before.
-   */
-  open?: boolean;
-  onOpenChange?: (open: boolean) => void;
-}) {
-  const [uncontrolledOpen, setUncontrolledOpen] = React.useState(defaultOpen);
-  const open = controlledOpen ?? uncontrolledOpen;
-  const bodyId = React.useId();
-  const setOpen = (next: boolean) => {
-    if (controlledOpen === undefined) setUncontrolledOpen(next);
-    onOpenChange?.(next);
-  };
-  return (
-    <Panel id={id} className={className}>
-      <button
-        type="button"
-        onClick={() => setOpen(!open)}
-        aria-expanded={open}
-        aria-controls={bodyId}
-        className="mb-0 flex w-full items-center justify-between gap-14 bg-transparent p-0 text-left"
-      >
-        <SectionLabel>{title}</SectionLabel>
-        <span className="flex items-center gap-10">
-          {meta ? <SectionLabel className="text-right">{meta}</SectionLabel> : null}
-          <Icon
-            name="chevronDown"
-            size={14}
-            className={cn("transition-transform duration-hover ease-out", open && "rotate-180")}
-          />
-        </span>
-      </button>
-      {open ? (
-        <div id={bodyId} className="reveal-in mt-14">
-          {children}
-        </div>
-      ) : null}
-    </Panel>
-  );
-}
-
-/**
  * The § label. Mono, uppercase, tracked, --dim.
  *
  * --dim is 4.37:1 and fails AA at body size, which is exactly why it is
@@ -143,136 +70,9 @@ export function Helper({
   );
 }
 
-export function PanelHeader({
-  title,
-  meta,
-  id,
-  className,
-  children,
-}: {
-  title: React.ReactNode;
-  meta?: React.ReactNode;
-  id?: string;
-  className?: string;
-  children?: React.ReactNode;
-}) {
-  return (
-    <div className={cn("mb-14 flex items-baseline justify-between gap-14", className)}>
-      <SectionLabel id={id}>{title}</SectionLabel>
-      {meta ? <SectionLabel className="text-right">{meta}</SectionLabel> : null}
-      {children}
-    </div>
-  );
-}
-
-/** The footnote strip under a panel's content. Hairline above, mono, --dim. */
-export function PanelFooter({
-  className,
-  children,
-}: {
-  className?: string;
-  children: React.ReactNode;
-}) {
-  return (
-    <p
-      className={cn(
-        "mt-14 flex items-center gap-8 border-t border-rule pt-12",
-        "m-0 font-num text-micro uppercase tracking-micro text-dim",
-        className
-      )}
-    >
-      {children}
-    </p>
-  );
-}
-
 // ═══════════════════════════════════════════════════════════════════════════
 // Figures · ink colours totals, always
 // ═══════════════════════════════════════════════════════════════════════════
-
-/**
- * A font size that lets `text` fit the width of its container, capped at
- * `maxPx` and floored at `minPx`.
- *
- * WHY NOT BREAKPOINTS. A viewport breakpoint says nothing about the box a
- * figure actually sits in: at 1024px the dashboard's 7fr column is about
- * 350px wide, and a 108px "₹93,459" ran out of its panel, while an eight-digit
- * "₹1,23,45,678" overflowed at every width. `cqi` is 1% of the nearest
- * `container-type: inline-size` ancestor (the wrapper `FitFigure` renders),
- * and a rupee figure is set in a monospaced face, so its width is simply
- * characters × advance. 0.62em is Geist Mono's advance plus the tracking and
- * the slightly wider ₹ glyph, measured, with a little room to spare.
- */
-export function fitFigureFontSize(text: string, maxPx: number, minPx = 28): string {
-  const chars = Math.max(1, Array.from(text).length);
-  const perChar = 100 / (chars * 0.62);
-  return `clamp(${minPx}px, ${perChar.toFixed(2)}cqi, ${maxPx}px)`;
-}
-
-/**
- * The wrapper every big figure sits in: a block-level size container, so the
- * figure inside can be sized against the panel's width (see
- * `fitFigureFontSize`). `sizeText` is what the width is computed from, for a
- * figure whose rendered text changes as it animates (the count-up).
- */
-export function FitFigure({
-  sizeText,
-  maxPx,
-  minPx,
-  className,
-  wrapperClassName,
-  children,
-  ...props
-}: {
-  sizeText: string;
-  maxPx: number;
-  minPx?: number;
-  wrapperClassName?: string;
-} & React.HTMLAttributes<HTMLParagraphElement>) {
-  return (
-    <div className={cn("w-full min-w-0 [container-type:inline-size]", wrapperClassName)}>
-      <p
-        className={cn("money m-0 whitespace-nowrap leading-[1.05]", className)}
-        style={{ fontSize: fitFigureFontSize(sizeText, maxPx, minPx) }}
-        {...props}
-      >
-        {children}
-      </p>
-    </div>
-  );
-}
-
-/**
- * The 108px figure. There is exactly ONE of these on any screen.
- *
- * On the dashboard it is Guilt-Free Money, which is the number that decides
- * whether you order in tonight. Elsewhere it is whatever that screen exists to
- * tell you. It is never tinted: a total is ink, a category is colour.
- */
-export function FigurePrimary({
-  value,
-  className,
-  ...props
-}: { value: string } & React.HTMLAttributes<HTMLParagraphElement>) {
-  return (
-    <FitFigure sizeText={value} maxPx={108} minPx={32} wrapperClassName="mt-10" className={className} {...props}>
-      {value}
-    </FitFigure>
-  );
-}
-
-/** The 52px companion. Half the weight of attention, deliberately. */
-export function FigureSecondary({
-  value,
-  className,
-  ...props
-}: { value: string } & React.HTMLAttributes<HTMLParagraphElement>) {
-  return (
-    <FitFigure sizeText={value} maxPx={52} minPx={24} className={className} {...props}>
-      {value}
-    </FitFigure>
-  );
-}
 
 /** A labelled sub-figure. Used under the primary figure and in stat strips. */
 export function Stat({
@@ -292,84 +92,9 @@ export function Stat({
   );
 }
 
-/** A row of stats separated from what is above it by a hairline. */
-export function StatRow({
-  className,
-  children,
-}: {
-  className?: string;
-  children: React.ReactNode;
-}) {
-  return (
-    <div
-      className={cn(
-        "mt-18 grid gap-22 border-t border-rule pt-14",
-        "grid-cols-2",
-        className
-      )}
-    >
-      {children}
-    </div>
-  );
-}
-
 // ═══════════════════════════════════════════════════════════════════════════
 // Rows
 // ═══════════════════════════════════════════════════════════════════════════
-
-/**
- * The row: chip · content · amount. The single most repeated layout in the
- * product, and the reason the chip column is a fixed 30px: an untethered row
- * leaves its gutter EMPTY rather than shifting left, so the chip column never
- * wavers as you scan down.
- */
-export function Row({
-  className,
-  children,
-  ...props
-}: React.HTMLAttributes<HTMLDivElement>) {
-  return (
-    <div
-      className={cn(
-        "grid grid-cols-row items-center gap-x-14 gap-y-8 border-b border-rule py-12",
-        "last:border-b-0",
-        className
-      )}
-      {...props}
-    >
-      {children}
-    </div>
-  );
-}
-
-/**
- * A row's primary name, with an optional mono sub-line under it.
- *
- * The sub-line is --dim-2, not --dim. It carries real information a person
- * reads (a date, the account, what a rule files into), and --dim at 4.37:1
- * fails AA for exactly that kind of text: see the contrast table in
- * tokens.css. --dim stays reserved for § labels, which are furniture.
- */
-export function RowName({
-  name,
-  sub,
-  className,
-}: {
-  name: React.ReactNode;
-  sub?: React.ReactNode;
-  className?: string;
-}) {
-  return (
-    <span className={cn("min-w-0 pr-14 text-body-s", className)}>
-      <span className="block truncate">{name}</span>
-      {sub ? (
-        <span className="mt-2 block truncate font-num text-micro uppercase tracking-micro text-dim-2">
-          {sub}
-        </span>
-      ) : null}
-    </span>
-  );
-}
 
 // ═══════════════════════════════════════════════════════════════════════════
 // The bar
@@ -555,52 +280,6 @@ export const Notice = React.forwardRef<
   );
 });
 
-/**
- * A single component for the three states every query has.
- *
- * Every screen routes its loading / error / empty branches through here so the
- * vocabulary cannot drift between pages: the failure mode this replaces is
- * nine screens each inventing their own "Loading…".
- */
-export function QueryState<T>({
-  query,
-  skeleton,
-  errorTitle,
-  errorBody,
-  isEmpty,
-  empty,
-  children,
-}: {
-  query: {
-    isLoading: boolean;
-    isError: boolean;
-    data: T | undefined;
-    refetch?: () => unknown;
-    isFetching?: boolean;
-  };
-  skeleton: React.ReactNode;
-  errorTitle: string;
-  errorBody?: React.ReactNode;
-  isEmpty?: (data: T) => boolean;
-  empty?: React.ReactNode;
-  children: (data: T) => React.ReactNode;
-}) {
-  if (query.isLoading) return <>{skeleton}</>;
-  if (query.isError || query.data === undefined) {
-    const refetch = query.refetch;
-    return (
-      <Notice
-        title={errorTitle}
-        body={errorBody ?? t("common.nothing_lost")}
-        onRetry={refetch ? () => void refetch() : undefined}
-        retrying={query.isFetching}
-      />
-    );
-  }
-  if (isEmpty?.(query.data)) return <>{empty}</>;
-  return <>{children(query.data)}</>;
-}
-
 // ═══════════════════════════════════════════════════════════════════════════
 // Page furniture
 // ═══════════════════════════════════════════════════════════════════════════
@@ -632,31 +311,6 @@ export function PageHeader({
   );
 }
 
-/** A grid of panels. 7fr/5fr on the desktop dashboard, even elsewhere. */
-export function PanelGrid({
-  className,
-  children,
-  cols = "even",
-}: {
-  className?: string;
-  children: React.ReactNode;
-  cols?: "even" | "wide-left" | "wide-right";
-}) {
-  return (
-    <div
-      className={cn(
-        "grid gap-22",
-        cols === "even" && "lg:grid-cols-2",
-        cols === "wide-left" && "lg:grid-cols-[7fr_5fr]",
-        cols === "wide-right" && "lg:grid-cols-[5fr_7fr]",
-        className
-      )}
-    >
-      {children}
-    </div>
-  );
-}
-
 /**
  * How many rows of a list get the entrance stagger: the count present the
  * first time the list had any rows at all.
@@ -677,31 +331,6 @@ export function useStaggerCutoff(count: number, resetKey?: string): number {
   if (ref.current.cutoff === null && count > 0) ref.current.cutoff = count;
   return ref.current.cutoff ?? 0;
 }
-
-/** A small circular icon button: the row-level affordance. */
-export const IconButton = React.forwardRef<
-  HTMLButtonElement,
-  React.ButtonHTMLAttributes<HTMLButtonElement> & { icon: IconName; label: string }
->(function IconButton({ icon, label, className, ...props }, ref) {
-  return (
-    <button
-      ref={ref}
-      type="button"
-      aria-label={label}
-      title={label}
-      className={cn(
-        "grid h-chip w-chip flex-none place-items-center rounded-pill",
-        "border-hair border-rule-2 bg-transparent text-ink",
-        "transition-colors duration-hover ease-out hover:bg-ink-wash",
-        "disabled:cursor-default disabled:opacity-[.55]",
-        className
-      )}
-      {...props}
-    >
-      <Icon name={icon} size={15} />
-    </button>
-  );
-});
 
 // ═══════════════════════════════════════════════════════════════════════════
 // Scroll lock · the page behind a dialog holds still

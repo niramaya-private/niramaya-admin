@@ -732,7 +732,7 @@
   "rules.sub": "The procedure safety rules the doctor app uses. Read only here. Each rule shows who reviewed it, and today that is nobody.",
   "rules.banner": "Rules not clinician reviewed: {a} of {b} are Draft",
   "rules.no_review_api": "Marking a rule reviewed is not available yet: the API has no review action. Rules stay Draft.",
-  "rules.request_review": "Request review for selected",
+  "rules.request_review": "Request clinician review",
   "rules.request_review_bar": "Request review as approval",
   "rules.tab_rules": "Rules",
   "rules.tab_procs": "Procedures",
@@ -884,5 +884,6 @@
   "table.open_row": "Open the row",
   "status.confirmed": "Confirmed",
   "staff.select_col": "Select",
-  "staff.select_row": "Select or unselect the row"
+  "staff.select_row": "Select or unselect the row",
+  "keys.undo": "Undo the last action"
 }
