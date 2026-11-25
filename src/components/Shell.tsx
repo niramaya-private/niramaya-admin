@@ -1,26 +1,45 @@
 "use client";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { Fragment, createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from "react";
 import { useAuth } from "./Auth";
-import { Badge, Button, cx } from "./ui";
+import { Avatar, Button, Chip, Dialog, Icon, cx, clock } from "./ui";
+import type { IconName } from "./icons";
+import { api } from "@/lib/api";
 import { useApi } from "@/lib/use-api";
 import type { Dash } from "@/lib/types";
 import { t } from "@/i18n";
 
-const NAV = [
-  { href: "/", key: "nav.overview", group: "g.clinic" }, { href: "/approvals", key: "nav.approvals", group: "g.clinic" },
-  { href: "/staff", key: "nav.staff", group: "g.people" }, { href: "/departments", key: "nav.departments", group: "g.people" }, { href: "/patients", key: "nav.patients", group: "g.people" },
-  { href: "/devices", key: "nav.devices", group: "g.operations" }, { href: "/drugs", key: "nav.drugs", group: "g.operations" }, { href: "/reports", key: "nav.reports", group: "g.operations" },
-  { href: "/audit", key: "nav.audit", group: "g.trust" }, { href: "/break-glass", key: "nav.break_glass", group: "g.trust" }, { href: "/consents", key: "nav.consents", group: "g.trust" }, { href: "/privacy", key: "nav.privacy", group: "g.trust" },
-  { href: "/settings", key: "nav.settings", group: "g.system" }, { href: "/system", key: "nav.system", group: "g.system" },
+type NavItem = { href: string; key: string; icon: IconName; group: string; k: string; count?: "approvals" | "bg" | "privacy" | "rules" };
+const NAV: NavItem[] = [
+  { href: "/", key: "nav.overview", icon: "home", group: "g.clinic", k: "o" }, { href: "/approvals", key: "nav.approvals", icon: "approve", group: "g.clinic", k: "a", count: "approvals" },
+  { href: "/staff", key: "nav.staff", icon: "users", group: "g.people", k: "s" }, { href: "/departments", key: "nav.departments", icon: "building", group: "g.people", k: "d" }, { href: "/patients", key: "nav.patients", icon: "idcard", group: "g.people", k: "p" },
+  { href: "/devices", key: "nav.devices", icon: "cpu", group: "g.operations", k: "v" }, { href: "/drugs", key: "nav.drugs", icon: "pill", group: "g.operations", k: "m" }, { href: "/reports", key: "nav.reports", icon: "chart", group: "g.operations", k: "r" },
+  { href: "/audit", key: "nav.audit", icon: "list", group: "g.trust", k: "t" }, { href: "/break-glass", key: "nav.break_glass", icon: "buoy", group: "g.trust", k: "b", count: "bg" },
+  { href: "/consents", key: "nav.consents", icon: "filecheck", group: "g.trust", k: "c" }, { href: "/privacy", key: "nav.privacy", icon: "lock", group: "g.trust", k: "y", count: "privacy" },
+  { href: "/safety-rules", key: "nav.safety_rules", icon: "shield", group: "g.trust", k: "f", count: "rules" },
+  { href: "/settings", key: "nav.settings", icon: "sliders", group: "g.system", k: "," }, { href: "/system", key: "nav.system", icon: "activity", group: "g.system", k: "x" },
+];
+const ACTIONS = [
+  { label: "palette.add_staff", href: "/staff?new=1", icon: "plus" as IconName }, { label: "palette.register_device", href: "/devices?new=1", icon: "cpu" as IconName },
+  { label: "palette.verify_audit", href: "/audit?verify=1", icon: "shield" as IconName }, { label: "palette.review_oldest", href: "/approvals?open=oldest", icon: "approve" as IconName },
+  { label: "palette.export_audit", href: "/audit?export=1", icon: "download" as IconName },
 ];
 
+export type Chain = { ok: boolean; checked: number; first_bad_id?: number; at: string } | null;
+type ShellCtx = { chain: Chain; verify: () => Promise<Chain>; reloadCounts: () => void };
+const Ctx = createContext<ShellCtx>({ chain: null, verify: async () => null, reloadCounts: () => undefined });
+/** Pages that verify the chain or change counts tell the shell, so the top bar chip never lies. */
+export const useShell = () => useContext(Ctx);
+
 function useTheme() {
-  const [theme, setTheme] = useState<"light" | "dark">("light");
-  useEffect(() => { const s = localStorage.getItem("niramaya.admin.theme"); const d = s ?? (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light"); setTheme(d as "light" | "dark"); }, []);
-  useEffect(() => { document.documentElement.dataset.theme = theme; localStorage.setItem("niramaya.admin.theme", theme); }, [theme]);
-  return [theme, () => setTheme((x) => (x === "light" ? "dark" : "light"))] as const;
+  const [theme, setTheme] = useState<"light" | "dark" | null>(null);
+  useEffect(() => { const s = localStorage.getItem("niramaya.admin.theme"); if (s === "light" || s === "dark") setTheme(s); }, []);
+  useEffect(() => {
+    if (theme) { document.documentElement.dataset.theme = theme; localStorage.setItem("niramaya.admin.theme", theme); }
+  }, [theme]);
+  const toggle = () => setTheme((x) => { const dark = x ? x === "dark" : matchMedia("(prefers-color-scheme: dark)").matches; return dark ? "light" : "dark"; });
+  return toggle;
 }
 
 function Palette({ open, onClose }: { open: boolean; onClose: () => void }) {
@@ -28,79 +47,142 @@ function Palette({ open, onClose }: { open: boolean; onClose: () => void }) {
   const [q, setQ] = useState("");
   const [i, setI] = useState(0);
   const ref = useRef<HTMLInputElement>(null);
-  const items = useMemo(() => NAV.map((n) => ({ label: t(n.key), href: n.href })).concat([
-    { label: t("palette.add_staff"), href: "/staff?new=1" }, { label: t("palette.register_device"), href: "/devices?new=1" }, { label: t("palette.verify_audit"), href: "/audit?verify=1" }]), []);
-  const hits = items.filter((x) => x.label.toLowerCase().includes(q.toLowerCase()));
-  useEffect(() => { if (open) { setQ(""); setI(0); setTimeout(() => ref.current?.focus(), 0); } }, [open]);
+  const prev = useRef<HTMLElement | null>(null);
+  const recent = useMemo(() => { if (!open) return []; try { return JSON.parse(localStorage.getItem("niramaya.admin.recent") ?? "[]") as string[]; } catch { return []; } }, [open]);
+  const groups = useMemo(() => {
+    const pages = NAV.map((n) => ({ label: t(n.key), href: n.href, icon: n.icon, key: n.k }));
+    const acts = ACTIONS.map((a) => ({ label: t(a.label), href: a.href, icon: a.icon, key: "" }));
+    const rec = recent.map((h) => pages.find((p) => p.href === h)).filter(Boolean).slice(0, 3) as typeof pages;
+    const f = (x: { label: string }) => x.label.toLowerCase().includes(q.toLowerCase());
+    return [[t("palette.pages"), pages.filter(f)], [t("palette.actions"), acts.filter(f)], ...(q ? [] : [[t("palette.recent"), rec]])] as [string, typeof pages][];
+  }, [q, recent]);
+  const flat = groups.flatMap(([, x]) => x);
+  useEffect(() => {
+    if (open) { prev.current = document.activeElement as HTMLElement | null; setQ(""); setI(0); setTimeout(() => ref.current?.focus(), 0); }
+    else prev.current?.focus?.();
+  }, [open]);
   if (!open) return null;
   const go = (h: string) => { onClose(); router.push(h); };
+  let n = -1;
   return (
-    <div role="dialog" aria-modal="true" aria-label={t("palette.title")} className="fixed inset-0 z-50 flex items-start justify-center bg-black/40 p-4 pt-[15vh]" onClick={onClose}>
-      <div className="w-full max-w-lg overflow-hidden rounded-xl border border-line bg-card shadow-2xl" onClick={(e) => e.stopPropagation()}>
-        <input ref={ref} value={q} onChange={(e) => { setQ(e.target.value); setI(0); }} placeholder={t("palette.placeholder")} aria-label={t("palette.placeholder")}
-          onKeyDown={(e) => { if (e.key === "Escape") onClose(); if (e.key === "ArrowDown") { e.preventDefault(); setI((x) => Math.min(x + 1, hits.length - 1)); } if (e.key === "ArrowUp") { e.preventDefault(); setI((x) => Math.max(x - 1, 0)); } if (e.key === "Enter" && hits[i]) go(hits[i].href); }}
-          className="h-12 w-full border-b border-line bg-transparent px-4 text-sm outline-none" />
-        <ul role="listbox" className="max-h-72 overflow-auto p-1">
-          {hits.map((h, n) => <li key={h.label} role="option" aria-selected={n === i}><button onMouseEnter={() => setI(n)} onClick={() => go(h.href)} className={cx("w-full rounded-lg px-3 py-2 text-left text-sm", n === i && "bg-brand-50")}>{h.label}</button></li>)}
-          {hits.length === 0 && <li className="px-3 py-6 text-center text-muted">{t("palette.none")}</li>}
-        </ul>
+    <div className="modal open" style={{ alignItems: "start", paddingTop: "12vh" }} onClick={onClose}>
+      <div className="palette" role="dialog" aria-modal="true" aria-label={t("palette.title")} onClick={(e) => e.stopPropagation()}>
+        <div className="q"><Icon name="search" />
+          <input ref={ref} value={q} onChange={(e) => { setQ(e.target.value); setI(0); }} placeholder={t("palette.placeholder")} aria-label={t("palette.placeholder")} role="combobox" aria-expanded aria-controls="pal-list"
+            onKeyDown={(e) => { if (e.key === "Escape") onClose(); if (e.key === "ArrowDown") { e.preventDefault(); setI((x) => Math.min(x + 1, flat.length - 1)); } if (e.key === "ArrowUp") { e.preventDefault(); setI((x) => Math.max(x - 1, 0)); } if (e.key === "Enter" && flat[i]) go(flat[i].href); }} />
+          <span className="kbd">Esc</span></div>
+        <div id="pal-list" role="listbox" style={{ maxHeight: 360, overflow: "auto", paddingBottom: 6 }}>
+          {groups.map(([g, items]) => items.length > 0 && <div key={g}><div className="grpl">{g}</div>
+            {items.map((x) => { n++; const k = n; return <div key={g + x.href + x.label} role="option" aria-selected={k === i} className={cx("it", k === i && "sel")} onMouseEnter={() => setI(k)} onClick={() => go(x.href)}><Icon name={x.icon} />{x.label}{x.key && <span className="kbd">g {x.key}</span>}</div>; })}</div>)}
+          {flat.length === 0 && <p className="muted" style={{ textAlign: "center", padding: 24 }}>{t("palette.none")}</p>}
+        </div>
+        <footer><span><span className="kbd">Up</span> <span className="kbd">Down</span> {t("palette.move")}</span><span><span className="kbd">Enter</span> {t("palette.open")}</span><span><span className="kbd">Esc</span> {t("common.close")}</span></footer>
       </div>
     </div>
+  );
+}
+
+function Cheats({ open, onClose }: { open: boolean; onClose: () => void }) {
+  return (
+    <Dialog open={open} onClose={onClose} title={t("keys.title")} footer={<Button variant="primary" onClick={onClose}>{t("common.close")}</Button>}>
+      <p>{t("keys.intro")}</p>
+      <dl className="dl" style={{ gridTemplateColumns: "120px 1fr" }}>
+        <dt><span className="kbd">Ctrl K</span></dt><dd>{t("keys.palette")}</dd>
+        <dt><span className="kbd">?</span></dt><dd>{t("keys.sheet")}</dd>
+        {NAV.map((n) => <Fragment key={n.k}><dt><span className="kbd">g {n.k}</span></dt><dd>{t(n.key)}</dd></Fragment>)}
+        <dt><span className="kbd">Up Down</span></dt><dd>{t("keys.rows")}</dd>
+        <dt><span className="kbd">Enter</span></dt><dd>{t("keys.open")}</dd>
+        <dt><span className="kbd">x</span></dt><dd>{t("keys.select")}</dd>
+        <dt><span className="kbd">Esc</span></dt><dd>{t("keys.esc")}</dd>
+      </dl>
+    </Dialog>
   );
 }
 
 export function Shell({ children }: { children: React.ReactNode }) {
   const { user, signOut } = useAuth();
   const path = usePathname();
-  const [theme, toggle] = useTheme();
+  const router = useRouter();
+  const toggleTheme = useTheme();
   const [palette, setPalette] = useState(false);
-  const [menu, setMenu] = useState(false);
+  const [cheats, setCheats] = useState(false);
   const dash = useApi<Dash>("/api/admin/dashboard");
-  useEffect(() => {
-    const k = (e: KeyboardEvent) => { if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") { e.preventDefault(); setPalette((x) => !x); } };
-    window.addEventListener("keydown", k); return () => window.removeEventListener("keydown", k);
+  const priv = useApi<unknown[]>("/api/admin/privacy-requests?status=open");
+  const rules = useApi<{ rules: unknown[] }>("/api/admin/safety-rules");
+  const [chain, setChain] = useState<Chain>(null);
+  const verify = useCallback(async () => {
+    try { const r = (await api<{ ok: boolean; checked: number; first_bad_id?: number }>("/api/admin/audit/verify")).data; const c = { ...r, at: new Date().toISOString() }; setChain(c); return c; } catch { return null; }
   }, []);
-  useEffect(() => setMenu(false), [path]);
-  const pending = dash.data?.pending_approvals ?? 0;
+  useEffect(() => { void verify(); }, [verify]);
+  const reloadCounts = useCallback(() => { dash.reload(); priv.reload(); }, [dash, priv]);
+
+  const gKey = useRef(0);
+  useEffect(() => {
+    const map = Object.fromEntries(NAV.map((n) => [n.k, n.href]));
+    const k = (e: KeyboardEvent) => {
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") { e.preventDefault(); setPalette((x) => !x); return; }
+      const el = e.target as HTMLElement;
+      if (/INPUT|TEXTAREA|SELECT/.test(el.tagName) || el.isContentEditable || e.metaKey || e.ctrlKey || e.altKey) return;
+      if (e.key === "?") { setCheats((x) => !x); return; }
+      if (gKey.current && map[e.key]) { e.preventDefault(); gKey.current = 0; router.push(map[e.key]); return; }
+      gKey.current = e.key === "g" ? Date.now() : 0;
+      if (gKey.current) setTimeout(() => { gKey.current = 0; }, 1200);
+    };
+    window.addEventListener("keydown", k); return () => window.removeEventListener("keydown", k);
+  }, [router]);
+  useEffect(() => { // recent pages for the palette
+    try { const r = JSON.parse(localStorage.getItem("niramaya.admin.recent") ?? "[]") as string[]; const base = "/" + path.split("/")[1]; localStorage.setItem("niramaya.admin.recent", JSON.stringify([base, ...r.filter((x) => x !== base)].slice(0, 5))); } catch { /* ignore */ }
+  }, [path]);
+
+  const counts = { approvals: dash.data?.pending_approvals ?? 0, bg: dash.data?.break_glass_unreviewed ?? 0, privacy: priv.data?.length ?? 0, rules: rules.data?.rules.length ?? 0 };
   const groups = [...new Set(NAV.map((n) => n.group))];
+  const here = NAV.find((n) => (n.href === "/" ? path === "/" : path.startsWith(n.href)));
+  const name = user?.name ?? user?.identifier ?? "";
+  const broken = chain && !chain.ok;
   return (
-    <div className="flex min-h-screen">
-      <a href="#main" className="skip-link">{t("common.skip")}</a>
-      <aside className={cx("fixed inset-y-0 left-0 z-40 w-60 shrink-0 overflow-y-auto bg-sidebar p-4 text-white transition-transform lg:static lg:translate-x-0", menu ? "translate-x-0" : "-translate-x-full")} aria-label={t("nav.label")}>
-        <Link href="/" className="mb-6 block text-lg font-semibold tracking-tight">Niramaya <span className="text-xs font-normal opacity-70">{t("brand.admin")}</span></Link>
-        {groups.map((g) => (
-          <nav key={g} className="mb-5" aria-label={t(g)}>
-            <p className="mb-1 px-2 text-[11px] font-medium uppercase tracking-wider opacity-60">{t(g)}</p>
-            {NAV.filter((n) => n.group === g).map((n) => {
-              const on = n.href === "/" ? path === "/" : path.startsWith(n.href);
-              return (
-                <Link key={n.href} href={n.href} aria-current={on ? "page" : undefined}
-                  className={cx("mb-0.5 flex items-center justify-between rounded-lg px-2 py-1.5 text-sm hover:bg-white/10", on && "bg-white/15 font-medium")}>
-                  {t(n.key)}{n.href === "/approvals" && pending > 0 && <span className="rounded-full bg-warn-bg px-1.5 text-xs text-warn">{pending}</span>}
-                </Link>
-              );
-            })}
-          </nav>
-        ))}
-      </aside>
-      {menu && <button aria-label={t("common.close")} className="fixed inset-0 z-30 bg-black/40 lg:hidden" onClick={() => setMenu(false)} />}
-      <div className="flex min-w-0 flex-1 flex-col">
-        <header className="sticky top-0 z-20 flex h-14 items-center gap-3 border-b border-line bg-card/90 px-4 backdrop-blur">
-          <Button variant="ghost" size="sm" className="lg:hidden" aria-label={t("nav.open")} onClick={() => setMenu(true)}>☰</Button>
-          <button onClick={() => setPalette(true)} className="flex h-9 w-full max-w-sm items-center justify-between rounded-lg border border-line bg-paper px-3 text-sm text-muted">
-            {t("palette.placeholder")}<kbd className="rounded border border-line px-1.5 text-xs">⌘K</kbd>
-          </button>
-          <div className="ml-auto flex items-center gap-2">
-            <Badge tone="ok">{t("brand.mfa")}</Badge>
-            <Button variant="ghost" size="sm" onClick={toggle} aria-label={t("theme.toggle")}>{theme === "light" ? "☾" : "☀"}</Button>
-            <span className="hidden text-sm text-muted sm:inline">{user?.name ?? user?.identifier}</span>
-            <Button variant="outline" size="sm" onClick={() => { void signOut(); }}>{t("auth.sign_out")}</Button>
-          </div>
-        </header>
-        <main id="main" className="mx-auto w-full max-w-6xl flex-1 p-4 sm:p-6">{children}</main>
-        <footer className="border-t border-line px-6 py-3 text-xs text-muted">{t("brand.disclaimer")} v{process.env.NEXT_PUBLIC_APP_VERSION}</footer>
+    <Ctx.Provider value={{ chain, verify, reloadCounts }}>
+      <a href="#main" className="skip">{t("common.skip")}</a>
+      <div className="app">
+        <aside className="rail" aria-label={t("nav.label")}>
+          <Link href="/" className="brand" title={t("brand.admin")}><span className="mark"><Icon name="leaf" /></span><span className="brand-name">Niramaya</span><span className="tag-admin">{t("brand.tag")}</span></Link>
+          <div className="clinic">{t("brand.clinic")}</div>
+          {groups.map((g) => (
+            <div key={g}>
+              <div className="grp"><span>{t(g)}</span></div>
+              {NAV.filter((n) => n.group === g).map((n) => {
+                const on = n.href === "/" ? path === "/" : path.startsWith(n.href);
+                const c = n.count ? counts[n.count] : 0;
+                const amber = n.count === "approvals" || n.count === "bg";
+                return (
+                  <Link key={n.href} href={n.href} className="item" title={t(n.key)} aria-current={on ? "page" : undefined}>
+                    <Icon name={n.icon} /><span className="lbl">{t(n.key)}</span>
+                    {c > 0 && <span className={cx("n", amber && "warn")}>{c}</span>}<span className="k">g {n.k}</span>
+                  </Link>
+                );
+              })}
+            </div>
+          ))}
+          <div className="rail-foot"><div className="me"><Avatar name={name} saf /><div><b>{name}</b><span>{t("role.admin")}</span></div></div></div>
+        </aside>
+        <div className="wrapcol">
+          <header className="topbar">
+            <div className="crumb"><span className="first">{t("brand.clinic")}</span> <Icon name="chev" /> <b>{here ? t(here.key) : ""}</b></div>
+            <button className="search" onClick={() => setPalette(true)} aria-label={t("palette.placeholder")}><Icon name="search" />{t("palette.placeholder")}<span className="kbd">Ctrl K</span></button>
+            <div className="right row">
+              {chain === null ? <Chip tone="unknown" icon="dash">{t("chain.checking")}</Chip>
+                : <Link href="/audit" title={t("chain.title")} className={cx("chip", broken ? "stop" : "confirmed")}><Icon name={broken ? "alert" : "shield"} />{broken ? t("chain.broken") : t("chain.ok", { time: clock(chain.at), n: 0 })}</Link>}
+              <Chip tone="off" icon="key">{t("brand.mfa")}</Chip>
+              <Button variant="ghost" size="sm" onClick={toggleTheme} aria-label={t("theme.toggle")}><Icon name="moon" /></Button>
+              <Button size="sm" icon="logout" onClick={() => { void signOut(); }}>{t("auth.sign_out")}</Button>
+            </div>
+          </header>
+          {broken && <div style={{ padding: "12px 32px 0" }}><div className="notice stop" role="alert"><Icon name="alert" /><div><b>{t("chain.broken_title")}</b><p>{t("chain.broken_body", { id: chain?.first_bad_id ?? 0 })} <Link href="/audit">{t("chain.broken_link")}</Link></p></div></div></div>}
+          <main className="main" id="main" tabIndex={-1}>{children}</main>
+          <div className="disclaimer"><Icon name="info" />{t("brand.disclaimer")} {t("brand.disclaimer_admin")}<span className="mono">v{process.env.NEXT_PUBLIC_APP_VERSION} admin</span></div>
+        </div>
       </div>
       <Palette open={palette} onClose={() => setPalette(false)} />
-    </div>
+      <Cheats open={cheats} onClose={() => setCheats(false)} />
+    </Ctx.Provider>
   );
 }

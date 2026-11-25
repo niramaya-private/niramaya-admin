@@ -3,7 +3,7 @@ import { createContext, useCallback, useContext, useEffect, useRef, useState } f
 import { usePathname, useRouter } from "next/navigation";
 import { api, authEvents, tokenStore } from "@/lib/api";
 import type { Tokens } from "@/lib/types";
-import { Loading } from "./ui";
+import { Button, Dialog, Loading, Mascot } from "./ui";
 import { t } from "@/i18n";
 
 type User = Tokens["user"];
@@ -11,6 +11,7 @@ type Ctx = { user: User | null; signIn: (tk: Tokens) => void; signOut: () => Pro
 const AuthCtx = createContext<Ctx>({ user: null, signIn: () => undefined, signOut: async () => undefined });
 export const useAuth = () => useContext(AuthCtx);
 const IDLE_MS = 20 * 60 * 1000;
+const WARN_MS = 2 * 60 * 1000;  // the warning dialog shows this long before sign out
 
 export function AuthProvider({ children }: { children: React.ReactNode }) {
   const [user, setUser] = useState<User | null>(null);
@@ -18,6 +19,8 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   const router = useRouter();
   const path = usePathname();
   const idle = useRef<ReturnType<typeof setTimeout>>(undefined);
+  const warnT = useRef<ReturnType<typeof setTimeout>>(undefined);
+  const [warn, setWarn] = useState(false);
 
   const signOut = useCallback(async () => {
     const cur = tokenStore.get();
@@ -43,11 +46,11 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
   useEffect(() => { // an unattended admin screen signs itself out
     if (!user) return;
-    const reset = () => { clearTimeout(idle.current); idle.current = setTimeout(() => { void signOut(); }, IDLE_MS); };
+    const reset = () => { clearTimeout(idle.current); clearTimeout(warnT.current); setWarn(false); warnT.current = setTimeout(() => setWarn(true), IDLE_MS - WARN_MS); idle.current = setTimeout(() => { void signOut(); }, IDLE_MS); };
     reset();
     const evs = ["pointerdown", "keydown", "scroll"] as const;
     evs.forEach((e) => window.addEventListener(e, reset, { passive: true }));
-    return () => { clearTimeout(idle.current); evs.forEach((e) => window.removeEventListener(e, reset)); };
+    return () => { clearTimeout(idle.current); clearTimeout(warnT.current); evs.forEach((e) => window.removeEventListener(e, reset)); };
   }, [user, signOut]);
 
   useEffect(() => {
@@ -56,7 +59,11 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     if (user && path === "/login") router.replace("/");
   }, [ready, user, path, router]);
 
-  if (!ready) return <main className="p-8"><Loading /></main>;
-  if (!user && path !== "/login") return <main className="p-8" aria-label={t("common.redirecting")}><Loading /></main>;
-  return <AuthCtx.Provider value={{ user, signIn: (tk) => { tokenStore.set({ access: tk.access_token, refresh: tk.refresh_token }); setUser(tk.user); }, signOut }}>{children}</AuthCtx.Provider>;
+  if (!ready) return <main style={{ padding: 32 }}><Loading /></main>;
+  if (!user && path !== "/login") return <main style={{ padding: 32 }} aria-label={t("common.redirecting")}><Loading /></main>;
+  return <AuthCtx.Provider value={{ user, signIn: (tk) => { tokenStore.set({ access: tk.access_token, refresh: tk.refresh_token }); setUser(tk.user); }, signOut }}>{children}
+    <Dialog open={warn && !!user} onClose={() => setWarn(false)} title={t("idle.title")} footer={<><Button onClick={() => { void signOut(); }}>{t("auth.sign_out")}</Button><Button variant="primary" onClick={() => setWarn(false)}>{t("idle.stay")}</Button></>}>
+      <div style={{ display: "flex", gap: 14, alignItems: "center" }}><Mascot state="sleeping" size={64} /><p>{t("idle.body")}</p></div>
+    </Dialog>
+  </AuthCtx.Provider>;
 }
