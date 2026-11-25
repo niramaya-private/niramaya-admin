@@ -1,17 +1,50 @@
 "use client";
-import { Suspense, useEffect, useState } from "react";
+import { Suspense, useEffect, useRef, useState } from "react";
 import { useSearchParams } from "next/navigation";
-import { api } from "@/lib/api";
+import { api, apiBlob } from "@/lib/api";
 import { useApi } from "@/lib/use-api";
 import type { Device } from "@/lib/types";
 import { Badge, Button, Dialog, Empty, ErrorNote, Field, inputCls, Loading, PageHeader, Table, Td, useToast, when } from "@/components/ui";
 import { errText, t } from "@/i18n";
+
+type CamStatus = { live: boolean; age_s?: number; frames?: number; candidates?: number; decoded?: number; state?: string };
+
+/** The latest frame the device's QR scanner saw, refreshed every 1.5 s. Only devices flashed with the view build send frames. */
+function CameraView({ id, name, onClose }: { id: string | null; name: string; onClose: () => void }) {
+  const [src, setSrc] = useState<string | null>(null);
+  const [st, setSt] = useState<CamStatus | null>(null);
+  const [err, setErr] = useState<string | null>(null);
+  const url = useRef<string | null>(null);
+  useEffect(() => {
+    if (!id) return;
+    let alive = true;
+    const tick = async () => {
+      try {
+        const s = (await api<CamStatus>(`/api/admin/devices/${id}/camera/status`)).data; if (alive) setSt(s);
+        const b = await apiBlob(`/api/admin/devices/${id}/camera`);
+        if (!alive) return;
+        const u = URL.createObjectURL(b); if (url.current) URL.revokeObjectURL(url.current); url.current = u; setSrc(u); setErr(null);
+      } catch (e) { if (alive) setErr(errText(e)); }
+    };
+    void tick(); const h = setInterval(tick, 1500);
+    return () => { alive = false; clearInterval(h); if (url.current) URL.revokeObjectURL(url.current); url.current = null; setSrc(null); setSt(null); };
+  }, [id]);
+  return (
+    <Dialog open={!!id} onClose={onClose} title={t("devices.camera_title", { name })} wide>
+      {src ? /* eslint-disable-next-line @next/next/no-img-element */ <img src={src} alt={t("devices.camera_alt")} className="mx-auto w-full max-w-xl rounded-lg border border-line" /> : <p className="py-8 text-center text-muted">{err ?? t("devices.camera_waiting")}</p>}
+      {st && <p className="mt-3 text-sm" role="status">{st.live ? <Badge tone="ok">{t("devices.camera_live")}</Badge> : <Badge tone="warn">{t("devices.camera_stale")}</Badge>} {st.frames != null && t("devices.camera_stats", { frames: st.frames, cand: st.candidates ?? 0, dec: st.decoded ?? 0 })}</p>}
+      {err && src && <div className="mt-2"><ErrorNote message={err} /></div>}
+      <p className="mt-3 text-xs text-muted">{t("devices.camera_hint")}</p>
+    </Dialog>
+  );
+}
 
 function Devices() {
   const params = useSearchParams();
   const { data, error, reload } = useApi<Device[]>("/api/admin/devices");
   const toast = useToast();
   const [reg, setReg] = useState(false);
+  const [cam, setCam] = useState<Device | null>(null);
   const [form, setForm] = useState({ name: "", doctor: "" });
   const [secret, setSecret] = useState<{ id: string; name: string; secret: string } | null>(null);
   const [err, setErr] = useState<string | null>(null);
@@ -30,9 +63,10 @@ function Devices() {
             <tr key={d.id}><Td className="font-medium">{d.name}<p className="font-mono text-xs text-muted">{d.id.slice(0, 8)}</p></Td><Td>{d.doctor_name ?? <span className="text-muted">{t("devices.unassigned")}</span>}</Td>
               <Td>{d.status === "revoked" ? <Badge tone="danger">{t("devices.revoked")}</Badge> : online(d) ? <Badge tone="ok">{t("devices.online")}</Badge> : <Badge>{t("devices.offline")}</Badge>}</Td>
               <Td>{when(d.last_seen_at)}</Td>
-              <Td className="text-right">{d.status === "active" && <div className="flex justify-end gap-2"><Button size="sm" variant="outline" onClick={() => setConfirm({ kind: "rotate", d })}>{t("devices.rotate")}</Button><Button size="sm" variant="outline" onClick={() => setConfirm({ kind: "revoke", d })}>{t("devices.revoke")}</Button></div>}</Td></tr>))}
+              <Td className="text-right">{d.status === "active" && <div className="flex justify-end gap-2"><Button size="sm" variant="outline" onClick={() => setCam(d)}>{t("devices.camera")}</Button><Button size="sm" variant="outline" onClick={() => setConfirm({ kind: "rotate", d })}>{t("devices.rotate")}</Button><Button size="sm" variant="outline" onClick={() => setConfirm({ kind: "revoke", d })}>{t("devices.revoke")}</Button></div>}</Td></tr>))}
         </Table>)}
       {data && data.length > 100 && <p className="mt-2 text-xs text-muted">{t("devices.showing", { n: 100, total: data.length })}</p>}
+      <CameraView id={cam?.id ?? null} name={cam?.name ?? ""} onClose={() => setCam(null)} />
       <Dialog open={reg} onClose={() => setReg(false)} title={t("devices.register")}>
         <form className="space-y-3" onSubmit={(e) => { e.preventDefault(); run(async () => { const r = await api<{ id: string; name: string; secret: string }>("/api/admin/devices", { body: { name: form.name, doctor: form.doctor || null } }); setSecret(r.data); setReg(false); setForm({ name: "", doctor: "" }); }); }}>
           <Field label={t("devices.name")}>{(id) => <input id={id} className={inputCls} value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} required minLength={2} />}</Field>
