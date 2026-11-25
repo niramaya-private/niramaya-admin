@@ -16,8 +16,8 @@ const TONE: Record<ChipTone, string> = {
   confirmed: "border-ink bg-surface text-ink",
   on: "border-bucket-invest bg-surface text-ink",
   draft: "border-dashed border-dim-2 bg-surface text-dim-2",
-  unknown: "border-dashed border-rule-2 bg-surface text-dim-2",
-  off: "border-rule-2 bg-surface text-dim-2",
+  unknown: "border-dashed border-line bg-surface text-dim-2",
+  off: "border-line bg-surface text-dim-2",
   stop: "border-alert bg-surface text-alert",
   check: "border-bucket-fixed bg-surface text-ink",
   info: "border-bucket-savings bg-surface text-ink",
@@ -83,7 +83,7 @@ export function SeverityChip({ severity }: { severity: string }) {
 /** A neutral source or kind tag: no state, just a label. */
 export function Tag({ children }: { children: React.ReactNode }) {
   return (
-    <span className="inline-flex items-center rounded-pill border-hair border-rule-2 bg-surface px-8 py-2 font-num text-micro uppercase tracking-micro text-dim-2">
+    <span className="inline-flex items-center rounded-pill border-hair border-line bg-surface px-8 py-2 font-num text-micro uppercase tracking-micro text-dim-2">
       {children}
     </span>
   );

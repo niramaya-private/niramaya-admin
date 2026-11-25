@@ -5,7 +5,8 @@ import { useApi } from "@/lib/use-api";
 import type { PatientRow } from "@/lib/types";
 import { Button } from "@/components/shadcn/button";
 import { Input } from "@/components/shadcn/input";
-import { Callout, EmptyState, Modal, Notice, PageHeader, Panel } from "@/components/app/primitives";
+import { EmptyState, Modal, Notice, Panel, TitleBar } from "@/components/app/primitives";
+import { Callout } from "@/components/app/blocks";
 import { Chip } from "@/components/app/chip";
 import { Icon } from "@/components/app/icons";
 import { Field } from "@/components/app/form";
@@ -77,7 +78,7 @@ export default function Patients() {
   );
   return (
     <>
-      <PageHeader title={t("patients.title")} sub={t("patients.sub")} />
+      <TitleBar title={t("patients.title")} meta={t("patients.sub")} />
       <Callout className="mb-22" icon="privacy" title={t("patients.note_title")}>{t("patients.note")}</Callout>
       <div className="mb-18 w-full sm:w-[320px]">
         <Input data-primary-search type="search" className="py-8 text-body-s" aria-label={t("common.search")} placeholder={t("patients.search")} value={q} onChange={(e) => setQ(e.target.value)} />

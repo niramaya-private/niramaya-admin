@@ -6,7 +6,8 @@ import { useAuth } from "@/components/Auth";
 import { useShell } from "@/components/ProtectedLayout";
 import type { ApprovalRow, AuditRow, BG, Dash, SafetyRules } from "@/lib/types";
 import { Button } from "@/components/shadcn/button";
-import { Bar, EmptyState, HeroPanel, LedgerRow, Notice, Panel, SectionHeading, SectionLabel, Skeleton, Stat } from "@/components/app/primitives";
+import { Bar, EmptyState, Notice, Panel, SectionHead, SectionLabel, Skeleton, Stat } from "@/components/app/primitives";
+import { HeroPanel, LedgerRow } from "@/components/app/blocks";
 import { Chip, Status } from "@/components/app/chip";
 import { ColumnChart } from "@/components/app/charts";
 import { Icon, type IconName } from "@/components/app/icons";
@@ -192,7 +193,7 @@ export default function Overview() {
         {todos.length > shown.length ? <p className="m-0 mt-14 text-caption text-dim-2">{t("overview.more", { n: todos.length - shown.length })}</p> : null}
       </Panel>
 
-      <SectionHeading title={t("overview.today")} helper={t("overview.updated", { time: clock(new Date().toISOString()) })} />
+      <SectionHead title={t("overview.today")} caption={t("overview.updated", { time: clock(new Date().toISOString()) })} />
       <div className="grid gap-22 lg:grid-cols-2">
         <Panel>
           <SectionLabel>{t("overview.trust")}</SectionLabel>

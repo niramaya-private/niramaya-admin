@@ -79,7 +79,7 @@ export function OtpInput({
           "border-0 outline-none",
           "disabled:cursor-default",
           // 16px minimum: iOS zooms the viewport on focus at 15px and under.
-          "text-input",
+          "text-input"
         )}
       />
 
@@ -88,7 +88,7 @@ export function OtpInput({
         className={cn(
           "grid grid-cols-6 gap-8 rounded-otp",
           "peer-focus-visible:outline peer-focus-visible:outline-[2.5px]",
-          "peer-focus-visible:outline-focus peer-focus-visible:outline-offset-[3px]",
+          "peer-focus-visible:outline-focus peer-focus-visible:outline-offset-[3px]"
         )}
       >
         {slots.map((i) => {
@@ -102,7 +102,7 @@ export function OtpInput({
                 "font-num text-h3 tabular-nums text-ink",
                 "transition-[border-color] duration-hover ease-out",
                 invalid ? "border-alert" : active ? "border-ink" : "border-rule",
-                disabled && "opacity-[.55]",
+                disabled && "opacity-[.55]"
               )}
             >
               {char ?? ""}

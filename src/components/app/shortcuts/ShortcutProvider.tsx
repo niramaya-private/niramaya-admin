@@ -1,7 +1,7 @@
 "use client";
 
 import * as React from "react";
-import { usePathname, useRouter } from "next/navigation";
+import { usePathname } from "next/navigation";
 
 import {
   canonicalSequence,
@@ -14,8 +14,8 @@ import {
 import { CommandPalette } from "./CommandPalette";
 import { Keycaps } from "./Keycaps";
 import { ShortcutHelp } from "./ShortcutHelp";
-import { focusPageSearch, pressLatestUndo } from "./dom-actions";
-import { t } from "@/i18n";
+import { focusPageSearch, flushPendingReveal } from "./dom-actions";
+import { useAppNavigate } from "@/components/app/motion";
 import { APP_ROUTES, recordRecentPage } from "./nav";
 
 /**
@@ -123,7 +123,9 @@ export function useShortcuts(bindings: ShortcutBinding[]): void {
   // Re-registers only when WHICH keys are bound changes. Handlers and `when`
   // are read from `latest` at press time, so new closures every render cost
   // nothing.
-  const signature = bindings.map((b) => `${toArray(b.keys).join("|")}:${b.enabled === false ? 0 : 1}`).join(",");
+  const signature = bindings
+    .map((b) => `${toArray(b.keys).join("|")}:${b.enabled === false ? 0 : 1}`)
+    .join(",");
 
   React.useEffect(() => {
     if (!ctx) return;
@@ -138,7 +140,11 @@ export function useShortcuts(bindings: ShortcutBinding[]): void {
   }, [ctx, signature]);
 }
 
-export function useShortcut(keys: string | string[], handler: ShortcutHandler, options: ShortcutOptions = {}): void {
+export function useShortcut(
+  keys: string | string[],
+  handler: ShortcutHandler,
+  options: ShortcutOptions = {}
+): void {
   useShortcuts([{ ...options, keys, handler }]);
 }
 
@@ -151,13 +157,16 @@ export function ShortcutProvider({ children }: { children: React.ReactNode }) {
 
   const entries = React.useRef(new Map<number, RegistryEntry>());
   const nextId = React.useRef(0);
-  const register = React.useCallback((sequences: string[], get: () => ShortcutBinding | undefined) => {
-    const id = ++nextId.current;
-    entries.current.set(id, { id, sequences, get });
-    return () => {
-      entries.current.delete(id);
-    };
-  }, []);
+  const register = React.useCallback(
+    (sequences: string[], get: () => ShortcutBinding | undefined) => {
+      const id = ++nextId.current;
+      entries.current.set(id, { id, sequences, get });
+      return () => {
+        entries.current.delete(id);
+      };
+    },
+    []
+  );
 
   const list = React.useCallback((): ListedShortcut[] => {
     const seen = new Set<string>();
@@ -165,7 +174,7 @@ export function ShortcutProvider({ children }: { children: React.ReactNode }) {
     for (const entry of Array.from(entries.current.values()).sort((a, b) => a.id - b.id)) {
       const binding = entry.get();
       if (!binding?.description || binding.enabled === false) continue;
-      const group = binding.group ?? t("keys.group_general");
+      const group = binding.group ?? "General";
       const key = `${group}|${entry.sequences.join(",")}|${binding.description}`;
       if (seen.has(key)) continue;
       seen.add(key);
@@ -229,7 +238,9 @@ export function ShortcutProvider({ children }: { children: React.ReactNode }) {
 
       const candidates = live
         .filter((l) => l.entry.sequences.includes(run))
-        .sort((a, b) => (b.binding.priority ?? 0) - (a.binding.priority ?? 0) || b.entry.id - a.entry.id);
+        .sort(
+          (a, b) => (b.binding.priority ?? 0) - (a.binding.priority ?? 0) || b.entry.id - a.entry.id
+        );
       for (const { binding } of candidates) {
         if (binding.handler(e) !== false) {
           e.preventDefault();
@@ -248,6 +259,7 @@ export function ShortcutProvider({ children }: { children: React.ReactNode }) {
   // ── per route ────────────────────────────────────────────────────────────
   React.useEffect(() => {
     recordRecentPage(pathname);
+    return flushPendingReveal(pathname);
   }, [pathname]);
 
   const value = React.useMemo<ShortcutContextValue>(
@@ -265,17 +277,22 @@ export function ShortcutProvider({ children }: { children: React.ReactNode }) {
         onOpenHelp={openHelp}
         platform={platform}
       />
-      <ShortcutHelp open={helpOpen} onClose={() => setHelpOpen(false)} list={list} platform={platform} />
+      <ShortcutHelp
+        open={helpOpen}
+        onClose={() => setHelpOpen(false)}
+        list={list}
+        platform={platform}
+      />
       {waitingOn.length > 0 ? (
         // Feedback that the first key of a sequence landed, so "g" followed by
         // a pause does not feel like nothing happened. Decorative: the
         // navigation it leads to is announced by the new page.
         <div
           aria-hidden
-          className="pointer-events-none fixed bottom-18 left-18 z-[60] flex items-center gap-8 rounded-pill border-hair border-rule-2 bg-surface px-14 py-6 font-sans text-caption text-dim-2"
+          className="pointer-events-none fixed bottom-18 left-18 z-[60] flex items-center gap-8 rounded-pill border-panel border-ink bg-bg px-14 py-6 font-sans text-caption text-dim-2"
         >
           <Keycaps keys={waitingOn.join(" ")} platform={platform} decorative />
-          {t("keys.then")}
+          then…
         </div>
       ) : null}
     </ShortcutContext.Provider>
@@ -283,25 +300,42 @@ export function ShortcutProvider({ children }: { children: React.ReactNode }) {
 }
 
 /** The shell's own keys. Priority -1: anything a page registers for the same key wins. */
-function GlobalShortcuts({ onTogglePalette, onOpenHelp }: { onTogglePalette: () => void; onOpenHelp: () => void }) {
-  const router = useRouter();
+function GlobalShortcuts({
+  onTogglePalette,
+  onOpenHelp,
+}: {
+  onTogglePalette: () => void;
+  onOpenHelp: () => void;
+}) {
+  const appNavigate = useAppNavigate();
   useShortcuts([
     {
       keys: "mod+k",
       handler: onTogglePalette,
-      description: t("keys.palette"),
-      group: t("keys.group_general"),
+      description: "Open the command palette",
+      group: "General",
       allowInInputs: true,
       priority: -1,
     },
-    { keys: "?", handler: onOpenHelp, description: t("keys.sheet"), group: t("keys.group_general"), priority: -1 },
-    { keys: "u", handler: pressLatestUndo, description: t("keys.undo"), group: t("keys.group_general"), priority: -1 },
-    { keys: "/", handler: focusPageSearch, description: t("keys.search"), group: t("keys.group_general"), priority: -1 },
+    {
+      keys: "?",
+      handler: onOpenHelp,
+      description: "Show keyboard shortcuts",
+      group: "General",
+      priority: -1,
+    },
+    {
+      keys: "/",
+      handler: focusPageSearch,
+      description: "Search this page",
+      group: "General",
+      priority: -1,
+    },
     ...APP_ROUTES.map<ShortcutBinding>((route) => ({
       keys: `g ${route.key}`,
-      handler: () => router.push(route.href),
-      description: t(route.label),
-      group: t("keys.group_goto"),
+      handler: () => appNavigate(route.href),
+      description: route.label,
+      group: "Go to",
       priority: -1,
     })),
   ]);

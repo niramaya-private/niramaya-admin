@@ -22,7 +22,10 @@ export function useMediaQuery(query: string, serverDefault = true): boolean {
   );
   return useSyncExternalStore(
     subscribe,
-    () => (typeof window !== "undefined" && window.matchMedia ? window.matchMedia(query).matches : serverDefault),
+    () =>
+      typeof window !== "undefined" && window.matchMedia
+        ? window.matchMedia(query).matches
+        : serverDefault,
     () => serverDefault
   );
 }

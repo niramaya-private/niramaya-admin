@@ -1,11 +1,12 @@
 "use client";
 
-import type { Table } from "@tanstack/react-table";
+import type { Table, VisibilityState } from "@tanstack/react-table";
 
 import { Segmented } from "@/components/app/form";
-import { SectionLabel } from "@/components/app/primitives";
-import { t } from "@/i18n";
-import { Popover } from "./Popover";
+import { LinkButton } from "@/components/app/link-button";
+import { cn } from "@/lib/utils";
+import { MENU_CAPTION } from "@/lib/overlay-styles";
+import { MenuCheck, Popover } from "./Popover";
 import type { TableDensity } from "./useTableDensity";
 import { columnLabel } from "./column-meta";
 
@@ -13,62 +14,85 @@ import { columnLabel } from "./column-meta";
  * Which columns show, and how tightly the rows sit. A column marked
  * `enableHiding: false` (the one that names the row) is listed but cannot
  * be switched off, so the table can never be emptied into nothing.
+ *
+ * The badge counts columns that differ from the table's DEFAULT view, not columns that are
+ * hidden: a column that ships hidden (Transactions' Source) is the normal state, and counting it
+ * made a fresh page look as if a filter were already applied.
  */
 export function ColumnMenu<T>({
   table,
   density,
   onDensityChange,
   idPrefix,
+  defaultVisibility,
 }: {
   table: Table<T>;
   density: TableDensity;
   onDensityChange: (next: TableDensity) => void;
   idPrefix: string;
+  /** Columns the table starts without (`{ source: false }`). Anything absent starts shown. */
+  defaultVisibility?: VisibilityState;
 }) {
   const columns = table.getAllLeafColumns();
-  const hidden = columns.filter((c) => !c.getIsVisible()).length;
+  const changed = columns.filter(
+    (c) => c.getIsVisible() !== (defaultVisibility?.[c.id] !== false)
+  ).length;
   return (
-    // "2 hidden" sat a few pixels from the toolbar's "Showing 2 of 2" and read
-    // as a contradiction about the ROWS. The badge counts columns, so it says
-    // so.
+    // The badge counts COLUMNS, so the accessible name says so: a bare number next to the
+    // toolbar's "Showing 2 of 2" would read as a statement about the ROWS.
     <Popover
-      label={t("table.view")}
-      icon="menu"
-      badge={hidden > 0 ? t("table.hidden_columns", { n: hidden }) : undefined}
+      label="View"
+      icon="columns"
+      heading="Columns"
+      badge={changed > 0 ? `${changed}` : undefined}
+      buttonLabel={
+        changed > 0
+          ? `View, ${changed} ${changed === 1 ? "column" : "columns"} changed from the default`
+          : "View"
+      }
       align="right"
+      panelClassName="sm:w-[280px]"
     >
-      <SectionLabel className="mb-10">{t("table.columns")}</SectionLabel>
-      <ul className="m-0 flex list-none flex-col gap-8 p-0">
-        {columns.map((column) => {
-          const id = `${idPrefix}-col-${column.id}`;
-          return (
-            <li key={column.id} className="flex items-center gap-10">
-              <input
-                id={id}
-                type="checkbox"
-                checked={column.getIsVisible()}
-                disabled={!column.getCanHide()}
-                onChange={column.getToggleVisibilityHandler()}
-                className="h-[18px] w-[18px] accent-ink disabled:opacity-[.55]"
-              />
-              <label htmlFor={id} className="select-none text-body-s text-ink">
-                {columnLabel(column.columnDef, column.id)}
-              </label>
-            </li>
-          );
-        })}
+      <ul className="m-0 flex list-none flex-col gap-2 p-0">
+        {columns.map((column) => (
+          <li key={column.id}>
+            <MenuCheck
+              id={`${idPrefix}-col-${column.id}`}
+              checked={column.getIsVisible()}
+              disabled={!column.getCanHide()}
+              onChange={(checked) => column.toggleVisibility(checked)}
+            >
+              {columnLabel(column.columnDef, column.id)}
+            </MenuCheck>
+          </li>
+        ))}
       </ul>
-      <SectionLabel className="mb-10 mt-14 border-t border-rule pt-12">{t("table.density")}</SectionLabel>
-      <Segmented
-        name={`${idPrefix}-density`}
-        ariaLabel={t("table.density")}
-        value={density}
-        onChange={onDensityChange}
-        options={[
-          { value: "comfortable", label: t("table.comfortable") },
-          { value: "compact", label: t("table.compact") },
-        ]}
-      />
+      {changed > 0 ? (
+        <div className="px-10 pt-8">
+          <LinkButton
+            onClick={() =>
+              table.setColumnVisibility(
+                Object.fromEntries(columns.map((c) => [c.id, defaultVisibility?.[c.id] !== false]))
+              )
+            }
+          >
+            Back to the default columns
+          </LinkButton>
+        </div>
+      ) : null}
+      <p className={cn(MENU_CAPTION, "mt-8 border-t border-rule pt-12")}>Row density</p>
+      <div className="px-10 pb-6">
+        <Segmented
+          name={`${idPrefix}-density`}
+          ariaLabel="Row density"
+          value={density}
+          onChange={onDensityChange}
+          options={[
+            { value: "comfortable", label: "Comfortable" },
+            { value: "compact", label: "Compact" },
+          ]}
+        />
+      </div>
     </Popover>
   );
 }

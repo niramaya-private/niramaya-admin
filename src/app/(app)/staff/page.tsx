@@ -8,7 +8,8 @@ import { useUrlState } from "@/lib/url-state";
 import type { Dept, Staff } from "@/lib/types";
 import { Button } from "@/components/shadcn/button";
 import { Input } from "@/components/shadcn/input";
-import { Callout, EmptyState, Notice, PageHeader, Panel, Skeleton } from "@/components/app/primitives";
+import { EmptyState, Notice, Panel, Skeleton, TitleBar } from "@/components/app/primitives";
+import { Callout } from "@/components/app/blocks";
 import { Avatar, Chip, Status } from "@/components/app/chip";
 import { Icon } from "@/components/app/icons";
 import { Field, Segmented, Select } from "@/components/app/form";
@@ -124,7 +125,7 @@ function StaffList() {
 
   return (
     <>
-      <PageHeader title={t("staff.title")} sub={t("staff.sub")} actions={<Button onClick={() => setOpen(true)}><Icon name="plus" size={15} />{t("staff.add")}</Button>} />
+      <TitleBar title={t("staff.title")} meta={t("staff.sub")} actions={<Button onClick={() => setOpen(true)}><Icon name="plus" size={15} />{t("staff.add")}</Button>} />
       <FilterRow>
         <Tabs label={t("audit.saved_views")} value={view} onChange={(id) => { const v = VIEWS.find((x) => x.id === id); if (v) u.set({ ...v.patch, offset: null }); }} tabs={VIEWS.map((v) => ({ id: v.id, label: t(`staff.view.${v.id}`) }))} />
       </FilterRow>
@@ -147,11 +148,11 @@ function StaffList() {
         </Select>
       </FilterRow>
       {picked.size > 0 ? (
-        <div role="region" aria-label={t("staff.bulk")} className="mb-18 flex flex-wrap items-center gap-x-14 gap-y-8 rounded-panel border-hair border-ink bg-ink px-[24px] py-14 text-bg">
+        <div role="region" aria-label={t("staff.bulk")} className="mb-18 flex flex-wrap items-center gap-x-14 gap-y-8 rounded-panel border-hair border-ink bg-ink px-24 py-14 text-bg">
           <b className="font-semibold">{t("staff.n_selected", { n: picked.size })}</b>
           <Button size="sm" variant="ghost" busy={bulkBusy} onClick={() => bulk("signout")}>{t("staff.signout_all")}</Button>
           <Button size="sm" variant="ghost" busy={bulkBusy} onClick={() => bulk("deactivate")}>{t("staff.deactivate")}</Button>
-          <span className="min-w-0 flex-1 text-caption text-on-ink-micro">{t("staff.bulk_note")}</span>
+          <span className="min-w-0 flex-1 text-caption text-rail-dim">{t("staff.bulk_note")}</span>
           <Button size="sm" variant="bare" className="text-bg hover:text-bg" onClick={() => setPicked(new Set())}>{t("common.cancel")}</Button>
         </div>
       ) : null}

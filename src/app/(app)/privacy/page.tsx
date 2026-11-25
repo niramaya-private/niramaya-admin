@@ -4,9 +4,11 @@ import { api } from "@/lib/api";
 import { useApi, useRefreshCounts } from "@/lib/use-api";
 import { useUrlState } from "@/lib/url-state";
 import { Button } from "@/components/shadcn/button";
-import { Callout, EmptyState, Notice, PageHeader, Panel, SectionLabel, Skeleton } from "@/components/app/primitives";
+import { EmptyState, Notice, Panel, SectionLabel, Skeleton, TitleBar } from "@/components/app/primitives";
+import { Callout } from "@/components/app/blocks";
 import { Status } from "@/components/app/chip";
-import { Field, Segmented, TextArea } from "@/components/app/form";
+import { Field, Segmented } from "@/components/app/form";
+import { TextArea } from "@/components/app/blocks";
 import { Tabs } from "@/components/app/controls";
 import { DataTable, type DataTableColumn } from "@/components/app/data-table";
 import { Mascot } from "@/components/app/mascot";
@@ -70,7 +72,7 @@ function Privacy() {
   );
   return (
     <>
-      <PageHeader title={t("privacy.title")} sub={t("privacy.sub")} />
+      <TitleBar title={t("privacy.title")} meta={t("privacy.sub")} />
       <div className="mb-18">
         <Tabs label={t("privacy.title")} value={tab} onChange={(v) => u.set({ tab: v, open: null })} tabs={[{ id: "open", label: t("privacy.erasure"), count: all.filter((r) => r.status === "open").length }, { id: "resolved", label: t("privacy.resolved") }, { id: "all", label: t("common.all") }]} />
       </div>

@@ -3,7 +3,8 @@ import { Suspense } from "react";
 import { useApi } from "@/lib/use-api";
 import { useUrlState } from "@/lib/url-state";
 import { Button } from "@/components/shadcn/button";
-import { EmptyState, LedgerRow, Notice, PageHeader, Panel, SectionLabel, Skeleton } from "@/components/app/primitives";
+import { EmptyState, Notice, Panel, SectionLabel, Skeleton, TitleBar } from "@/components/app/primitives";
+import { LedgerRow } from "@/components/app/blocks";
 import { Chip, Status } from "@/components/app/chip";
 import { Icon } from "@/components/app/icons";
 import { ColumnChart, StackBar } from "@/components/app/charts";
@@ -53,9 +54,9 @@ function Reports() {
   const noShow = (a.data?.no_show_rate ?? 0) * 100;
   return (
     <>
-      <PageHeader
+      <TitleBar
         title={t("reports.title")}
-        sub={t("reports.sub")}
+        meta={t("reports.sub")}
         actions={
           <>
             <Tabs label={t("reports.period")} value={String(days)} onChange={(n) => u.set({ days: n })} tabs={[7, 30, 90].map((n) => ({ id: String(n), label: t("reports.days", { n }) }))} />

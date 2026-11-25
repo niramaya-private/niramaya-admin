@@ -4,7 +4,8 @@ import { api } from "@/lib/api";
 import { useApi } from "@/lib/use-api";
 import { Button } from "@/components/shadcn/button";
 import { Input } from "@/components/shadcn/input";
-import { Bar, Callout, Notice, PageHeader, Panel, SectionLabel, Skeleton } from "@/components/app/primitives";
+import { Bar, Notice, Panel, SectionLabel, Skeleton, TitleBar } from "@/components/app/primitives";
+import { Callout } from "@/components/app/blocks";
 import { Chip } from "@/components/app/chip";
 import { Facts } from "@/components/app/drawer";
 import { Icon } from "@/components/app/icons";
@@ -50,8 +51,8 @@ export default function Drugs() {
     ],
     []
   );
-  if (cov.error) return <><PageHeader title={t("drugs.title")} /><Notice title={errText(cov.error)} body={t("common.nothing_lost")} onRetry={cov.reload} /></>;
-  if (!cov.data) return <><PageHeader title={t("drugs.title")} /><Skeleton className="h-[240px] w-full rounded-panel opacity-30" /></>;
+  if (cov.error) return <><TitleBar title={t("drugs.title")} /><Notice title={errText(cov.error)} body={t("common.nothing_lost")} onRetry={cov.reload} /></>;
+  if (!cov.data) return <><TitleBar title={t("drugs.title")} /><Skeleton className="h-[240px] w-full rounded-panel opacity-30" /></>;
   const c = cov.data;
   const total = Math.max(1, c.brands, c.interaction_pairs);
   const first = res?.brands[0];
@@ -62,7 +63,7 @@ export default function Drugs() {
   ];
   return (
     <>
-      <PageHeader title={t("drugs.title")} sub={t("drugs.sub")} />
+      <TitleBar title={t("drugs.title")} meta={t("drugs.sub")} />
       <Panel>
         <SectionLabel>{t("drugs.lookup")}</SectionLabel>
         <form className="mt-14 flex flex-wrap items-center gap-12" onSubmit={(e) => { e.preventDefault(); void look(); }}>

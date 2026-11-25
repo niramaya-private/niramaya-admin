@@ -6,7 +6,8 @@ import { useUrlState } from "@/lib/url-state";
 import type { Device } from "@/lib/types";
 import { Button } from "@/components/shadcn/button";
 import { Input } from "@/components/shadcn/input";
-import { Bar, Callout, EmptyState, Modal, Notice, PageHeader, Panel, SectionLabel, Skeleton, useConfirm } from "@/components/app/primitives";
+import { Bar, EmptyState, Modal, Notice, Panel, SectionLabel, Skeleton, TitleBar, useConfirm } from "@/components/app/primitives";
+import { Callout } from "@/components/app/blocks";
 import { Chip, Status } from "@/components/app/chip";
 import { Icon } from "@/components/app/icons";
 import { Field, Select } from "@/components/app/form";
@@ -108,7 +109,7 @@ function CameraPanel({ id, name }: { id: string | null; name: string }) {
             // eslint-disable-next-line @next/next/no-img-element
             <img src={src} alt={t("devices.camera_alt")} className="h-full w-full object-contain" />
           ) : (
-            <div className="absolute inset-0 grid place-items-center p-18 text-center text-body-s text-on-ink">{err ?? t("devices.camera_waiting")}</div>
+            <div className="absolute inset-0 grid place-items-center p-18 text-center text-body-s text-rail-ink">{err ?? t("devices.camera_waiting")}</div>
           )}
           {rate > 0 ? <span className="absolute left-10 top-10 rounded-pill bg-surface px-8 py-2 font-num text-micro uppercase tracking-micro text-ink">{t("devices.camera_fps", { n: rate })}</span> : null}
         </div>
@@ -239,9 +240,9 @@ function Devices() {
 
   return (
     <>
-      <PageHeader
+      <TitleBar
         title={t("devices.title")}
-        sub={t("devices.sub")}
+        meta={t("devices.sub")}
         actions={
           <>
             <Button variant="ghost" onClick={() => ask("all")}>{t("devices.revoke_all")}</Button>

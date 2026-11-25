@@ -885,5 +885,12 @@
   "status.confirmed": "Confirmed",
   "staff.select_col": "Select",
   "staff.select_row": "Select or unselect the row",
-  "keys.undo": "Undo the last action"
+  "keys.undo": "Undo the last action",
+  "auth.signing_out": "Signing out",
+  "rail.waiting": "{n} waiting",
+  "nav.close": "Close navigation",
+  "bell.label_n": "What needs a person, {n} waiting",
+  "bell.waiting": "{n} waiting for a person.",
+  "bell.empty_title": "Nothing is waiting.",
+  "bell.empty_body": "Approvals, emergency accesses and privacy requests that need a person show up here."
 }

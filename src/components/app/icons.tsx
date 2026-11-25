@@ -90,6 +90,12 @@ const PATHS = {
       <path d="M6.6 20.4v-7M11.6 20.4V5.6M16.6 20.4v-10.4" />
     </>
   ),
+  columns: (
+    <>
+      <rect x="4" y="5" width="16" height="14" rx="2.4" />
+      <path d="M9.4 5v14M14.6 5v14" />
+    </>
+  ),
   settings: (
     <>
       <path d="M4 7.2h9.4M18.6 7.2h1.4M4 16.8h4.4M13.6 16.8h6.4" />

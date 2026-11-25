@@ -17,7 +17,7 @@ export function Tabs({
   label: string;
 }) {
   return (
-    <div role="tablist" aria-label={label} className="inline-flex max-w-full flex-nowrap items-center gap-2 overflow-x-auto rounded-pill border-hair border-rule-2 bg-surface p-2">
+    <div role="tablist" aria-label={label} className="inline-flex max-w-full flex-nowrap items-center gap-2 overflow-x-auto rounded-pill border-hair border-line bg-surface p-2">
       {tabs.map((tab) => (
         <button
           key={tab.id}
@@ -52,7 +52,7 @@ export function Switch({ on, onChange, label, disabled }: { on: boolean; onChang
       onClick={() => onChange(!on)}
       className={cn(
         "relative h-[26px] w-[46px] flex-none rounded-pill border-hair transition-colors duration-hover ease-out disabled:cursor-default disabled:opacity-[.55]",
-        on ? "border-ink bg-ink" : "border-rule-2 bg-ink-wash"
+        on ? "border-ink bg-ink" : "border-line bg-ink-wash"
       )}
     >
       <span className={cn("absolute top-[2px] h-[20px] w-[20px] rounded-pill transition-[left] duration-hover ease-out", on ? "left-[22px] bg-bg" : "left-[2px] bg-dim-2")} />

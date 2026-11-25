@@ -7,7 +7,8 @@ import { useUrlState } from "@/lib/url-state";
 import type { SafetyRules } from "@/lib/types";
 import { Button } from "@/components/shadcn/button";
 import { Input } from "@/components/shadcn/input";
-import { Callout, EmptyState, Notice, PageHeader, Panel, Skeleton } from "@/components/app/primitives";
+import { EmptyState, Notice, Panel, Skeleton, TitleBar } from "@/components/app/primitives";
+import { Callout } from "@/components/app/blocks";
 import { SeverityChip, Status } from "@/components/app/chip";
 import { Icon } from "@/components/app/icons";
 import { Select } from "@/components/app/form";
@@ -71,7 +72,7 @@ function Rules() {
 
   return (
     <>
-      <PageHeader title={t("rules.title")} sub={t("rules.sub")} actions={<Button disabled title={t("rules.no_review_api")}><Icon name="approvals" size={15} />{t("rules.request_review")}</Button>} />
+      <TitleBar title={t("rules.title")} meta={t("rules.sub")} actions={<Button disabled title={t("rules.no_review_api")}><Icon name="approvals" size={15} />{t("rules.request_review")}</Button>} />
       {data ? <Callout className="mb-22" tone="risk" icon="alert" title={t("rules.banner", { a: draft, b: data.rules.length })}>{data.ruleset.note} {t("rules.no_review_api")}</Callout> : null}
       <FilterRow>
         <Tabs label={t("rules.title")} value={tab} onChange={(v) => u.set({ tab: v, q: null })} tabs={[{ id: "rules", label: t("rules.tab_rules"), count: data?.rules.length }, { id: "procedures", label: t("rules.tab_procs"), count: data?.procedures.length }]} />

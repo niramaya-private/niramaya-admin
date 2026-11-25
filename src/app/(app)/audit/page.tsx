@@ -7,7 +7,8 @@ import { useShell } from "@/components/ProtectedLayout";
 import type { AuditRow } from "@/lib/types";
 import { Button } from "@/components/shadcn/button";
 import { Input } from "@/components/shadcn/input";
-import { Callout, EmptyState, Notice, PageHeader, Panel, Skeleton } from "@/components/app/primitives";
+import { EmptyState, Notice, Panel, Skeleton, TitleBar } from "@/components/app/primitives";
+import { Callout } from "@/components/app/blocks";
 import { Chip, Status, Avatar } from "@/components/app/chip";
 import { Icon } from "@/components/app/icons";
 import { Select } from "@/components/app/form";
@@ -141,9 +142,9 @@ function Audit() {
 
   return (
     <>
-      <PageHeader
+      <TitleBar
         title={t("audit.title")}
-        sub={t("audit.sub")}
+        meta={t("audit.sub")}
         actions={
           <>
             <Button variant="ghost" onClick={exportCsv}><Icon name="download" size={15} />{t("audit.export")}</Button>

@@ -5,9 +5,11 @@ import { useParams } from "next/navigation";
 import { useApi } from "@/lib/use-api";
 import type { SafetyRules } from "@/lib/types";
 import { Button } from "@/components/shadcn/button";
-import { Callout, LedgerRow, Notice, PageHeader, Panel, SectionLabel, Skeleton } from "@/components/app/primitives";
+import { Notice, Panel, SectionLabel, Skeleton, TitleBar } from "@/components/app/primitives";
+import { Callout, LedgerRow } from "@/components/app/blocks";
 import { Chip, SeverityChip, Status, Tag } from "@/components/app/chip";
-import { Field, Select, TextArea } from "@/components/app/form";
+import { Field, Select } from "@/components/app/form";
+import { TextArea } from "@/components/app/blocks";
 import { Facts } from "@/components/app/drawer";
 import { Icon } from "@/components/app/icons";
 import { errText, t } from "@/i18n";
@@ -28,7 +30,7 @@ export default function RuleDetail() {
     </Link>
   );
   if (!rule && !proc) {
-    return <>{back}<PageHeader title={t("rules.not_found")} /><Callout icon="dash" title={t("status.not_found")}>{t("rules.not_found_body", { id })}</Callout></>;
+    return <>{back}<TitleBar title={t("rules.not_found")} /><Callout icon="dash" title={t("status.not_found")}>{t("rules.not_found_body", { id })}</Callout></>;
   }
   const lbl = data.labels;
   const names = (xs: string[], m: Record<string, string>) => xs.map((x) => m[x] ?? x);
@@ -42,9 +44,9 @@ export default function RuleDetail() {
         {rule ? <SeverityChip severity={rule.severity} /> : null}
         <Chip tone="off">{data.ruleset.engine}</Chip>
       </div>
-      <PageHeader
+      <TitleBar
         title={rule ? t(`rules.kind.${rule.kind}`) : proc!.name}
-        sub={rule ? rule.text : t("rules.proc_sub", { cat: proc!.category })}
+        meta={rule ? rule.text : t("rules.proc_sub", { cat: proc!.category })}
         actions={<Button disabled title={t("rules.no_review_api")}><Icon name="approvals" size={15} />{t("rules.mark_reviewed")}</Button>}
       />
       <div className="grid items-start gap-22 xl:grid-cols-[minmax(0,1fr)_380px]">

@@ -23,7 +23,7 @@ export function ColumnChart({ points, height = 72, showValues = false }: { point
 /** A proportion bar made of coloured parts, each a share out of 100. */
 export function StackBar({ parts, label }: { parts: { pct: number; className: string }[]; label: string }) {
   return (
-    <div role="img" aria-label={label} className="flex h-track overflow-hidden rounded-pill border-hair border-rule-2 bg-surface">
+    <div role="img" aria-label={label} className="flex h-track overflow-hidden rounded-pill border-hair border-line bg-surface">
       {parts.map((p, i) => (
         <i key={i} className={cn("block h-full", p.className)} style={{ width: `${Math.max(0, Math.min(100, p.pct))}%` }} />
       ))}

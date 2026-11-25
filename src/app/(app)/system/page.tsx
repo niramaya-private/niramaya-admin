@@ -2,7 +2,8 @@
 import { useState } from "react";
 import { useApi } from "@/lib/use-api";
 import { Button } from "@/components/shadcn/button";
-import { Callout, LedgerRow, Notice, PageHeader, Panel, SectionLabel, Skeleton } from "@/components/app/primitives";
+import { Notice, Panel, SectionLabel, Skeleton, TitleBar } from "@/components/app/primitives";
+import { Callout, LedgerRow } from "@/components/app/blocks";
 import { Chip, Status } from "@/components/app/chip";
 import { Facts } from "@/components/app/drawer";
 import { Icon } from "@/components/app/icons";
@@ -14,17 +15,17 @@ type Sys = { version: string; env: string; postgres: string; neo4j: string; stor
 export default function System() {
   const { data, error, reload, fetching } = useApi<Sys>("/api/admin/system");
   const [at, setAt] = useState(() => new Date().toISOString());
-  if (error) return <><PageHeader title={t("system.title")} /><Notice title={errText(error)} body={t("common.nothing_lost")} onRetry={reload} /></>;
-  if (!data) return <><PageHeader title={t("system.title")} /><Skeleton className="h-[240px] w-full rounded-panel opacity-30" /></>;
+  if (error) return <><TitleBar title={t("system.title")} /><Notice title={errText(error)} body={t("common.nothing_lost")} onRetry={reload} /></>;
+  if (!data) return <><TitleBar title={t("system.title")} /><Skeleton className="h-[240px] w-full rounded-panel opacity-30" /></>;
   const svc = [["Postgres", data.postgres], ["Neo4j", data.neo4j], [t("system.storage"), data.storage]] as const;
   const up = svc.filter(([, s]) => s === "up").length;
   const label = (s: string) => (s === "up" ? "ok" : s.startsWith("down") ? "down" : "unchecked");
   const allUp = up === svc.length;
   return (
     <>
-      <PageHeader
+      <TitleBar
         title={t("system.title")}
-        sub={t("system.sub")}
+        meta={t("system.sub")}
         actions={<Button busy={fetching} onClick={() => { reload(); setAt(new Date().toISOString()); }}><Icon name="refresh" size={15} />{t("system.check")}</Button>}
       />
       <Callout className="mb-22" tone={allUp ? "quiet" : "risk"} icon={allUp ? "check" : "alert"} title={t("system.answer", { a: up, b: svc.length })}>{t("system.notice_sub")}</Callout>

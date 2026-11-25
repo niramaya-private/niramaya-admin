@@ -5,7 +5,7 @@ import { useApi } from "@/lib/use-api";
 import type { Dept } from "@/lib/types";
 import { Button } from "@/components/shadcn/button";
 import { Input } from "@/components/shadcn/input";
-import { EmptyState, Notice, PageHeader, Panel } from "@/components/app/primitives";
+import { EmptyState, Notice, Panel, TitleBar } from "@/components/app/primitives";
 import { Status } from "@/components/app/chip";
 import { Icon } from "@/components/app/icons";
 import { DataTable, type DataTableColumn } from "@/components/app/data-table";
@@ -46,7 +46,7 @@ export default function Departments() {
   );
   return (
     <>
-      <PageHeader title={t("dept.title")} sub={t("dept.sub")} />
+      <TitleBar title={t("dept.title")} meta={t("dept.sub")} />
       <form
         className="mb-18 flex max-w-[520px] items-center gap-12"
         onSubmit={(e) => {

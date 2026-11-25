@@ -4,11 +4,10 @@ import { Fragment } from "react";
 
 import { describeShortcut, shortcutKeycaps, type Platform } from "@/lib/shortcuts";
 import { cn } from "@/lib/utils";
-import { t } from "@/i18n";
 
 /** One keycap: a hairline box in the numeral face, the size of a line of caption text. */
 export const KBD_CLASS =
-  "inline-grid h-[20px] min-w-[20px] place-items-center rounded-xs border-hair border-rule-2 bg-surface px-4 font-num text-[11px] font-medium leading-none text-ink";
+  "inline-grid h-[20px] min-w-[20px] place-items-center rounded-xs border-hair border-ink bg-bg px-4 font-num text-[11px] font-medium leading-none text-ink";
 
 /**
  * A shortcut drawn as keycaps: `⌘ K` on a Mac, `Ctrl K` elsewhere, `G then D`
@@ -35,15 +34,17 @@ export function Keycaps({
   return (
     <span className={cn("inline-flex items-center", className)}>
       {decorative ? null : (
-        <span className="sr-only">{alternatives.map((k) => describeShortcut(k, platform)).join(` ${t("keys.or")} `)}</span>
+        <span className="sr-only">
+          {alternatives.map((k) => describeShortcut(k, platform)).join(" or ")}
+        </span>
       )}
       <span aria-hidden className="inline-flex flex-wrap items-center gap-4">
         {alternatives.map((k, ai) => (
           <Fragment key={k}>
-            {ai > 0 ? <span className="font-sans text-caption text-dim-2">{t("keys.or")}</span> : null}
+            {ai > 0 ? <span className="font-sans text-caption text-dim-2">or</span> : null}
             {shortcutKeycaps(k, platform).map((chord, ci) => (
               <Fragment key={ci}>
-                {ci > 0 ? <span className="font-sans text-caption text-dim-2">{t("keys.then")}</span> : null}
+                {ci > 0 ? <span className="font-sans text-caption text-dim-2">then</span> : null}
                 <span className="inline-flex items-center gap-2">
                   {chord.map((cap, i) => (
                     <kbd key={i} className={KBD_CLASS}>

@@ -6,10 +6,12 @@ import { useUrlState } from "@/lib/url-state";
 import { useAuth } from "@/components/Auth";
 import type { ApprovalRow } from "@/lib/types";
 import { Button } from "@/components/shadcn/button";
-import { Callout, EmptyState, Notice, PageHeader, Panel, Skeleton } from "@/components/app/primitives";
+import { EmptyState, Notice, Panel, Skeleton, TitleBar } from "@/components/app/primitives";
+import { Callout } from "@/components/app/blocks";
 import { Chip, Status, Avatar } from "@/components/app/chip";
 import { Icon } from "@/components/app/icons";
-import { Field, Select, TextArea } from "@/components/app/form";
+import { Field, Select } from "@/components/app/form";
+import { TextArea } from "@/components/app/blocks";
 import { Tabs, FilterRow } from "@/components/app/controls";
 import { Block, Drawer, Facts } from "@/components/app/drawer";
 import { DataTable, type DataTableColumn } from "@/components/app/data-table";
@@ -224,9 +226,9 @@ function Approvals() {
 
   return (
     <>
-      <PageHeader
+      <TitleBar
         title={t("approvals.title")}
-        sub={t("approvals.sub")}
+        meta={t("approvals.sub")}
         actions={
           <Button disabled={!oldest} onClick={() => u.set({ status: "pending", open: oldest?.id ?? null })}>{t("approvals.review_oldest")}</Button>
         }

@@ -3,7 +3,7 @@ import { Suspense, useMemo } from "react";
 import { useApi } from "@/lib/use-api";
 import { useUrlState } from "@/lib/url-state";
 import type { Consent } from "@/lib/types";
-import { EmptyState, Notice, PageHeader, Panel, Skeleton } from "@/components/app/primitives";
+import { EmptyState, Notice, Panel, Skeleton, TitleBar } from "@/components/app/primitives";
 import { Chip, Status, Tag } from "@/components/app/chip";
 import { Tabs } from "@/components/app/controls";
 import { DataTable, type DataTableColumn } from "@/components/app/data-table";
@@ -38,7 +38,7 @@ function Consents() {
   );
   return (
     <>
-      <PageHeader title={t("consents.title")} sub={t("consents.sub")} />
+      <TitleBar title={t("consents.title")} meta={t("consents.sub")} />
       <div className="mb-18">
         <Tabs label={t("consents.title")} value={u.get("show")} onChange={(v) => u.set({ show: v })} tabs={[{ id: "active", label: t("consents.active") }, { id: "all", label: t("common.all") }]} />
       </div>

@@ -7,7 +7,8 @@ import { useUrlState } from "@/lib/url-state";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/shadcn/button";
 import { Input } from "@/components/shadcn/input";
-import { Callout, Notice, PageHeader, Panel, SectionLabel, Skeleton } from "@/components/app/primitives";
+import { Notice, Panel, SectionLabel, Skeleton, TitleBar } from "@/components/app/primitives";
+import { Callout } from "@/components/app/blocks";
 import { Chip } from "@/components/app/chip";
 import { Field } from "@/components/app/form";
 import { Switch } from "@/components/app/controls";
@@ -51,8 +52,8 @@ function Settings() {
     return out;
   }, [v, saved]);
   const err = clinic.error ?? security.error ?? second.error;
-  if (err) return <><PageHeader title={t("settings.title")} /><Notice title={errText(err)} body={t("common.nothing_lost")} onRetry={() => { clinic.reload(); security.reload(); second.reload(); }} /></>;
-  if (!clinic.data || !security.data || !second.data || !v.clinic) return <><PageHeader title={t("settings.title")} /><Skeleton className="h-[240px] w-full rounded-panel opacity-30" /></>;
+  if (err) return <><TitleBar title={t("settings.title")} /><Notice title={errText(err)} body={t("common.nothing_lost")} onRetry={() => { clinic.reload(); security.reload(); second.reload(); }} /></>;
+  if (!clinic.data || !security.data || !second.data || !v.clinic) return <><TitleBar title={t("settings.title")} /><Skeleton className="h-[240px] w-full rounded-panel opacity-30" /></>;
   const set = (g: string, f: string, x: string | number | boolean) => setV((p) => ({ ...p, [g]: { ...p[g], [f]: x } }));
   const save = async () => {
     setBusy(true);
@@ -82,7 +83,7 @@ function Settings() {
   const on = Boolean(v.procedure_second_review.on);
   return (
     <>
-      <PageHeader title={t("settings.title")} sub={t("settings.sub")} />
+      <TitleBar title={t("settings.title")} meta={t("settings.sub")} />
       <div className="grid items-start gap-22 lg:grid-cols-[200px_minmax(0,1fr)]">
         <nav aria-label={t("settings.sections")} className="flex flex-row flex-wrap gap-2 lg:flex-col">
           {sections.map((s) => (
@@ -129,9 +130,9 @@ function Settings() {
             </Panel>
           ) : null}
           {changed.length > 0 ? (
-            <div role="region" aria-label={t("settings.unsaved")} className="sticky bottom-0 z-10 flex flex-wrap items-center gap-x-14 gap-y-8 rounded-panel border-hair border-ink bg-ink px-[24px] py-14 text-bg">
+            <div role="region" aria-label={t("settings.unsaved")} className="sticky bottom-0 z-10 flex flex-wrap items-center gap-x-14 gap-y-8 rounded-panel border-hair border-ink bg-ink px-24 py-14 text-bg">
               <b className="font-semibold">{t("settings.unsaved_n", { n: changed.length })}</b>
-              <span className="min-w-0 flex-1 text-caption text-on-ink-micro">{t("settings.unsaved_note")}</span>
+              <span className="min-w-0 flex-1 text-caption text-rail-dim">{t("settings.unsaved_note")}</span>
               <Button variant="ghost" size="sm" onClick={discard} disabled={busy}>{t("settings.discard")}</Button>
               <Button size="sm" className="border-bg bg-bg text-ink hover:bg-ink-wash" busy={busy} onClick={save}>{t("settings.save_changes")}</Button>
             </div>

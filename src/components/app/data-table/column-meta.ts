@@ -15,6 +15,13 @@ export interface DataTableColumnMeta {
    *  3 · not on the card at all (default)
    */
   priority?: 1 | 2 | 3;
+  /**
+   * The cell holds a row action (Edit, Delete). In the table it is a column like any other; on
+   * the card it leaves the top line and joins a row of its own at the bottom, each action in a
+   * 44px band. Stacked in the card's right-hand column they sat 20px apart, so their 44px
+   * hit areas overlapped and an "Edit" tap could land on the "Delete" button under it.
+   */
+  actions?: boolean;
   /** Plain-text column name for the column menu and card labels, when the
    * header is not a plain string. */
   label?: string;

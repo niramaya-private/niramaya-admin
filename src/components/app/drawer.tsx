@@ -1,21 +1,17 @@
 "use client";
 
 import * as React from "react";
-import { createPortal } from "react-dom";
 
 import { cn } from "@/lib/utils";
-import { Icon } from "@/components/app/icons";
-import { useScrollLock } from "@/components/app/primitives";
 import { t } from "@/i18n";
+import { Icon } from "@/components/app/icons";
+import { dialogProps, OVERLAY_Z, OverlayPortal, useOverlay } from "@/components/app/overlay";
 
 /**
- * A right-hand drawer for the detail of one row. It uses the same slide curve
- * and duration as the mobile navigation sheet, closes on Escape or a click on
- * the scrim, moves focus in on open and gives it back to whatever opened it.
- *
- * The page behind holds still (scroll lock) and is inert to assistive tech
- * through `aria-modal`. Content mounts only while open, so a drawer never
- * fetches or renders for a row nobody looked at.
+ * A right-hand drawer for the detail of one row. It uses the same slide curve and duration as the
+ * mobile navigation sheet and the shared overlay foundation: Escape closes it, Tab stays inside,
+ * the page behind holds still and focus goes back to whatever opened it. Content mounts only while
+ * open, so a drawer never fetches or renders for a row nobody looked at.
  */
 export function Drawer({
   open,
@@ -34,12 +30,16 @@ export function Drawer({
 }) {
   const panelRef = React.useRef<HTMLElement>(null);
   const titleId = React.useId();
-  const onCloseRef = React.useRef(onClose);
-  onCloseRef.current = onClose;
   // Stays mounted through the close transition, then unmounts.
   const [mounted, setMounted] = React.useState(open);
   const [shown, setShown] = React.useState(false);
-  useScrollLock(open);
+
+  useOverlay({
+    open,
+    onClose,
+    panelRef,
+    initialFocus: () => panelRef.current?.querySelector<HTMLElement>("[data-autofocus], input:not([disabled]), select:not([disabled]), textarea:not([disabled])"),
+  });
 
   React.useEffect(() => {
     if (open) {
@@ -52,47 +52,32 @@ export function Drawer({
     return () => clearTimeout(timer);
   }, [open]);
 
-  React.useEffect(() => {
-    if (!open) return;
-    const previous = document.activeElement as HTMLElement | null;
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") {
-        e.stopPropagation();
-        onCloseRef.current();
-      }
-    };
-    document.addEventListener("keydown", onKey);
-    const first = panelRef.current?.querySelector<HTMLElement>("[data-autofocus], input:not([disabled]), select:not([disabled]), textarea:not([disabled])");
-    (first ?? panelRef.current)?.focus({ preventScroll: true });
-    return () => {
-      document.removeEventListener("keydown", onKey);
-      if (previous && document.contains(previous)) previous.focus({ preventScroll: true });
-    };
-  }, [open]);
-
   if (!mounted) return null;
-  return createPortal(
-    <>
+  return (
+    <OverlayPortal>
       <div
         aria-hidden
         onClick={onClose}
-        className={cn("fixed inset-0 z-50 bg-ink transition-opacity duration-drawer ease-drawer motion-reduce:transition-none", shown ? "opacity-[.34]" : "opacity-0")}
+        className={cn(
+          "fixed inset-0 bg-[var(--scrim)] transition-opacity duration-drawer ease-drawer motion-reduce:transition-none",
+          OVERLAY_Z.drawerScrim,
+          shown ? "opacity-[var(--scrim-drawer)]" : "opacity-0"
+        )}
       />
       <aside
         ref={panelRef}
-        role="dialog"
-        aria-modal="true"
-        aria-labelledby={titleId}
+        {...dialogProps({ labelledBy: titleId })}
         tabIndex={-1}
         className={cn(
-          "fixed inset-y-0 right-0 z-[51] flex w-full max-w-[480px] flex-col border-l border-rule bg-surface",
+          "fixed inset-y-0 right-0 flex w-full max-w-[480px] flex-col border-l border-rule bg-surface",
+          OVERLAY_Z.drawer,
           "transition-transform duration-drawer ease-drawer motion-reduce:transition-none focus-visible:outline-none",
           shown ? "translate-x-0" : "translate-x-full"
         )}
       >
-        <header className="flex flex-none items-start justify-between gap-14 border-b border-rule px-[24px] py-18">
+        <header className="flex flex-none items-start justify-between gap-14 border-b border-rule px-24 py-18">
           <div className="min-w-0">
-            <h2 id={titleId} className="m-0 font-disp text-h3 leading-[1.15] tracking-disp text-ink">
+            <h2 id={titleId} className="m-0 font-disp text-h4 leading-[1.15] tracking-disp text-ink">
               {title}
             </h2>
             {chips ? <div className="mt-8 flex flex-wrap items-center gap-8">{chips}</div> : null}
@@ -101,16 +86,15 @@ export function Drawer({
             type="button"
             onClick={onClose}
             aria-label={t("common.close")}
-            className="grid h-32 w-32 flex-none place-items-center rounded-pill border-hair border-rule-2 bg-transparent text-ink transition-colors duration-hover ease-out hover:bg-ink-wash"
+            className="tap grid h-[36px] w-[36px] flex-none place-items-center rounded-pill border-panel border-ink bg-transparent text-ink transition-colors duration-hover ease-out hover:bg-ink-wash"
           >
             <Icon name="close" size={15} />
           </button>
         </header>
-        <div className="min-h-0 flex-1 overflow-y-auto px-[24px] py-18">{children}</div>
-        {footer ? <footer className="flex flex-none flex-wrap items-center justify-end gap-12 border-t border-rule px-[24px] py-14">{footer}</footer> : null}
+        <div className="min-h-0 flex-1 overflow-y-auto px-24 py-18">{children}</div>
+        {footer ? <footer className="flex flex-none flex-wrap items-center justify-end gap-12 border-t border-rule px-24 py-14">{footer}</footer> : null}
       </aside>
-    </>,
-    document.body
+    </OverlayPortal>
   );
 }
 

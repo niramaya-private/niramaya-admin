@@ -5,9 +5,11 @@ import { useApi, useRefreshCounts } from "@/lib/use-api";
 import { useUrlState } from "@/lib/url-state";
 import type { BG } from "@/lib/types";
 import { Button } from "@/components/shadcn/button";
-import { Callout, EmptyState, Notice, PageHeader, Panel, SectionLabel, Skeleton } from "@/components/app/primitives";
+import { EmptyState, Notice, Panel, SectionLabel, Skeleton, TitleBar } from "@/components/app/primitives";
+import { Callout } from "@/components/app/blocks";
 import { Chip, Status } from "@/components/app/chip";
-import { Field, Segmented, TextArea } from "@/components/app/form";
+import { Field, Segmented } from "@/components/app/form";
+import { TextArea } from "@/components/app/blocks";
 import { Tabs } from "@/components/app/controls";
 import { Facts } from "@/components/app/drawer";
 import { DataTable, type DataTableColumn } from "@/components/app/data-table";
@@ -88,7 +90,7 @@ function BreakGlass() {
 
   return (
     <>
-      <PageHeader title={t("bg.title")} sub={t("bg.sub")} />
+      <TitleBar title={t("bg.title")} meta={t("bg.sub")} />
       <div className="mb-18">
         <Tabs label={t("bg.title")} value={tab} onChange={(v) => u.set({ tab: v, open: null })} tabs={[{ id: "review", label: t("bg.to_review"), count: lists.review.length }, { id: "open", label: t("bg.open_now"), count: lists.open.length }, { id: "done", label: t("bg.all_reviewed"), count: lists.done.length }]} />
       </div>

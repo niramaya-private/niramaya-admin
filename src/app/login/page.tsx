@@ -8,14 +8,17 @@ import type { Tokens } from "@/lib/types";
 import { Button } from "@/components/shadcn/button";
 import { Input } from "@/components/shadcn/input";
 import { Label } from "@/components/shadcn/label";
-import { HeroConstellation } from "@/components/login/hero-constellation";
-import { Notice, type AuthNotice } from "@/components/login/notice";
+import { LoginCards } from "@/components/login/login-cards";
+import { LoginNotice, type LoginError } from "@/components/login/login-notice";
 import { OtpInput } from "@/components/login/otp-input";
 import { Wordmark } from "@/components/app/wordmark";
 import { useAuth } from "@/components/Auth";
 import { errText, t } from "@/i18n";
 
 type Step = "identifier" | "code" | "enroll" | "verify";
+
+/** How long the cards hold their finished pose before the console opens. */
+const SUCCESS_BEAT_MS = 700;
 
 export default function LoginPage() {
   const { signIn } = useAuth();
@@ -29,6 +32,7 @@ export default function LoginPage() {
   const [demo, setDemo] = useState(false);
   const [error, setError] = useState<{ text: string; code: string } | null>(null);
   const [busy, setBusy] = useState(false);
+  const [done, setDone] = useState(false);
   // The double-submit guard lives in a ref as well as in state: two clicks in one React batch both read the old `busy`.
   const inFlight = useRef(false);
   const noticeRef = useRef<HTMLDivElement>(null);
@@ -80,10 +84,15 @@ export default function LoginPage() {
         setStep(r.data.step);
       } else {
         const r = await api<Tokens>("/api/admin/auth/mfa", { body: { challenge_token: challenge, code: totpCode.trim() } });
+        setDone(true);
+        const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+        if (!reduced) await new Promise((resolve) => setTimeout(resolve, SUCCESS_BEAT_MS));
         signIn(r.data);
       }
     });
 
+  // How far along the sign-in is, for the cards: a plausible identifier, a code sent, then each half of the digits.
+  const progress = step === "identifier" ? (identifier.trim().length >= 3 ? 1 : 0) : step === "code" ? (code.length >= 6 ? 3 : 2) : totpCode.length >= 6 ? 4 : totpCode.length >= 3 ? 3 : 2;
   const second = step === "enroll" || step === "verify";
   const ready = step === "identifier" ? identifier.trim().length >= 3 : step === "code" ? code.length === 6 : totpCode.length === 6;
   const startOver = () => {
@@ -95,27 +104,20 @@ export default function LoginPage() {
   const cta = step === "identifier" ? t("login.send_code") : step === "code" ? t("login.continue") : step === "enroll" ? t("login.enroll_confirm") : t("login.verify");
   const title = step === "identifier" ? t("login.title") : step === "code" ? t("login.title_code") : step === "enroll" ? t("login.title_enroll") : t("login.title_verify");
   const sub = step === "identifier" ? t("login.sub") : step === "code" ? t("login.code_sent", { who: identifier }) : step === "enroll" ? t("login.enroll_intro") : t("login.totp_hint");
-  const notice: AuthNotice | null = error ? (locked ? { title: t("login.locked_title"), fix: t("login.locked_body"), terminal: true } : { title: error.text }) : null;
+  const notice: LoginError | null = error ? (locked ? { title: t("login.locked_title"), fix: t("login.locked_body"), terminal: true } : { title: error.text }) : null;
 
   return (
     <main className="min-h-screen bg-bg text-ink">
-      <div className="mx-auto grid min-h-screen max-w-[1180px] items-center gap-64 px-22 py-44 lg:grid-cols-[1fr_minmax(0,420px)] lg:px-44">
-        {/* ── hero ─────────────────────────────────────────────────────── */}
-        <section className="order-1 flex flex-col items-center justify-center lg:order-none lg:items-start">
-          <HeroConstellation stage={second ? "code" : "email"} />
-          <h2 className="mt-32 max-w-[24ch] text-center font-disp text-h2 tracking-disp text-ink lg:text-left">{t("login.pitch")}</h2>
-          <p className="mt-12 max-w-[40ch] text-center font-sans text-body text-dim-2 lg:text-left">{t("login.pitch_sub")}</p>
-        </section>
-
+      <div className="mx-auto grid min-h-screen max-w-[1180px] content-center items-center gap-32 px-22 py-32 lg:grid-cols-[minmax(0,420px)_1fr] lg:gap-64 lg:px-44 lg:py-44">
         {/* ── form ─────────────────────────────────────────────────────── */}
-        <section className="order-0 w-full lg:order-none">
+        <section className="order-1 w-full lg:order-none">
           <Wordmark className="mb-32" />
           <span className="block font-num text-label uppercase text-dim">{t(second ? "login.step2_of" : "login.step1_of")}</span>
           <h1 className="mt-12 font-disp text-h1 tracking-disp text-ink">{title}</h1>
           <p className="mt-12 max-w-[42ch] font-sans text-body text-dim-2">{sub}</p>
 
           <div className="mt-32 flex flex-col gap-18">
-            {notice ? <Notice ref={noticeRef} notice={notice} /> : null}
+            {notice ? <LoginNotice ref={noticeRef} error={notice} /> : null}
 
             <form
               noValidate
@@ -162,7 +164,7 @@ export default function LoginPage() {
                 <div className="flex flex-col items-start gap-18 sm:flex-row">
                   {qr ? (
                     // eslint-disable-next-line @next/next/no-img-element
-                    <img src={qr} alt={t("login.qr_alt")} width={160} height={160} className="h-[160px] w-[160px] flex-none rounded-sm border-hair border-rule-2 bg-surface p-4" />
+                    <img src={qr} alt={t("login.qr_alt")} width={160} height={160} className="h-[160px] w-[160px] flex-none rounded-sm border-hair border-line bg-surface p-4" />
                   ) : null}
                   <div className="min-w-0">
                     <span className="font-num text-label uppercase text-dim">{t("login.secret_label")}</span>
@@ -205,6 +207,10 @@ export default function LoginPage() {
               {t("brand.disclaimer")} v{process.env.NEXT_PUBLIC_APP_VERSION}
             </p>
           </div>
+        </section>
+        {/* ── art ──────────────────────────────────────────────────────── */}
+        <section className="order-0 flex items-center justify-center lg:order-none">
+          <LoginCards progress={progress} done={done} className="h-auto w-full max-w-[520px]" />
         </section>
       </div>
     </main>

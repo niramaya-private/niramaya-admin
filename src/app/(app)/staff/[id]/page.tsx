@@ -9,7 +9,8 @@ import { useAuth } from "@/components/Auth";
 import type { Dept, Device, Leave, Staff, Window } from "@/lib/types";
 import { Button } from "@/components/shadcn/button";
 import { Input } from "@/components/shadcn/input";
-import { Callout, LedgerRow, Notice, Panel, SectionLabel, Skeleton, useConfirm } from "@/components/app/primitives";
+import { Notice, Panel, SectionLabel, Skeleton, useConfirm } from "@/components/app/primitives";
+import { Callout, LedgerRow } from "@/components/app/blocks";
 import { Avatar, Chip, Status } from "@/components/app/chip";
 import { Icon } from "@/components/app/icons";
 import { DateInput, Field, FieldGrid, Select } from "@/components/app/form";
@@ -21,7 +22,7 @@ import { errText, t } from "@/i18n";
 const DAYS = ["mon", "tue", "wed", "thu", "fri", "sat", "sun"];
 const HOURS = Array.from({ length: 11 }, (_, i) => 8 + i); // 08 to 19
 const hm = (s: string) => Number(s.slice(0, 2)) + Number(s.slice(3, 5)) / 60;
-const HATCH = "repeating-linear-gradient(135deg, var(--rule-2) 0 4px, transparent 4px 8px)";
+const HATCH = "repeating-linear-gradient(135deg, var(--line) 0 4px, transparent 4px 8px)";
 
 /** Week grid, Monday to Sunday, 08 to 19. Working windows are green, leave is hatched. */
 function WeekGrid({ windows, leaves, slotLabel }: { windows: Window[]; leaves: Leave[]; slotLabel: (w: Window) => string }) {
