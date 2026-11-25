@@ -108,7 +108,7 @@ function Audit() {
 
   const columns = useMemo<DataTableColumn<AuditRow>[]>(
     () => [
-      { id: "when", header: t("audit.when"), accessorFn: (r) => r.ts, cell: ({ row }) => <span className="font-num text-caption text-dim-2">{clock(row.original.ts)}</span>, meta: { priority: 2, label: t("audit.when") } },
+      { id: "when", header: t("audit.when"), accessorFn: (r) => r.ts, cell: ({ row }) => <span className="whitespace-nowrap font-num text-caption text-dim-2">{clock(row.original.ts)}</span>, meta: { priority: 2, label: t("audit.when") } },
       {
         id: "actor", header: t("audit.actor"), accessorFn: (r) => r.actor_role ?? "", enableHiding: false,
         cell: ({ row }) => (
@@ -119,16 +119,16 @@ function Audit() {
         ),
         meta: { priority: 1, label: t("audit.actor") },
       },
-      { id: "action", header: t("audit.action"), accessorFn: (r) => r.action, cell: ({ row }) => <span className="font-num text-caption">{row.original.action}</span>, meta: { grow: true, priority: 2, label: t("audit.action") } },
+      { id: "action", header: t("audit.action"), accessorFn: (r) => r.action, cell: ({ row }) => <span className="whitespace-nowrap font-num text-caption">{row.original.action}</span>, meta: { grow: true, priority: 2, label: t("audit.action") } },
       {
         id: "target", header: t("audit.target"), enableSorting: false,
-        cell: ({ row }) => <span className="font-num text-caption text-dim-2">{row.original.resource_type ?? "-"}{row.original.resource_id ? ` ${row.original.resource_id.slice(0, 8)}` : ""}</span>,
+        cell: ({ row }) => <span className="whitespace-nowrap font-num text-caption text-dim-2">{row.original.resource_type ?? "-"}{row.original.resource_id ? ` ${row.original.resource_id.slice(0, 8)}` : ""}</span>,
         meta: { hideBelow: "xl", label: t("audit.target") },
       },
       { id: "outcome", header: t("audit.outcome"), accessorFn: (r) => r.outcome, cell: ({ row }) => <Status s={outcomeS(row.original.outcome)} label={t(`outcome.${row.original.outcome}`)} />, meta: { priority: 1, label: t("audit.outcome") } },
       {
         id: "request", header: t("audit.request"), enableSorting: false,
-        cell: ({ row }) => <span className="font-num text-caption text-dim-2">{row.original.request_id ? `req_${row.original.request_id.slice(0, 4)}` : "-"}</span>,
+        cell: ({ row }) => <span className="whitespace-nowrap font-num text-caption text-dim-2">{row.original.request_id ? `req_${row.original.request_id.slice(0, 4)}` : "-"}</span>,
         meta: { hideBelow: "xl", label: t("audit.request") },
       },
       {
@@ -223,11 +223,11 @@ function Audit() {
             <Block>
               <Facts
                 items={[
-                  { label: t("audit.when"), value: <span className="font-num text-caption">{when(sel.ts)}</span> },
+                  { label: t("audit.when"), value: <span className="whitespace-nowrap font-num text-caption">{when(sel.ts)}</span> },
                   { label: t("audit.actor"), value: sel.actor_role ? t(`role.${sel.actor_role}`) : t("audit.system") },
-                  { label: t("audit.action"), value: <span className="font-num text-caption">{sel.action}</span> },
-                  { label: t("audit.target"), value: <span className="font-num text-caption">{sel.resource_type ?? "-"} {sel.resource_id ?? ""}</span> },
-                  { label: t("audit.request"), value: <span className="font-num text-caption">{sel.request_id ?? "-"}</span> },
+                  { label: t("audit.action"), value: <span className="whitespace-nowrap font-num text-caption">{sel.action}</span> },
+                  { label: t("audit.target"), value: <span className="whitespace-nowrap font-num text-caption">{sel.resource_type ?? "-"} {sel.resource_id ?? ""}</span> },
+                  { label: t("audit.request"), value: <span className="whitespace-nowrap font-num text-caption">{sel.request_id ?? "-"}</span> },
                 ]}
               />
             </Block>

@@ -112,7 +112,7 @@ function StaffList() {
       },
       { id: "role", header: t("staff.role"), accessorFn: (s) => s.role, cell: ({ row }) => t(`role.${row.original.role}`), meta: { priority: 2, label: t("staff.role") } },
       { id: "dept", header: t("staff.department"), accessorFn: (s) => s.profile.department ?? "", cell: ({ row }) => row.original.profile.department ?? "-", meta: { hideBelow: "xl", label: t("staff.department") } },
-      { id: "reg", header: t("staff.registration"), enableSorting: false, cell: ({ row }) => <span className="font-num text-caption">{row.original.profile.registration_no ?? "-"}</span>, meta: { hideBelow: "xl", label: t("staff.registration") } },
+      { id: "reg", header: t("staff.registration"), enableSorting: false, cell: ({ row }) => <span className="whitespace-nowrap font-num text-caption">{row.original.profile.registration_no ?? "-"}</span>, meta: { hideBelow: "xl", label: t("staff.registration") } },
       {
         id: "mfa", header: t("staff.authenticator"), enableSorting: false,
         cell: ({ row }) => (row.original.role === "admin" ? (row.original.mfa_enrolled ? <Chip tone="on" icon="key">{t("staff.mfa_on")}</Chip> : <Chip tone="check" icon="key">{t("staff.no_mfa")}</Chip>) : <span className="text-dim-2">-</span>),

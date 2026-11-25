@@ -40,7 +40,7 @@ function Rules() {
   const draft = data?.rules.filter((r) => r.review_status !== "reviewed").length ?? 0;
   const kinds = Array.from(new Set((data?.rules ?? []).map((r) => r.kind)));
   const cats = Array.from(new Set((data?.procedures ?? []).map((p) => p.category)));
-  const idLink = (id: string) => <Link href={`/safety-rules/${id}`} onClick={(e) => e.stopPropagation()} className="font-num text-caption text-ink underline underline-offset-[3px]">{id}</Link>;
+  const idLink = (id: string) => <Link href={`/safety-rules/${id}`} onClick={(e) => e.stopPropagation()} className="whitespace-nowrap font-num text-caption text-ink underline underline-offset-[3px]">{id}</Link>;
 
   const ruleColumns = useMemo<DataTableColumn<Rule>[]>(
     () => [

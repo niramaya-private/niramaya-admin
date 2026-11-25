@@ -33,11 +33,6 @@ export function Skeleton({ className, ...props }: React.HTMLAttributes<HTMLSpanE
   return <span aria-hidden className={cn("sk block rounded-sm", className)} {...props} />;
 }
 
-/** A soft track at the bar's exact height, so nothing reflows on the swap. */
-export function BarSkeleton({ className }: { className?: string }) {
-  return <span aria-hidden className={cn("sk block h-track rounded-pill", className)} />;
-}
-
 /**
  * The empty state: one of the few places the authenticated app is allowed a
  * little delight. It is a sentence and a way forward, never a shrug.
@@ -159,39 +154,3 @@ export const Notice = React.forwardRef<
   );
 });
 
-/**
- * One place for the four states of a query: loading (a skeleton shaped like the
- * result), error (a Notice with retry), empty (what belongs here and one
- * action) and ready. Anything not passed is skipped, so a screen adopts as much
- * of it as it needs.
- */
-export function QueryState({
-  isPending,
-  isError,
-  isEmpty = false,
-  onRetry,
-  retrying,
-  skeleton,
-  errorTitle = "Something went wrong loading this.",
-  errorBody = "The app could not reach the server. Nothing has been lost.",
-  empty,
-  children,
-}: {
-  isPending: boolean;
-  isError: boolean;
-  isEmpty?: boolean;
-  onRetry?: () => void;
-  retrying?: boolean;
-  skeleton?: React.ReactNode;
-  errorTitle?: React.ReactNode;
-  errorBody?: React.ReactNode;
-  empty?: React.ReactNode;
-  children: React.ReactNode;
-}) {
-  if (isPending) return <>{skeleton ?? <Skeleton className="h-[120px] w-full" />}</>;
-  if (isError) {
-    return <Notice title={errorTitle} body={errorBody} onRetry={onRetry} retrying={retrying} />;
-  }
-  if (isEmpty && empty) return <>{empty}</>;
-  return <>{children}</>;
-}

@@ -36,13 +36,13 @@ export function Keycaps({
     <span className={cn("inline-flex items-center", className)}>
       {decorative ? null : (
         <span className="sr-only">
-          {alternatives.map((k) => describeShortcut(k, platform)).join(" or ")}
+          {alternatives.map((k) => describeShortcut(k, platform)).join(` ${t("keys.or")} `)}
         </span>
       )}
       <span aria-hidden className="inline-flex flex-wrap items-center gap-4">
         {alternatives.map((k, ai) => (
           <Fragment key={k}>
-            {ai > 0 ? <span className="font-sans text-caption text-dim-2">or</span> : null}
+            {ai > 0 ? <span className="font-sans text-caption text-dim-2">{t("keys.or")}</span> : null}
             {shortcutKeycaps(k, platform).map((chord, ci) => (
               <Fragment key={ci}>
                 {ci > 0 ? <span className="font-sans text-caption text-dim-2">{t("keys.then")}</span> : null}

@@ -30,7 +30,7 @@ export default function Departments() {
   const columns = useMemo<DataTableColumn<Dept>[]>(
     () => [
       { id: "name", header: t("dept.name"), accessorFn: (d) => d.name, enableHiding: false, cell: ({ row }) => <b className="font-semibold">{row.original.name}</b>, meta: { grow: true, priority: 1, label: t("dept.name") } },
-      { id: "id", header: t("dept.id"), enableSorting: false, cell: ({ row }) => <span className="font-num text-caption text-dim-2">{row.original.id.slice(0, 8)}</span>, meta: { hideBelow: "md", label: t("dept.id") } },
+      { id: "id", header: t("dept.id"), enableSorting: false, cell: ({ row }) => <span className="whitespace-nowrap font-num text-caption text-dim-2">{row.original.id.slice(0, 8)}</span>, meta: { hideBelow: "md", label: t("dept.id") } },
       { id: "staff", header: t("dept.staff"), accessorFn: (d) => d.staff, cell: ({ row }) => <span className="font-num">{row.original.staff}</span>, meta: { align: "right", priority: 2, label: t("dept.staff") } },
       { id: "status", header: t("common.status"), enableSorting: false, cell: ({ row }) => (row.original.active ? <Status s="active" label={t("staff.active")} /> : <Status s="deactivated" label={t("dept.inactive")} />), meta: { priority: 1, label: t("common.status") } },
       {

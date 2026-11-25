@@ -58,11 +58,11 @@ export default function Patients() {
     () => [
       {
         id: "patient", header: t("patients.patient"), accessorFn: (p) => p.initials, enableHiding: false,
-        cell: ({ row }) => <span><b className="font-semibold">{row.original.initials}</b> <span className="font-num text-caption text-dim-2">P-{row.original.id.slice(0, 6).toUpperCase()}</span></span>,
+        cell: ({ row }) => <span><b className="font-semibold">{row.original.initials}</b> <span className="whitespace-nowrap font-num text-caption text-dim-2">P-{row.original.id.slice(0, 6).toUpperCase()}</span></span>,
         meta: { grow: true, priority: 1, label: t("patients.patient") },
       },
-      { id: "contact", header: t("patients.contact"), enableSorting: false, cell: ({ row }) => <span className="font-num text-caption">{row.original.contact}</span>, meta: { priority: 2, label: t("patients.contact") } },
-      { id: "joined", header: t("patients.joined"), accessorFn: (p) => p.joined, cell: ({ row }) => <span className="font-num text-caption text-dim-2">{when(row.original.joined)}</span>, meta: { hideBelow: "lg", label: t("patients.joined") } },
+      { id: "contact", header: t("patients.contact"), enableSorting: false, cell: ({ row }) => <span className="whitespace-nowrap font-num text-caption">{row.original.contact}</span>, meta: { priority: 2, label: t("patients.contact") } },
+      { id: "joined", header: t("patients.joined"), accessorFn: (p) => p.joined, cell: ({ row }) => <span className="whitespace-nowrap font-num text-caption text-dim-2">{when(row.original.joined)}</span>, meta: { hideBelow: "lg", label: t("patients.joined") } },
       {
         id: "consents", header: t("patients.consents"), accessorFn: (p) => p.active_consents,
         cell: ({ row }) => (row.original.active_consents > 0 ? <Chip tone="on" icon="check">{t("patients.active", { n: row.original.active_consents })}</Chip> : <Chip tone="off" icon="dash">{t("patients.none")}</Chip>),

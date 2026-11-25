@@ -258,7 +258,7 @@ export default function Overview() {
           ) : (
             <ul className="m-0 mt-6 list-none p-0">
               {audit.data.slice(0, 4).map((r) => (
-                <LedgerRow key={r.id} label={<span className="block truncate"><span className="font-num text-caption text-dim-2">{clock(r.ts)}</span> {r.actor_role ? t(`role.${r.actor_role}`) : "-"} {r.action}</span>}>
+                <LedgerRow key={r.id} label={<span className="block truncate"><span className="whitespace-nowrap font-num text-caption text-dim-2">{clock(r.ts)}</span> {r.actor_role ? t(`role.${r.actor_role}`) : "-"} {r.action}</span>}>
                   <Status s={r.outcome === "allow" ? "allowed" : r.outcome === "deny" ? "denied" : "error"} label={t(`outcome.${r.outcome}`)} />
                 </LedgerRow>
               ))}

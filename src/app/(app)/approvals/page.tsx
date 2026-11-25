@@ -57,8 +57,8 @@ function Detail({ r, me, onDone }: { r: ApprovalRow; me: string | undefined; onD
           <>
             <Facts
               items={[
-                { label: t("approvals.finding"), value: <span className="font-num text-caption">{o.finding_key ? o.finding_key.split(".").slice(0, 2).join(".") : "-"}</span> },
-                { label: t("approvals.rule"), value: <span className="font-num text-caption">{o.rule_id ?? "-"}</span> },
+                { label: t("approvals.finding"), value: <span className="whitespace-nowrap font-num text-caption">{o.finding_key ? o.finding_key.split(".").slice(0, 2).join(".") : "-"}</span> },
+                { label: t("approvals.rule"), value: <span className="whitespace-nowrap font-num text-caption">{o.rule_id ?? "-"}</span> },
               ]}
             />
             <p className="m-0 mt-12 text-caption text-dim-2">{t("approvals.override_note")}</p>
@@ -176,7 +176,7 @@ function Approvals() {
 
   const columns = useMemo<DataTableColumn<ApprovalRow>[]>(
     () => [
-      { id: "id", header: t("approvals.id"), accessorFn: (r) => apId(r.id), cell: ({ row }) => <span className="font-num text-caption">{apId(row.original.id)}</span>, meta: { hideBelow: "md", priority: 2, label: t("approvals.id") } },
+      { id: "id", header: t("approvals.id"), accessorFn: (r) => apId(r.id), cell: ({ row }) => <span className="whitespace-nowrap font-num text-caption">{apId(row.original.id)}</span>, meta: { hideBelow: "md", priority: 2, label: t("approvals.id") } },
       {
         id: "what", header: t("approvals.what"), accessorFn: (r) => r.action, enableHiding: false,
         cell: ({ row }) => (
@@ -275,7 +275,7 @@ function Approvals() {
         open={!!sel}
         onClose={() => u.set({ open: null })}
         title={sel ? t(`approvals.action.${sel.action}`) : ""}
-        chips={sel ? <><span className="font-num text-caption text-dim-2">{apId(sel.id)}</span><Status s={sel.status} label={t(`approvals.s.${sel.status}`)} />{sel.status === "pending" ? <Chip tone="check" icon="clock">{t("approvals.expires_in", { v: rel(sel.expires_at) })}</Chip> : null}</> : null}
+        chips={sel ? <><span className="whitespace-nowrap font-num text-caption text-dim-2">{apId(sel.id)}</span><Status s={sel.status} label={t(`approvals.s.${sel.status}`)} />{sel.status === "pending" ? <Chip tone="check" icon="clock">{t("approvals.expires_in", { v: rel(sel.expires_at) })}</Chip> : null}</> : null}
       >
         {sel ? <Detail key={sel.id} r={sel} me={user?.id} onDone={done} /> : null}
       </Drawer>

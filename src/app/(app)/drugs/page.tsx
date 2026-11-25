@@ -43,8 +43,8 @@ export default function Drugs() {
   };
   const importColumns = useMemo<DataTableColumn<Imp>[]>(
     () => [
-      { id: "source", header: t("drugs.source"), accessorFn: (i) => i.source, enableHiding: false, cell: ({ row }) => <span>{row.original.source} <span className="font-num text-caption text-dim-2">{when(row.original.imported_at)}</span></span>, meta: { priority: 1, label: t("drugs.source") } },
-      { id: "hash", header: t("drugs.file_hash"), enableSorting: false, cell: ({ row }) => <span className="font-num text-caption text-dim-2">{row.original.file_sha256.slice(0, 12)}</span>, meta: { hideBelow: "md", label: t("drugs.file_hash") } },
+      { id: "source", header: t("drugs.source"), accessorFn: (i) => i.source, enableHiding: false, cell: ({ row }) => <span>{row.original.source} <span className="whitespace-nowrap font-num text-caption text-dim-2">{when(row.original.imported_at)}</span></span>, meta: { priority: 1, label: t("drugs.source") } },
+      { id: "hash", header: t("drugs.file_hash"), enableSorting: false, cell: ({ row }) => <span className="whitespace-nowrap font-num text-caption text-dim-2">{row.original.file_sha256.slice(0, 12)}</span>, meta: { hideBelow: "md", label: t("drugs.file_hash") } },
       { id: "rows", header: t("drugs.rows_k"), accessorFn: (i) => i.rows, cell: ({ row }) => <span className="font-num">{n(row.original.rows)}</span>, meta: { align: "right", priority: 2, label: t("drugs.rows_k") } },
       { id: "licence", header: t("drugs.licence"), enableSorting: false, cell: ({ row }) => <span className="block truncate">{row.original.licence} <span className="text-dim-2">{row.original.attribution}</span></span>, meta: { grow: true, hideBelow: "xl", label: t("drugs.licence") } },
       { id: "status", header: t("common.status"), enableSorting: false, cell: () => <Chip tone="draft" icon="pencil">{t("status.not_reviewed")}</Chip>, meta: { align: "right", priority: 1, label: t("common.status") } },
@@ -81,7 +81,7 @@ export default function Drugs() {
                   <Chip tone="draft" icon="pencil">{t("status.not_reviewed")}</Chip>
                 </div>
                 {res.resolution ? (
-                  <Facts items={[{ label: t("drugs.ingredients"), value: <span className="font-num text-caption">{res.resolution.ingredients.join(" + ")}</span> }, { label: t("drugs.resolved_by"), value: t(`drugs.via.${res.resolution.via}`) }, { label: t("drugs.agreement_k"), value: t("drugs.agreement", { pct: Math.round(res.resolution.agreement * 100) }) }, ...(first ? [{ label: t("drugs.maker"), value: first.manufacturer ?? "-" }] : [])]} className="sm:grid-cols-2" />
+                  <Facts items={[{ label: t("drugs.ingredients"), value: <span className="whitespace-nowrap font-num text-caption">{res.resolution.ingredients.join(" + ")}</span> }, { label: t("drugs.resolved_by"), value: t(`drugs.via.${res.resolution.via}`) }, { label: t("drugs.agreement_k"), value: t("drugs.agreement", { pct: Math.round(res.resolution.agreement * 100) }) }, ...(first ? [{ label: t("drugs.maker"), value: first.manufacturer ?? "-" }] : [])]} className="sm:grid-cols-2" />
                 ) : null}
                 <Callout tone="risk" icon="alert" title={t("drugs.not_checked_title")}>{t("drugs.not_checked_body")}</Callout>
               </>
@@ -93,9 +93,9 @@ export default function Drugs() {
                 {res.brands.map((b) => (
                   <li key={b.brand} className="grid grid-cols-[1fr_auto] gap-x-14 border-b border-rule py-12 last:border-b-0 md:grid-cols-[1.2fr_1.2fr_1fr_auto]">
                     <span><b className="font-semibold">{b.brand}</b>{b.discontinued ? <span className="text-dim-2"> {t("drugs.discontinued")}</span> : null}</span>
-                    <span className="font-num text-caption text-dim-2">{b.ingredients.join(" + ")}</span>
+                    <span className="whitespace-nowrap font-num text-caption text-dim-2">{b.ingredients.join(" + ")}</span>
                     <span className="hidden text-dim-2 md:block">{b.manufacturer ?? "-"}</span>
-                    <span className="font-num text-caption">{b.price_inr ? `Rs ${b.price_inr}` : "-"}</span>
+                    <span className="whitespace-nowrap font-num text-caption">{b.price_inr ? `Rs ${b.price_inr}` : "-"}</span>
                   </li>
                 ))}
               </ul>

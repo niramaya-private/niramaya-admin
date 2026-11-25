@@ -7,7 +7,6 @@
  * splitting the file never touched a caller.
  */
 
-export * from "./primitives/buttons";
 export * from "./primitives/data-viz";
 export * from "./primitives/dialogs";
 export * from "./primitives/feedback";

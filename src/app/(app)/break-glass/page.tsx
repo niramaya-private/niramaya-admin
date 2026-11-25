@@ -74,7 +74,7 @@ function BreakGlass() {
         meta: { priority: 1, label: t("bg.doctor") },
       },
       { id: "reason", header: t("bg.reason"), accessorFn: (b) => b.reason, cell: ({ row }) => <span className="block truncate">{row.original.reason}</span>, meta: { grow: true, hideBelow: "md", label: t("bg.reason") } },
-      { id: "when", header: t("bg.when"), accessorFn: (b) => b.created_at, cell: ({ row }) => <span className="font-num text-caption text-dim-2">{when(row.original.created_at)}</span>, meta: { priority: 2, label: t("bg.when") } },
+      { id: "when", header: t("bg.when"), accessorFn: (b) => b.created_at, cell: ({ row }) => <span className="whitespace-nowrap font-num text-caption text-dim-2">{when(row.original.created_at)}</span>, meta: { priority: 2, label: t("bg.when") } },
       {
         id: "status", header: t("common.status"), enableSorting: false,
         cell: ({ row }) => {
@@ -125,7 +125,7 @@ function BreakGlass() {
             <p className="m-0 mt-14 text-body-s text-dim-2">{t("bg.pick")}</p>
           ) : (
             <div className="mt-14 flex flex-col gap-14">
-              <Facts items={[{ label: t("bg.doctor"), value: sel.doctor }, { label: t("bg.patient"), value: <span className="font-num text-caption">{t("bg.patient_ref", { ref: sel.patient_ref })}</span> }, { label: t("bg.when"), value: when(sel.created_at) }, { label: t("bg.reason"), value: sel.reason }]} />
+              <Facts items={[{ label: t("bg.doctor"), value: sel.doctor }, { label: t("bg.patient"), value: <span className="whitespace-nowrap font-num text-caption">{t("bg.patient_ref", { ref: sel.patient_ref })}</span> }, { label: t("bg.when"), value: when(sel.created_at) }, { label: t("bg.reason"), value: sel.reason }]} />
               <Callout icon="eye" title={t("bg.see_title")}>{t("bg.see_body")}</Callout>
               <div className="flex flex-col gap-8">
                 <span className="text-body-s font-medium">{t("bg.verdict")}</span>

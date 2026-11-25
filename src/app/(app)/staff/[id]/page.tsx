@@ -176,7 +176,7 @@ export default function StaffDetail() {
               <Chip tone="off">{t(`role.${u.role}`)}</Chip>
               {u.disabled ? <Status s="deactivated" label={t("staff.disabled")} /> : <Status s="active" label={t("staff.active")} />}
               {u.role === "admin" ? <Chip tone={u.mfa_enrolled ? "on" : "check"} icon="key">{u.mfa_enrolled ? t("staff.mfa_on") : t("staff.no_mfa")}</Chip> : null}
-              <span className="font-num text-caption text-dim-2">{u.identifier}</span>
+              <span className="whitespace-nowrap font-num text-caption text-dim-2">{u.identifier}</span>
             </div>
           </div>
         </div>
@@ -247,7 +247,7 @@ export default function StaffDetail() {
                 ) : (
                   <ul className="m-0 list-none p-0">
                     {leaves.map((l) => (
-                      <LedgerRow key={l.id} label={<span><span className="font-num text-caption">{l.starts_on} → {l.ends_on}</span> <span className="text-dim-2">{l.reason ?? "-"}</span></span>}>
+                      <LedgerRow key={l.id} label={<span><span className="whitespace-nowrap font-num text-caption">{l.starts_on} → {l.ends_on}</span> <span className="text-dim-2">{l.reason ?? "-"}</span></span>}>
                         <Button size="sm" variant="ghost" onClick={() => removeLeave(l)}>{t("common.remove")}</Button>
                       </LedgerRow>
                     ))}

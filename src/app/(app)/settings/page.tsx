@@ -85,9 +85,9 @@ function Settings() {
     <>
       <TitleBar title={t("settings.title")} meta={t("settings.sub")} />
       <div className="grid items-start gap-22 lg:grid-cols-[200px_minmax(0,1fr)]">
-        <nav aria-label={t("settings.sections")} className="flex flex-row flex-wrap gap-2 lg:flex-col">
+        <nav aria-label={t("settings.sections")} className="flex flex-row flex-nowrap gap-2 overflow-x-auto lg:flex-col lg:overflow-visible">
           {sections.map((s) => (
-            <button key={s.id} type="button" aria-current={section === s.id} onClick={() => u.set({ section: s.id })} className={cn("rounded-pill px-18 py-8 text-left text-body-s transition-colors duration-hover ease-out", section === s.id ? "bg-ink font-semibold text-bg" : "text-dim-2 hover:bg-ink-wash hover:text-ink")}>
+            <button key={s.id} type="button" aria-current={section === s.id} onClick={() => u.set({ section: s.id })} className={cn("flex-none whitespace-nowrap rounded-pill px-18 py-8 text-left text-body-s transition-colors duration-hover ease-out", section === s.id ? "bg-ink font-semibold text-bg" : "text-dim-2 hover:bg-ink-wash hover:text-ink")}>
               {s.label}
             </button>
           ))}

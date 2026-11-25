@@ -35,7 +35,7 @@ export default function System() {
           <ul className="m-0 mt-6 list-none p-0">
             {svc.map(([n, s]) => (
               <LedgerRow key={n} label={<span><b className="font-semibold">{n}</b>{s !== "up" ? <span className="ml-8 font-num text-caption text-dim-2">{s}</span> : null}</span>}>
-                <span className="font-num text-caption text-dim-2">{clock(at)}</span>
+                <span className="whitespace-nowrap font-num text-caption text-dim-2">{clock(at)}</span>
                 {label(s) === "ok" ? <Status s="active" label={t("system.up")} /> : label(s) === "down" ? <Chip tone="stop" icon="alert">{t("system.down")}</Chip> : <Status s="not_checked" label={t("status.not_checked")} />}
               </LedgerRow>
             ))}
@@ -55,7 +55,7 @@ export default function System() {
           </Panel>
           <Panel>
             <SectionLabel>{t("system.build")}</SectionLabel>
-            <Facts className="mt-14" items={[{ label: t("system.version_k"), value: <span className="font-num text-caption">{data.version}</span> }, { label: t("system.env"), value: <span className="font-num text-caption">{data.env}</span> }, { label: t("system.console"), value: <span className="font-num text-caption">{process.env.NEXT_PUBLIC_APP_VERSION}</span> }]} />
+            <Facts className="mt-14" items={[{ label: t("system.version_k"), value: <span className="whitespace-nowrap font-num text-caption">{data.version}</span> }, { label: t("system.env"), value: <span className="whitespace-nowrap font-num text-caption">{data.env}</span> }, { label: t("system.console"), value: <span className="whitespace-nowrap font-num text-caption">{process.env.NEXT_PUBLIC_APP_VERSION}</span> }]} />
           </Panel>
         </div>
       </div>

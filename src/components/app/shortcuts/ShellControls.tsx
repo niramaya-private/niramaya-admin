@@ -53,7 +53,7 @@ export function ShortcutHint({
         className
       )}
     >
-      Press <kbd className={KBD_CLASS}>?</kbd> for shortcuts
+      {t("keys.hint_pre")} <kbd className={KBD_CLASS}>?</kbd> {t("keys.hint_post")}
     </button>
   );
 }

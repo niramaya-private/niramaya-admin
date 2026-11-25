@@ -58,10 +58,10 @@ function Privacy() {
   };
   const columns = useMemo<DataTableColumn<Req>[]>(
     () => [
-      { id: "patient", header: t("privacy.patient"), accessorFn: (r) => r.patient_ref, enableHiding: false, cell: ({ row }) => <span className="font-num text-caption">{row.original.patient_ref}</span>, meta: { priority: 1, label: t("privacy.patient") } },
+      { id: "patient", header: t("privacy.patient"), accessorFn: (r) => r.patient_ref, enableHiding: false, cell: ({ row }) => <span className="whitespace-nowrap font-num text-caption">{row.original.patient_ref}</span>, meta: { priority: 1, label: t("privacy.patient") } },
       { id: "kind", header: t("privacy.kind"), accessorFn: (r) => r.kind, meta: { priority: 2, label: t("privacy.kind") } },
       { id: "reason", header: t("privacy.reason"), enableSorting: false, cell: ({ row }) => <span className="block truncate">{row.original.reason ?? <span className="text-dim-2">{t("privacy.no_reason")}</span>}</span>, meta: { grow: true, hideBelow: "md", label: t("privacy.reason") } },
-      { id: "asked", header: t("privacy.asked"), accessorFn: (r) => r.created_at, cell: ({ row }) => <span className="font-num text-caption text-dim-2">{when(row.original.created_at)}</span>, meta: { hideBelow: "md", label: t("privacy.asked") } },
+      { id: "asked", header: t("privacy.asked"), accessorFn: (r) => r.created_at, cell: ({ row }) => <span className="whitespace-nowrap font-num text-caption text-dim-2">{when(row.original.created_at)}</span>, meta: { hideBelow: "md", label: t("privacy.asked") } },
       {
         id: "status", header: t("common.status"), enableSorting: false,
         cell: ({ row }) => <span className="inline-flex items-center gap-8"><Status s={row.original.status} label={t(`privacy.s.${row.original.status}`)} />{row.original.resolution_note ? <span className="text-caption text-dim-2">{row.original.resolution_note}</span> : null}</span>,

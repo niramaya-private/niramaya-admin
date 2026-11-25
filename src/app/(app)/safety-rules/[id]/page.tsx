@@ -39,7 +39,7 @@ export default function RuleDetail() {
     <>
       {back}
       <div className="mb-10 flex flex-wrap items-center gap-8">
-        <span className="font-num text-caption text-dim-2">{id}</span>
+        <span className="whitespace-nowrap font-num text-caption text-dim-2">{id}</span>
         <Status s="draft" label={t("status.draft")} />
         {rule ? <SeverityChip severity={rule.severity} /> : null}
         <Chip tone="off">{data.ruleset.engine}</Chip>
@@ -55,7 +55,7 @@ export default function RuleDetail() {
             <SectionLabel>{t("rules.says")}</SectionLabel>
             <div className="mt-14">
               {rule ? (
-                <Facts items={[{ label: t("rules.text"), value: rule.text }, { label: t("rules.kind"), value: <span className="font-num text-caption">{rule.kind}</span> }, { label: t("rules.applies"), value: <Tags items={rule.applies_to.map((a) => lbl.agents[a] ?? lbl.hold[a] ?? lbl.conditions[a] ?? lbl.labs[a] ?? a)} /> }]} />
+                <Facts items={[{ label: t("rules.text"), value: rule.text }, { label: t("rules.kind"), value: <span className="whitespace-nowrap font-num text-caption">{rule.kind}</span> }, { label: t("rules.applies"), value: <Tags items={rule.applies_to.map((a) => lbl.agents[a] ?? lbl.hold[a] ?? lbl.conditions[a] ?? lbl.labs[a] ?? a)} /> }]} />
               ) : (
                 <Facts items={[
                   { label: t("rules.category"), value: proc!.category },
@@ -74,7 +74,7 @@ export default function RuleDetail() {
               <SectionLabel>{t("rules.rule_ids")}</SectionLabel>
               <ul className="m-0 mt-6 list-none p-0">
                 {proc.rule_ids.map((r) => (
-                  <LedgerRow key={r} label={<Link href={`/safety-rules/${r}`} className="font-num text-caption text-ink underline underline-offset-[3px]">{r}</Link>}><Status s="draft" label={t("status.draft")} /></LedgerRow>
+                  <LedgerRow key={r} label={<Link href={`/safety-rules/${r}`} className="whitespace-nowrap font-num text-caption text-ink underline underline-offset-[3px]">{r}</Link>}><Status s="draft" label={t("status.draft")} /></LedgerRow>
                 ))}
               </ul>
             </Panel>
