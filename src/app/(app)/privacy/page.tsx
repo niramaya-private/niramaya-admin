@@ -1,41 +1,54 @@
 "use client";
-import { useState } from "react";
+import { Suspense, useState } from "react";
 import { api } from "@/lib/api";
 import { useApi } from "@/lib/use-api";
-import { Badge, Button, Dialog, Empty, ErrorNote, Field, inputBase, Loading, PageHeader, Table, Td, useToast, when } from "@/components/ui";
+import { useUrlState } from "@/lib/url-state";
+import { useShell } from "@/components/Shell";
+import { Button, Empty, ErrorNote, Field, Loading, Notice, PageHeader, Panel, Row, SkeletonRows, Status, Table, Tabs, Td, useToast, when } from "@/components/ui";
 import { errText, t } from "@/i18n";
 
 type Req = { id: string; kind: string; patient_ref: string; reason: string | null; status: "open" | "done" | "declined"; created_at: string; resolved_at: string | null; resolution_note: string | null };
-const TONE = { open: "warn", done: "ok", declined: "neutral" } as const;
 
-export default function Privacy() {
-  const [status, setStatus] = useState("open");
-  const { data, error, reload } = useApi<Req[]>(`/api/admin/privacy-requests${status ? `?status=${status}` : ""}`);
+function Privacy() {
+  const u = useUrlState({ tab: "open" });
+  const tab = u.get("tab"), selId = u.get("open");
+  const { data, error, reload } = useApi<Req[]>("/api/admin/privacy-requests");
+  const { reloadCounts } = useShell();
   const toast = useToast();
-  const [sel, setSel] = useState<Req | null>(null);
   const [outcome, setOutcome] = useState("done");
   const [note, setNote] = useState("");
   const [err, setErr] = useState<string | null>(null);
+  const all = data ?? [];
+  const rows = tab === "open" ? all.filter((r) => r.status === "open") : tab === "resolved" ? all.filter((r) => r.status !== "open") : all;
+  const sel = all.find((r) => r.id === selId && r.status === "open") ?? null;
+  const save = async () => {
+    if (!sel) return;
+    try { await api(`/api/admin/privacy-requests/${sel.id}/resolve`, { body: { outcome, note } }); toast(t("common.saved")); u.set({ open: null }); setNote(""); await reload(); reloadCounts(); } catch (x) { setErr(errText(x)); }
+  };
   return (
     <>
       <PageHeader title={t("privacy.title")} sub={t("privacy.sub")} />
-      <div className="mb-3 flex gap-1">{["open", "done", "declined", ""].map((s) => <Button key={s || "all"} size="sm" variant={status === s ? "primary" : "outline"} onClick={() => setStatus(s)}>{s ? t(`privacy.s.${s}`) : t("common.all")}</Button>)}</div>
-      {error ? <ErrorNote message={errText(error)} onRetry={reload} retryLabel={t("common.retry")} /> : !data ? <Loading /> : data.length === 0 ? <Empty title={t("privacy.empty")} hint={t("privacy.empty_hint")} /> : (
-        <Table caption={t("privacy.title")} head={[t("privacy.patient"), t("privacy.reason"), t("privacy.asked"), t("common.status"), ""]}>
-          {data.map((r) => <tr key={r.id}><Td className="font-mono text-xs">{r.patient_ref}</Td><Td className="max-w-sm">{r.reason ?? <span className="text-muted">{t("privacy.no_reason")}</span>}</Td><Td className="whitespace-nowrap text-xs">{when(r.created_at)}</Td>
-            <Td><Badge tone={TONE[r.status]}>{t(`privacy.s.${r.status}`)}</Badge>{r.resolution_note && <p className="mt-1 text-xs text-muted">{r.resolution_note}</p>}</Td>
-            <Td className="text-right">{r.status === "open" && <Button size="sm" onClick={() => { setSel(r); setNote(""); setOutcome("done"); setErr(null); }}>{t("privacy.resolve")}</Button>}</Td></tr>)}
-        </Table>)}
-      <Dialog open={!!sel} onClose={() => setSel(null)} title={t("privacy.resolve")}>
-        {sel && <form className="space-y-3" onSubmit={async (e) => { e.preventDefault(); try { await api(`/api/admin/privacy-requests/${sel.id}/resolve`, { body: { outcome, note } }); toast(t("common.saved")); setSel(null); await reload(); } catch (x) { setErr(errText(x)); } }}>
-          <p className="rounded-lg bg-warn-bg px-3 py-2 text-sm text-warn">{t("privacy.law_note")}</p>
-          <fieldset><legend className="mb-1 text-xs font-medium text-muted">{t("privacy.outcome")}</legend>
-            {["done", "declined"].map((o) => <label key={o} className="mr-4 inline-flex items-center gap-2 text-sm"><input type="radio" name="o" checked={outcome === o} onChange={() => setOutcome(o)} />{t(`privacy.o.${o}`)}</label>)}</fieldset>
-          <Field label={t("privacy.note")} hint={t("privacy.note_hint")}>{(id) => <textarea id={id} required minLength={5} maxLength={300} className={`${inputBase} h-24 w-full py-2`} value={note} onChange={(e) => setNote(e.target.value)} />}</Field>
-          {err && <ErrorNote message={err} />}
-          <div className="flex justify-end gap-2"><Button type="button" variant="ghost" onClick={() => setSel(null)}>{t("common.cancel")}</Button><Button type="submit">{t("common.confirm")}</Button></div>
-        </form>}
-      </Dialog>
+      <Tabs label={t("privacy.title")} value={tab} onChange={(v) => u.set({ tab: v, open: null })} tabs={[{ id: "open", label: t("privacy.erasure"), count: all.filter((r) => r.status === "open").length }, { id: "resolved", label: t("privacy.resolved") }, { id: "all", label: t("common.all") }]} />
+      <div className="split">
+        {error ? <ErrorNote message={errText(error)} onRetry={reload} /> : (
+          <Table caption={t("privacy.title")} head={[t("privacy.patient"), t("privacy.kind"), t("privacy.reason"), t("privacy.asked"), t("common.status")]} footer={data ? <span>{t("privacy.foot")}</span> : undefined}>
+            {!data ? <SkeletonRows cols={5} /> : rows.length === 0 ? <tr><td colSpan={5}><Empty mascot="done" title={t("privacy.empty")} hint={t("privacy.empty_hint")} /></td></tr> :
+              rows.map((r) => <Row key={r.id} selected={r.id === selId} onOpen={() => { if (r.status === "open") { u.set({ open: r.id }); setNote(""); setOutcome("done"); setErr(null); } }}>
+                <Td className="mono">{r.patient_ref}</Td><Td>{r.kind}</Td><Td className="ell">{r.reason ?? <span className="muted">{t("privacy.no_reason")}</span>}</Td><Td className="mono muted">{when(r.created_at)}</Td>
+                <Td><Status s={r.status} label={t(`privacy.s.${r.status}`)} />{r.resolution_note && <span className="muted" style={{ marginLeft: 6 }}>{r.resolution_note}</span>}</Td></Row>)}
+          </Table>)}
+        <aside className="sticky"><Panel title={t("privacy.resolve")}>
+          {!sel ? <p className="muted" style={{ margin: 0 }}>{t("privacy.pick")}</p> : (
+            <div className="stack">
+              <Notice tone="check" icon="lock" title={t("privacy.retention")}>{t("privacy.law_note")}</Notice>
+              <div className="field"><span className="lbl">{t("privacy.outcome")}</span><div className="seg" role="group" aria-label={t("privacy.outcome")}>{["done", "declined"].map((o) => <button key={o} aria-pressed={outcome === o} onClick={() => setOutcome(o)}>{t(`privacy.o.${o}`)}</button>)}</div></div>
+              <Field label={t("privacy.note")} hint={t("privacy.note_hint")}>{(id) => <textarea id={id} className="textarea" minLength={5} maxLength={300} value={note} onChange={(e) => setNote(e.target.value)} />}</Field>
+              {err && <p role="alert" className="field err" style={{ color: "var(--stop)" }}>{err}</p>}
+              <Button variant="primary" disabled={note.trim().length < 5} onClick={save}>{t("privacy.resolve_go")}</Button>
+            </div>)}
+        </Panel></aside>
+      </div>
     </>
   );
 }
+export default function PrivacyPage() { return <Suspense fallback={<Loading />}><Privacy /></Suspense>; }
