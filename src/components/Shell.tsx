@@ -12,7 +12,7 @@ const NAV = [
   { href: "/", key: "nav.overview", group: "g.clinic" }, { href: "/approvals", key: "nav.approvals", group: "g.clinic" },
   { href: "/staff", key: "nav.staff", group: "g.people" }, { href: "/departments", key: "nav.departments", group: "g.people" }, { href: "/patients", key: "nav.patients", group: "g.people" },
   { href: "/devices", key: "nav.devices", group: "g.operations" }, { href: "/drugs", key: "nav.drugs", group: "g.operations" }, { href: "/reports", key: "nav.reports", group: "g.operations" },
-  { href: "/audit", key: "nav.audit", group: "g.trust" }, { href: "/break-glass", key: "nav.break_glass", group: "g.trust" }, { href: "/consents", key: "nav.consents", group: "g.trust" },
+  { href: "/audit", key: "nav.audit", group: "g.trust" }, { href: "/break-glass", key: "nav.break_glass", group: "g.trust" }, { href: "/consents", key: "nav.consents", group: "g.trust" }, { href: "/privacy", key: "nav.privacy", group: "g.trust" },
   { href: "/settings", key: "nav.settings", group: "g.system" }, { href: "/system", key: "nav.system", group: "g.system" },
 ];
 
