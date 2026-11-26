@@ -19,9 +19,9 @@ const STICKY_TH = cn(
   // `lg` (see globals.css). Without the offset the header row stuck flush to
   // the top of the viewport and slid underneath that bar at tablet widths,
   // where the table is drawn but `<main>` is no longer the scrollport.
-  "sticky top-[var(--app-bar-h)] z-[2] bg-bg pb-8 pt-8 align-bottom",
+  "sticky top-[var(--app-bar-h)] z-[2] bg-surface pb-10 pt-4 align-bottom",
   "border-b border-rule",
-  "font-sans text-caption font-medium text-dim-2"
+  "whitespace-nowrap font-sans text-caption font-medium text-dim-2"
 );
 
 /** The real `<table>` layout, from `sm` up: a screen reader can move by column. */
@@ -55,13 +55,15 @@ export function TableLayout<T>({ view }: { view: RowsView<T> }) {
     onRowClickCapture,
     rowClassName,
   } = view;
-  const cellPad = density === "compact" ? "py-6" : "py-12";
+  // 56px rows comfortable, 44px compact. Cells centre on the row so chips, avatars and text share a line.
+  const cellPad = density === "compact" ? "h-[44px] py-2" : "h-[56px] py-4";
 
   const cellClass = (cell: Cell<T, unknown>) => {
     const meta = cell.column.columnDef.meta;
     return cn(
       cellPad,
-      "pr-14 align-top last:pr-0",
+      "pr-14 align-middle last:pr-0",
+      !meta?.grow && "whitespace-nowrap",
       meta?.align === "right" ? "text-right" : "text-left",
       meta?.hideBelow && HIDE_BELOW[meta.hideBelow],
       meta?.grow && "w-full max-w-0",
@@ -180,8 +182,8 @@ export function TableLayout<T>({ view }: { view: RowsView<T> }) {
               className={cn(
                 "border-b border-rule last:border-b-0",
                 "focus-visible:outline-offset-[-2px]",
-                onRowClick &&
-                  "cursor-pointer transition-colors duration-hover ease-out hover:bg-ink-wash",
+                "transition-colors duration-hover ease-out hover:bg-ink-wash",
+                onRowClick && "cursor-pointer",
                 selected.has(row.id) && "bg-ink-wash",
                 staggered && "row-stagger",
                 rowClassName?.(row.original)
@@ -189,7 +191,7 @@ export function TableLayout<T>({ view }: { view: RowsView<T> }) {
               style={staggered ? { ["--i" as string]: index } : undefined}
             >
               {enableSelection ? (
-                <td className={cn(cellPad, "w-[34px] pr-14 align-top")}>
+                <td className={cn(cellPad, "w-[34px] pr-14 align-middle")}>
                   <RowCheckbox
                     row={row}
                     index={index}

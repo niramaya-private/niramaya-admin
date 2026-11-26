@@ -28,7 +28,7 @@ import "./column-meta";
 import { t } from "@/i18n";
 
 /**
- * Sorted · DataTable
+ * DataTable
  *
  * One list component for every screen that is really a table: headless
  * TanStack Table underneath, the house furniture on top.

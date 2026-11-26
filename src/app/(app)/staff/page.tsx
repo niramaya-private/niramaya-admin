@@ -13,7 +13,7 @@ import { Callout } from "@/components/app/blocks";
 import { Avatar, Chip, Status } from "@/components/app/chip";
 import { Icon } from "@/components/app/icons";
 import { Field, Segmented, Select } from "@/components/app/form";
-import { FilterRow, Pager, Tabs } from "@/components/app/controls";
+import { FilterBar, FilterField, Pager, Tabs } from "@/components/app/controls";
 import { Drawer } from "@/components/app/drawer";
 import { DataTable, type DataTableColumn } from "@/components/app/data-table";
 import { useToast } from "@/components/ui/Toast";
@@ -37,6 +37,7 @@ function StaffList() {
   const dept = u.get("dept");
   const offset = Number(u.get("offset") || 0);
   const [search, setSearch] = useState(q);
+  const [slot, setSlot] = useState<HTMLElement | null>(null);
   const { showToast } = useToast();
   const qs = new URLSearchParams({ limit: String(PAGE), offset: String(offset), ...(q ? { q } : {}), ...(role ? { role } : {}), ...(status ? { status } : {}) });
   const list = useApi<Staff[]>(`/api/admin/staff?${qs}`);
@@ -126,27 +127,36 @@ function StaffList() {
   return (
     <>
       <TitleBar title={t("staff.title")} meta={t("staff.sub")} actions={<Button onClick={() => setOpen(true)}><Icon name="plus" size={15} />{t("staff.add")}</Button>} />
-      <FilterRow>
-        <Tabs label={t("audit.saved_views")} value={view} onChange={(id) => { const v = VIEWS.find((x) => x.id === id); if (v) u.set({ ...v.patch, offset: null }); }} tabs={VIEWS.map((v) => ({ id: v.id, label: t(`staff.view.${v.id}`) }))} />
-      </FilterRow>
-      <FilterRow>
-        <div className="w-full sm:w-[280px]">
-          <Input data-primary-search type="search" className="py-8 text-body-s" aria-label={t("common.search")} placeholder={t("staff.search")} value={search} onChange={(e) => setSearch(e.target.value)} />
-        </div>
-        <Select aria-label={t("staff.role")} className="py-8 text-body-s" value={role} onChange={(e) => u.set({ role: e.target.value, offset: null })}>
-          <option value="">{t("staff.all_roles")}</option>
-          {["doctor", "frontdesk", "admin"].map((r) => <option key={r} value={r}>{t(`role.${r}`)}</option>)}
-        </Select>
-        <Select aria-label={t("common.status")} className="py-8 text-body-s" value={status} onChange={(e) => u.set({ status: e.target.value, offset: null })}>
-          <option value="">{t("staff.any_status")}</option>
-          <option value="active">{t("staff.active")}</option>
-          <option value="disabled">{t("staff.disabled")}</option>
-        </Select>
-        <Select aria-label={t("staff.department")} className="py-8 text-body-s" value={dept} onChange={(e) => u.set({ dept: e.target.value })}>
-          <option value="">{t("staff.any_dept")}</option>
-          {(depts.data ?? []).map((d) => <option key={d.id} value={d.id}>{d.name}</option>)}
-        </Select>
-      </FilterRow>
+      <FilterBar
+        slotRef={setSlot}
+        tabs={<Tabs label={t("audit.saved_views")} value={view} onChange={(id) => { const v = VIEWS.find((x) => x.id === id); if (v) u.set({ ...v.patch, offset: null }); }} tabs={VIEWS.map((v) => ({ id: v.id, label: t(`staff.view.${v.id}`) }))} />}
+        search={{ value: search, onChange: setSearch, placeholder: t("staff.search"), label: t("common.search") }}
+        activeFilters={(role ? 1 : 0) + (status ? 1 : 0) + (dept ? 1 : 0)}
+        onReset={() => u.set({ role: null, status: null, dept: null, offset: null })}
+        filters={
+          <>
+            <FilterField label={t("staff.role")}>
+              <Select aria-label={t("staff.role")} className="py-8 text-body-s" value={role} onChange={(e) => u.set({ role: e.target.value, offset: null })}>
+                <option value="">{t("staff.all_roles")}</option>
+                {["doctor", "frontdesk", "admin"].map((r) => <option key={r} value={r}>{t(`role.${r}`)}</option>)}
+              </Select>
+            </FilterField>
+            <FilterField label={t("common.status")}>
+              <Select aria-label={t("common.status")} className="py-8 text-body-s" value={status} onChange={(e) => u.set({ status: e.target.value, offset: null })}>
+                <option value="">{t("staff.any_status")}</option>
+                <option value="active">{t("staff.active")}</option>
+                <option value="disabled">{t("staff.disabled")}</option>
+              </Select>
+            </FilterField>
+            <FilterField label={t("staff.department")}>
+              <Select aria-label={t("staff.department")} className="py-8 text-body-s" value={dept} onChange={(e) => u.set({ dept: e.target.value })}>
+                <option value="">{t("staff.any_dept")}</option>
+                {(depts.data ?? []).map((d) => <option key={d.id} value={d.id}>{d.name}</option>)}
+              </Select>
+            </FilterField>
+          </>
+        }
+      />
       {picked.size > 0 ? (
         <div role="region" aria-label={t("staff.bulk")} className="mb-18 flex flex-wrap items-center gap-x-14 gap-y-8 rounded-panel border-hair border-ink bg-ink px-24 py-14 text-bg">
           <b className="font-semibold">{t("staff.n_selected", { n: picked.size })}</b>
@@ -167,6 +177,7 @@ function StaffList() {
             label={t("staff.title")}
             loading={list.loading}
             columnMenu
+            columnMenuTarget={slot}
             densityStorageKey="staff"
             onRowClick={(s) => router.push(`/staff/${s.id}`)}
             rowClassName={(s) => (picked.has(s.id) ? "bg-ink-wash" : undefined)}

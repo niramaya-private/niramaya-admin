@@ -12,7 +12,7 @@ import { Callout } from "@/components/app/blocks";
 import { Chip, Status, Avatar } from "@/components/app/chip";
 import { Icon } from "@/components/app/icons";
 import { Select } from "@/components/app/form";
-import { FilterRow, Tabs } from "@/components/app/controls";
+import { FilterBar, FilterField, Tabs } from "@/components/app/controls";
 import { Block, Drawer, Facts } from "@/components/app/drawer";
 import { DataTable, type DataTableColumn } from "@/components/app/data-table";
 import { useToast } from "@/components/ui/Toast";
@@ -33,6 +33,9 @@ function Audit() {
   const outcome = u.get("outcome");
   const actor = u.get("actor");
   const q = u.get("q");
+  const from = u.get("from");
+  const to = u.get("to");
+  const [slot, setSlot] = useState<HTMLElement | null>(null);
   const { chain, verify } = useShell();
   const { showToast } = useToast();
   const qs = new URLSearchParams({ limit: "50", ...(outcome ? { outcome } : {}), ...(actor ? { actor_role: actor } : {}), ...(q ? { q } : {}) });
@@ -44,7 +47,13 @@ function Audit() {
   const [sel, setSel] = useState<AuditRow | null>(null);
   const [search, setSearch] = useState(q);
   const [checked, setChecked] = useState<{ n: number } | null>(null);
-  const rows = useMemo(() => [...(first.data ?? []), ...extra], [first.data, extra]);
+  // The list endpoint has no date filter, so the range narrows the rows already loaded. Export asks the API for the same range.
+  const rows = useMemo(() => {
+    const all = [...(first.data ?? []), ...extra];
+    if (!from && !to) return all;
+    const day = (ts: string) => new Date(ts).toLocaleDateString("en-CA");
+    return all.filter((r) => (!from || day(r.ts) >= from) && (!to || day(r.ts) <= to));
+  }, [first.data, extra, from, to]);
 
   // A new filter is a new list: forget the extra pages of the old one.
   useEffect(() => {
@@ -69,7 +78,8 @@ function Audit() {
   };
   const exportCsv = async () => {
     try {
-      const r = await api<string>("/api/admin/audit/export", { raw: true });
+      const range = new URLSearchParams({ ...(from ? { since: from } : {}), ...(to ? { until: to } : {}) }).toString();
+      const r = await api<string>(`/api/admin/audit/export${range ? `?${range}` : ""}`, { raw: true });
       const a = document.createElement("a");
       a.href = URL.createObjectURL(new Blob([r.data], { type: "text/csv" }));
       a.download = "audit.csv";
@@ -113,7 +123,7 @@ function Audit() {
         id: "actor", header: t("audit.actor"), accessorFn: (r) => r.actor_role ?? "", enableHiding: false,
         cell: ({ row }) => (
           <span className="inline-flex items-center gap-8">
-            <Avatar name={row.original.actor_role ?? "?"} size={24} />
+            <Avatar name={row.original.actor_role ?? "?"} size={24} initials />
             <b className="font-semibold">{row.original.actor_role ? t(`role.${row.original.actor_role}`) : t("audit.system")}</b>
           </span>
         ),
@@ -161,26 +171,41 @@ function Audit() {
       ) : (
         <Callout className="mb-22" tone="risk" icon="alert" title={t("audit.chain_bad")}>{t("audit.chain_bad_body", { id: chain.first_bad_id ?? 0 })}</Callout>
       )}
-      <FilterRow>
-        <Tabs label={t("audit.saved_views")} value={view} onChange={(id) => { const v = VIEWS.find((x) => x.id === id); if (v) { u.set(v.patch); setSearch(v.patch.q ?? ""); } }} tabs={VIEWS.map((v) => ({ id: v.id, label: t(`audit.view.${v.id}`) }))} />
-      </FilterRow>
-      <FilterRow>
-        <div className="w-full sm:w-[280px]">
-          <Input data-primary-search type="search" className="py-8 text-body-s" aria-label={t("audit.search")} placeholder={t("audit.search")} value={search} onChange={(e) => setSearch(e.target.value)} />
-        </div>
-        <Select aria-label={t("audit.outcome")} className="py-8 text-body-s" value={outcome} onChange={(e) => u.set({ outcome: e.target.value })}>
-          <option value="">{t("audit.any_outcome")}</option>
-          {["allow", "deny", "error"].map((o) => <option key={o} value={o}>{t(`outcome.${o}`)}</option>)}
-        </Select>
-        <Select aria-label={t("audit.actor")} className="py-8 text-body-s" value={actor} onChange={(e) => u.set({ actor: e.target.value })}>
-          <option value="">{t("audit.any_actor")}</option>
-          {["patient", "doctor", "admin", "frontdesk"].map((o) => <option key={o} value={o}>{t(`role.${o}`)}</option>)}
-        </Select>
-        <Select aria-label={t("audit.type")} className="py-8 text-body-s" value={TYPES.includes(q) ? q : ""} onChange={(e) => { u.set({ q: e.target.value }); setSearch(e.target.value); }}>
-          <option value="">{t("audit.any_type")}</option>
-          {TYPES.map((o) => <option key={o} value={o}>{o}</option>)}
-        </Select>
-      </FilterRow>
+      <FilterBar
+        slotRef={setSlot}
+        tabs={<Tabs label={t("audit.saved_views")} value={view} onChange={(id) => { const v = VIEWS.find((x) => x.id === id); if (v) { u.set(v.patch); setSearch(v.patch.q ?? ""); } }} tabs={VIEWS.map((v) => ({ id: v.id, label: t(`audit.view.${v.id}`) }))} />}
+        search={{ value: search, onChange: setSearch, placeholder: t("audit.search"), label: t("audit.search") }}
+        activeFilters={(outcome ? 1 : 0) + (actor ? 1 : 0) + (TYPES.includes(q) ? 1 : 0) + (from ? 1 : 0) + (to ? 1 : 0)}
+        onReset={() => { u.set({ outcome: null, actor: null, q: null, from: null, to: null }); setSearch(""); }}
+        filters={
+          <>
+            <FilterField label={t("audit.actor")}>
+              <Select aria-label={t("audit.actor")} className="py-8 text-body-s" value={actor} onChange={(e) => u.set({ actor: e.target.value })}>
+                <option value="">{t("audit.any_actor")}</option>
+                {["patient", "doctor", "admin", "frontdesk"].map((o) => <option key={o} value={o}>{t(`role.${o}`)}</option>)}
+              </Select>
+            </FilterField>
+            <FilterField label={t("audit.type")}>
+              <Select aria-label={t("audit.type")} className="py-8 text-body-s" value={TYPES.includes(q) ? q : ""} onChange={(e) => { u.set({ q: e.target.value }); setSearch(e.target.value); }}>
+                <option value="">{t("audit.any_type")}</option>
+                {TYPES.map((o) => <option key={o} value={o}>{o}</option>)}
+              </Select>
+            </FilterField>
+            <FilterField label={t("audit.outcome")}>
+              <Select aria-label={t("audit.outcome")} className="py-8 text-body-s" value={outcome} onChange={(e) => u.set({ outcome: e.target.value })}>
+                <option value="">{t("audit.any_outcome")}</option>
+                {["allow", "deny", "error"].map((o) => <option key={o} value={o}>{t(`outcome.${o}`)}</option>)}
+              </Select>
+            </FilterField>
+            <FilterField label={t("audit.from")}>
+              <Input type="date" className="py-8 text-body-s" value={from} max={to || undefined} onChange={(e) => u.set({ from: e.target.value })} />
+            </FilterField>
+            <FilterField label={t("audit.to")}>
+              <Input type="date" className="py-8 text-body-s" value={to} min={from || undefined} onChange={(e) => u.set({ to: e.target.value })} />
+            </FilterField>
+          </>
+        }
+      />
       {first.error ? (
         <Notice title={errText(first.error)} body={t("common.nothing_lost")} onRetry={first.reload} />
       ) : (
@@ -192,6 +217,7 @@ function Audit() {
             label={t("audit.title")}
             loading={first.loading}
             columnMenu
+            columnMenuTarget={slot}
             densityStorageKey="audit"
             defaultSorting={[{ id: "when", desc: true }]}
             onRowClick={setSel}
@@ -201,7 +227,7 @@ function Audit() {
             shortcuts={{ group: t("audit.title"), primary: true, actions: [{ keys: "o", description: t("table.open_row"), run: (r) => setSel(r) }] }}
             emptyState={<EmptyState title={t("audit.empty")} body={t("audit.empty_hint")} />}
           />
-          {first.data ? <p className="m-0 mt-14 border-t border-rule pt-12 font-num text-micro uppercase tracking-micro text-dim">{t("audit.foot", { n: rows.length })}</p> : null}
+          {first.data ? <p className="m-0 mt-14 border-t border-rule pt-12 font-sans text-caption text-dim-2">{t("audit.foot", { n: rows.length })}</p> : null}
         </Panel>
       )}
       <Drawer

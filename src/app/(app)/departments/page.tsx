@@ -57,8 +57,8 @@ export default function Departments() {
           }, t("dept.added"));
         }}
       >
-        <Input className="flex-1 py-10 text-body-s" aria-label={t("dept.name")} placeholder={t("dept.add_placeholder")} value={name} onChange={(e) => setName(e.target.value)} required minLength={2} />
-        <Button type="submit" disabled={name.trim().length < 2}><Icon name="plus" size={15} />{t("dept.add")}</Button>
+        <Input className="flex-1 py-10 text-caption" aria-label={t("dept.name")} placeholder={t("dept.add_placeholder")} value={name} onChange={(e) => setName(e.target.value)} required minLength={2} />
+        <Button type="submit" size="sm" disabled={name.trim().length < 2}><Icon name="plus" size={15} />{t("dept.add")}</Button>
       </form>
       {err ? <Notice className="mb-18" title={err} /> : null}
       {error ? (
@@ -66,7 +66,7 @@ export default function Departments() {
       ) : (
         <Panel>
           <DataTable data={data ?? []} columns={columns} getRowId={(d) => d.id} label={t("dept.title")} loading={loading} densityStorageKey="departments" shortcuts={{ group: t("dept.title"), primary: true }} emptyState={<EmptyState title={t("dept.empty")} body={t("dept.empty_hint")} />} />
-          {data ? <p className="m-0 mt-14 border-t border-rule pt-12 font-num text-micro uppercase tracking-micro text-dim">{t("dept.foot")}</p> : null}
+          {data ? <p className="m-0 mt-14 border-t border-rule pt-12 font-sans text-caption text-dim-2">{t("dept.foot")}</p> : null}
         </Panel>
       )}
     </>

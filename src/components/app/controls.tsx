@@ -2,6 +2,8 @@
 
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/shadcn/button";
+import { Input } from "@/components/shadcn/input";
+import { Popover } from "@/components/app/data-table/Popover";
 import { t } from "@/i18n";
 
 /** A strip of pill tabs with an optional count, for a closed set of views of one list. */
@@ -69,7 +71,7 @@ export function FilterRow({ children, className }: { children: React.ReactNode; 
 export function Pager({ offset, page, total, onPage, note }: { offset: number; page: number; total: number; onPage: (offset: number) => void; note?: string }) {
   return (
     <div className="mt-14 flex flex-wrap items-center justify-between gap-12 border-t border-rule pt-12">
-      <span className="font-num text-micro uppercase tracking-micro text-dim">
+      <span className="font-sans text-caption text-dim-2">
         {total === 0 ? t("common.none_shown") : t("common.range", { from: offset + 1, to: Math.min(offset + page, total), total })}
         {note ? ` · ${note}` : ""}
       </span>
@@ -77,6 +79,65 @@ export function Pager({ offset, page, total, onPage, note }: { offset: number; p
         <Button size="sm" variant="ghost" disabled={offset === 0} onClick={() => onPage(Math.max(0, offset - page))}>{t("common.prev")}</Button>
         <Button size="sm" variant="ghost" disabled={offset + page >= total} onClick={() => onPage(offset + page)}>{t("common.next")}</Button>
       </span>
+    </div>
+  );
+}
+
+/** A labelled field inside the Filters popover. */
+export function FilterField({ label, children }: { label: string; children: React.ReactNode }) {
+  return (
+    <label className="flex flex-col gap-6 font-sans text-caption font-medium text-dim-2">
+      {label}
+      {children}
+    </label>
+  );
+}
+
+/**
+ * The one list header for a screen: segmented status control with counts on the left, then search, a
+ * Filters popover (the extra selects live in it, a badge counts how many are set) and, from the table, the
+ * column menu in `slotRef`. A page passes `slotRef` into `DataTable columnMenuTarget`.
+ */
+export function FilterBar({
+  tabs,
+  search,
+  filters,
+  activeFilters = 0,
+  onReset,
+  slotRef,
+  className,
+}: {
+  tabs?: React.ReactNode;
+  search?: { value: string; onChange: (v: string) => void; placeholder: string; label: string };
+  filters?: React.ReactNode;
+  activeFilters?: number;
+  onReset?: () => void;
+  slotRef?: (el: HTMLElement | null) => void;
+  className?: string;
+}) {
+  return (
+    <div className={cn("mb-18 flex flex-wrap items-center gap-x-12 gap-y-10", className)}>
+      {tabs}
+      <div className="ml-auto flex flex-wrap items-center gap-10">
+        {search ? (
+          <div className="w-[280px]">
+            <Input data-primary-search type="search" className="py-8 text-body-s" aria-label={search.label} placeholder={search.placeholder} value={search.value} onChange={(e) => search.onChange(e.target.value)} />
+          </div>
+        ) : null}
+        {filters ? (
+          <Popover label={t("common.filters")} icon="filter" badge={activeFilters > 0 ? `${activeFilters}` : undefined} active={activeFilters > 0} chevron={false} align="right" heading={t("common.filters")} panelClassName="sm:w-[300px]">
+            {(close) => (
+              <div className="flex flex-col gap-14 p-4">
+                {filters}
+                {onReset ? (
+                  <Button size="sm" variant="ghost" disabled={activeFilters === 0} onClick={() => { onReset(); close(); }}>{t("common.clear_filters")}</Button>
+                ) : null}
+              </div>
+            )}
+          </Popover>
+        ) : null}
+        <span ref={slotRef} className="inline-flex" />
+      </div>
     </div>
   );
 }

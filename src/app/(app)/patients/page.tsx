@@ -10,7 +10,7 @@ import { Callout } from "@/components/app/blocks";
 import { Chip } from "@/components/app/chip";
 import { Icon } from "@/components/app/icons";
 import { Field } from "@/components/app/form";
-import { Pager } from "@/components/app/controls";
+import { FilterBar, Pager } from "@/components/app/controls";
 import { DataTable, type DataTableColumn } from "@/components/app/data-table";
 import { when } from "@/components/app/format";
 import { errText, t } from "@/i18n";
@@ -80,9 +80,7 @@ export default function Patients() {
     <>
       <TitleBar title={t("patients.title")} meta={t("patients.sub")} />
       <Callout className="mb-22" icon="privacy" title={t("patients.note_title")}>{t("patients.note")}</Callout>
-      <div className="mb-18 w-full sm:w-[320px]">
-        <Input data-primary-search type="search" className="py-8 text-body-s" aria-label={t("common.search")} placeholder={t("patients.search")} value={q} onChange={(e) => setQ(e.target.value)} />
-      </div>
+      <FilterBar search={{ value: q, onChange: setQ, placeholder: t("patients.search"), label: t("common.search") }} />
       {error ? (
         <Notice title={errText(error)} body={t("common.nothing_lost")} onRetry={reload} />
       ) : (
@@ -95,7 +93,7 @@ export default function Patients() {
         {shown ? (
           <div className="flex flex-col gap-12">
             <Callout icon="eye" title={t("patients.revealed")} />
-            <p className="m-0 font-disp text-h3 tracking-disp">{shown.name ?? "-"}</p>
+            <p className="m-0 font-serif text-h3">{shown.name ?? "-"}</p>
             <p className="m-0 font-num text-body-s">{shown.identifier}</p>
             <div className="flex justify-end border-t border-rule pt-18"><Button onClick={() => setSel(null)}>{t("common.close")}</Button></div>
           </div>

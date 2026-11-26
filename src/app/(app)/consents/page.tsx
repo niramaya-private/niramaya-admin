@@ -1,11 +1,11 @@
 "use client";
-import { Suspense, useMemo } from "react";
+import { Suspense, useMemo, useState } from "react";
 import { useApi } from "@/lib/use-api";
 import { useUrlState } from "@/lib/url-state";
 import type { Consent } from "@/lib/types";
 import { EmptyState, Notice, Panel, Skeleton, TitleBar } from "@/components/app/primitives";
 import { Chip, Status, Tag } from "@/components/app/chip";
-import { Tabs } from "@/components/app/controls";
+import { FilterBar, Tabs } from "@/components/app/controls";
 import { DataTable, type DataTableColumn } from "@/components/app/data-table";
 import { when } from "@/components/app/format";
 import { errText, t } from "@/i18n";
@@ -13,6 +13,7 @@ import { errText, t } from "@/i18n";
 function Consents() {
   const u = useUrlState({ show: "active" });
   const active = u.get("show") === "active";
+  const [slot, setSlot] = useState<HTMLElement | null>(null);
   const { data, error, loading, reload } = useApi<Consent[]>(`/api/admin/consents?active_only=${active}&limit=100`);
   const columns = useMemo<DataTableColumn<Consent>[]>(
     () => [
@@ -39,15 +40,13 @@ function Consents() {
   return (
     <>
       <TitleBar title={t("consents.title")} meta={t("consents.sub")} />
-      <div className="mb-18">
-        <Tabs label={t("consents.title")} value={u.get("show")} onChange={(v) => u.set({ show: v })} tabs={[{ id: "active", label: t("consents.active") }, { id: "all", label: t("common.all") }]} />
-      </div>
+      <FilterBar slotRef={setSlot} tabs={<Tabs label={t("consents.title")} value={u.get("show")} onChange={(v) => u.set({ show: v })} tabs={[{ id: "active", label: t("consents.active") }, { id: "all", label: t("common.all") }]} />} />
       {error ? (
         <Notice title={errText(error)} body={t("common.nothing_lost")} onRetry={reload} />
       ) : (
         <Panel>
-          <DataTable data={data ?? []} columns={columns} getRowId={(c) => c.id} label={t("consents.title")} loading={loading} columnMenu densityStorageKey="consents" shortcuts={{ group: t("consents.title"), primary: true }} emptyState={<EmptyState title={t("consents.empty")} />} />
-          {data ? <p className="m-0 mt-14 border-t border-rule pt-12 font-num text-micro uppercase tracking-micro text-dim">{t("consents.foot", { n: data.length })}</p> : null}
+          <DataTable data={data ?? []} columns={columns} getRowId={(c) => c.id} label={t("consents.title")} loading={loading} columnMenu columnMenuTarget={slot} densityStorageKey="consents" shortcuts={{ group: t("consents.title"), primary: true }} emptyState={<EmptyState title={t("consents.empty")} />} />
+          {data ? <p className="m-0 mt-14 border-t border-rule pt-12 font-sans text-caption text-dim-2">{t("consents.foot", { n: data.length })}</p> : null}
         </Panel>
       )}
     </>

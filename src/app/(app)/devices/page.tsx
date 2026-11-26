@@ -11,7 +11,7 @@ import { Callout } from "@/components/app/blocks";
 import { Chip, Status } from "@/components/app/chip";
 import { Icon } from "@/components/app/icons";
 import { Field, Select } from "@/components/app/form";
-import { FilterRow } from "@/components/app/controls";
+import { FilterBar, Tabs } from "@/components/app/controls";
 import { Facts } from "@/components/app/drawer";
 import { DataTable, type DataTableColumn } from "@/components/app/data-table";
 import { useToast } from "@/components/ui/Toast";
@@ -111,7 +111,7 @@ function CameraPanel({ id, name }: { id: string | null; name: string }) {
           ) : (
             <div className="absolute inset-0 grid place-items-center p-18 text-center text-body-s text-rail-ink">{err ?? t("devices.camera_waiting")}</div>
           )}
-          {rate > 0 ? <span className="absolute left-10 top-10 rounded-pill bg-surface px-8 py-2 font-num text-micro uppercase tracking-micro text-ink">{t("devices.camera_fps", { n: rate })}</span> : null}
+          {rate > 0 ? <span className="absolute left-10 top-10 rounded-pill bg-surface px-8 py-2 font-sans text-caption text-ink">{t("devices.camera_fps", { n: rate })}</span> : null}
         </div>
         {st?.mean != null ? (
           <div role="group" aria-label={t("devices.brightness")} className="flex items-center gap-12 text-caption">
@@ -146,6 +146,7 @@ function Devices() {
   const { data, error, loading, reload } = useApi<Device[]>("/api/admin/devices");
   const { showToast } = useToast();
   const { confirm, dialog } = useConfirm();
+  const [slot, setSlot] = useState<HTMLElement | null>(null);
   const [reg, setReg] = useState(false);
   const [form, setForm] = useState({ name: "", doctor: "" });
   const [secret, setSecret] = useState<Issued | null>(null);
@@ -213,7 +214,7 @@ function Devices() {
     () => [
       {
         id: "name", header: t("devices.name"), accessorFn: (d) => d.name, enableHiding: false,
-        cell: ({ row }) => <span className="block"><b className="block font-semibold">{row.original.name}</b><span className="block font-num text-micro uppercase tracking-micro text-dim-2">{row.original.id.slice(0, 8)}</span></span>,
+        cell: ({ row }) => <span className="block"><b className="block font-semibold">{row.original.name}</b><span className="block font-sans text-caption text-dim-2">{row.original.id.slice(0, 8)}</span></span>,
         meta: { grow: true, priority: 1, label: t("devices.name") },
       },
       { id: "doctor", header: t("devices.doctor"), accessorFn: (d) => d.doctor_name ?? "", cell: ({ row }) => row.original.doctor_name ?? <span className="text-dim-2">{t("devices.unassigned")}</span>, meta: { hideBelow: "xl", label: t("devices.doctor") } },
@@ -250,15 +251,18 @@ function Devices() {
           </>
         }
       />
-      <FilterRow>
-        <div className="w-full sm:w-[280px]">
-          <Input data-primary-search type="search" className="py-8 text-body-s" aria-label={t("devices.search")} placeholder={t("devices.search")} value={q} onChange={(e) => u.set({ q: e.target.value })} />
-        </div>
-        <Select aria-label={t("common.status")} className="py-8 text-body-s" value={status} onChange={(e) => u.set({ status: e.target.value })}>
-          <option value="">{t("devices.any_status")}</option>
-          {["online", "offline", "revoked"].map((s) => <option key={s} value={s}>{t(`devices.${s}`)}</option>)}
-        </Select>
-      </FilterRow>
+      <FilterBar
+        slotRef={setSlot}
+        tabs={
+          <Tabs
+            label={t("common.status")}
+            value={status}
+            onChange={(s) => u.set({ status: s })}
+            tabs={[{ id: "", label: t("common.all"), count: data?.length }, ...["online", "offline", "revoked"].map((s) => ({ id: s, label: t(`devices.${s}`), count: (data ?? []).filter((d) => stat(d) === s).length }))]}
+          />
+        }
+        search={{ value: q, onChange: (v) => u.set({ q: v }), placeholder: t("devices.search"), label: t("devices.search") }}
+      />
       {err ? <Notice className="mb-18" title={err} /> : null}
       <div className="grid items-start gap-22 2xl:grid-cols-[minmax(0,1fr)_460px]">
         <div className="flex min-w-0 flex-col gap-22">
@@ -273,11 +277,12 @@ function Devices() {
                 label={t("devices.title")}
                 loading={loading}
                 columnMenu
+                columnMenuTarget={slot}
                 densityStorageKey="devices"
                 renderCard={(d) => (
                   <div>
                     <div className="flex items-start justify-between gap-12">
-                      <span className="min-w-0"><b className="block truncate font-semibold">{d.name}</b><span className="block font-num text-micro uppercase tracking-micro text-dim-2">{d.id.slice(0, 8)}</span></span>
+                      <span className="min-w-0"><b className="block truncate font-semibold">{d.name}</b><span className="block font-sans text-caption text-dim-2">{d.id.slice(0, 8)}</span></span>
                       <Status s={stat(d)} label={t(`devices.${stat(d)}`)} />
                     </div>
                     <p className="m-0 mt-6 text-caption text-dim-2">{d.doctor_name ?? t("devices.unassigned")} · {d.status === "revoked" ? t("devices.revoked_on") : rel(d.last_seen_at)}</p>
@@ -295,7 +300,7 @@ function Devices() {
                 shortcuts={{ group: t("devices.title"), primary: true, actions: [{ keys: "o", description: t("devices.camera_pick"), run: (d) => (d.status === "active" ? u.set({ selected: d.id }) : false) }] }}
                 emptyState={<EmptyState title={t("devices.empty")} body={t("devices.empty_hint")} action={<Button variant="ghost" onClick={() => setReg(true)}><Icon name="plus" size={15} />{t("devices.register")}</Button>} />}
               />
-              {data ? <p className="m-0 mt-14 border-t border-rule pt-12 font-num text-micro uppercase tracking-micro text-dim">{t("devices.showing", { n: Math.min(rows.length, 100), total: data.length })} {t("devices.online_means")}</p> : null}
+              {data ? <p className="m-0 mt-14 border-t border-rule pt-12 font-sans text-caption text-dim-2">{t("devices.showing", { n: Math.min(rows.length, 100), total: data.length })} {t("devices.online_means")}</p> : null}
             </Panel>
           )}
           <Callout icon="info" title={t("devices.final")}>{t("devices.final_body")}</Callout>
@@ -327,12 +332,12 @@ function Devices() {
           <Callout tone="risk" icon="alert" title={t("devices.once")}>{t("devices.secret_note", { name: secret?.name ?? "" })}</Callout>
           <Facts items={[{ label: t("devices.device_id"), value: <span className="break-all font-num text-caption">{secret?.id}</span> }]} />
           <div>
-            <p className="m-0 mb-4 font-num text-micro uppercase tracking-micro text-dim">{t("devices.secret")}</p>
+            <p className="m-0 mb-4 font-sans text-caption text-dim-2">{t("devices.secret")}</p>
             <p className="m-0 break-all rounded-sm bg-ink-wash p-12 font-num text-body-s">{secret?.secret}</p>
           </div>
           <div>
-            <p className="m-0 mb-4 font-num text-micro uppercase tracking-micro text-dim">{t("devices.snippet")}</p>
-            <pre className="m-0 overflow-auto rounded-sm bg-ink-wash p-12 font-num text-caption">{`#define DEVICE_ID "${secret?.id ?? ""}"\n#define DEVICE_SECRET "${secret?.secret ?? ""}"`}</pre>
+            <p className="m-0 mb-4 font-sans text-caption text-dim-2">{t("devices.snippet")}</p>
+            <pre className="m-0 whitespace-pre-wrap break-all rounded-sm bg-ink-wash p-12 font-mono text-caption">{`#define DEVICE_ID "${secret?.id ?? ""}"\n#define DEVICE_SECRET "${secret?.secret ?? ""}"`}</pre>
             <p className="m-0 mt-8 text-caption text-dim-2">{t("devices.snippet_note")}</p>
           </div>
           <div className="flex flex-wrap items-center gap-14">

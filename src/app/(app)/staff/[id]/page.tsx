@@ -41,7 +41,7 @@ function WeekGrid({ windows, leaves, slotLabel }: { windows: Window[]; leaves: L
   return (
     <div role="img" aria-label={t("sched.grid_alt")} className="grid grid-cols-[34px_repeat(7,minmax(0,1fr))] overflow-hidden rounded-sm border-hair border-rule">
       <div className="border-b border-rule bg-bg" />
-      {DAYS.map((d) => <div key={d} className="border-b border-l border-rule bg-bg px-4 py-6 text-center font-num text-micro uppercase tracking-micro text-dim-2">{t(`day.${d}`).slice(0, 3)}</div>)}
+      {DAYS.map((d) => <div key={d} className="border-b border-l border-rule bg-bg px-4 py-6 text-center font-sans text-caption text-dim-2">{t(`day.${d}`).slice(0, 3)}</div>)}
       {HOURS.map((h) => (
         <div key={h} className="contents">
           <div className="border-b border-rule bg-bg px-4 py-2 text-right font-num text-micro text-dim-2 last:border-b-0">{String(h).padStart(2, "0")}</div>
@@ -171,7 +171,7 @@ export default function StaffDetail() {
         <div className="flex items-center gap-18">
           <Avatar name={name} size={64} className="text-h3" />
           <div className="min-w-0">
-            <h1 className="m-0 font-disp text-h2 leading-[1.05] tracking-disp sm:text-h1">{name}</h1>
+            <h1 className="m-0 font-serif text-h2 sm:text-h1">{name}</h1>
             <div className="mt-8 flex flex-wrap items-center gap-8">
               <Chip tone="off">{t(`role.${u.role}`)}</Chip>
               {u.disabled ? <Status s="deactivated" label={t("staff.disabled")} /> : <Status s="active" label={t("staff.active")} />}

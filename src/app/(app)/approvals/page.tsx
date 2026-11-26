@@ -12,7 +12,7 @@ import { Chip, Status, Avatar } from "@/components/app/chip";
 import { Icon } from "@/components/app/icons";
 import { Field, Select } from "@/components/app/form";
 import { TextArea } from "@/components/app/blocks";
-import { Tabs, FilterRow } from "@/components/app/controls";
+import { Tabs, FilterBar, FilterField } from "@/components/app/controls";
 import { Block, Drawer, Facts } from "@/components/app/drawer";
 import { DataTable, type DataTableColumn } from "@/components/app/data-table";
 import { Mascot } from "@/components/app/mascot";
@@ -154,8 +154,13 @@ function Approvals() {
   const { data, error, loading, reload } = useApi<ApprovalRow[]>(`/api/admin/approvals?status=${status}`);
   const counts = useApi<ApprovalRow[]>("/api/admin/approvals?status=pending");
   const [now] = useState(() => Date.now());
+  const [slot, setSlot] = useState<HTMLElement | null>(null);
   const rows = useMemo(
-    () => (data ?? []).filter((r) => (!type || r.action === type) && (!by || (by === "me" ? r.requested_by_id === user?.id : r.requested_by_id !== user?.id))),
+    () =>
+      (data ?? [])
+        .filter((r) => (!type || r.action === type) && (!by || (by === "me" ? r.requested_by_id === user?.id : r.requested_by_id !== user?.id)))
+        // The queue reads in two groups: what this admin can decide now (oldest first), then what waits for another admin.
+        .sort((p, q) => Number(p.requested_by_id === user?.id) - Number(q.requested_by_id === user?.id) || +new Date(p.created_at) - +new Date(q.created_at)),
     [data, type, by, user]
   );
   const sel = (data ?? []).find((r) => r.id === open) ?? null;
@@ -233,18 +238,29 @@ function Approvals() {
           <Button disabled={!oldest} onClick={() => u.set({ status: "pending", open: oldest?.id ?? null })}>{t("approvals.review_oldest")}</Button>
         }
       />
-      <FilterRow>
-        <Tabs label={t("approvals.filter")} value={status} onChange={(s) => u.set({ status: s, open: null })} tabs={TABS.map((s) => ({ id: s, label: t(`approvals.s.${s}`), count: s === "pending" ? counts.data?.length : undefined }))} />
-        <Select aria-label={t("approvals.all_types")} className="py-8 text-body-s" value={type} onChange={(e) => u.set({ type: e.target.value })}>
-          <option value="">{t("approvals.all_types")}</option>
-          {types.map((a) => <option key={a} value={a}>{t(`approvals.action.${a}`)}</option>)}
-        </Select>
-        <Select aria-label={t("approvals.anyone")} className="py-8 text-body-s" value={by} onChange={(e) => u.set({ by: e.target.value })}>
-          <option value="">{t("approvals.anyone")}</option>
-          <option value="me">{t("approvals.by_me")}</option>
-          <option value="other">{t("approvals.by_others")}</option>
-        </Select>
-      </FilterRow>
+      <FilterBar
+        slotRef={setSlot}
+        tabs={<Tabs label={t("approvals.filter")} value={status} onChange={(s) => u.set({ status: s, open: null })} tabs={TABS.map((s) => ({ id: s, label: t(`approvals.s.${s}`), count: s === "pending" ? counts.data?.length : undefined }))} />}
+        activeFilters={(type ? 1 : 0) + (by ? 1 : 0)}
+        onReset={() => u.set({ type: null, by: null })}
+        filters={
+          <>
+            <FilterField label={t("approvals.all_types")}>
+              <Select aria-label={t("approvals.all_types")} className="py-8 text-body-s" value={type} onChange={(e) => u.set({ type: e.target.value })}>
+                <option value="">{t("approvals.all_types")}</option>
+                {types.map((a) => <option key={a} value={a}>{t(`approvals.action.${a}`)}</option>)}
+              </Select>
+            </FilterField>
+            <FilterField label={t("approvals.requested")}>
+              <Select aria-label={t("approvals.anyone")} className="py-8 text-body-s" value={by} onChange={(e) => u.set({ by: e.target.value })}>
+                <option value="">{t("approvals.anyone")}</option>
+                <option value="me">{t("approvals.by_me")}</option>
+                <option value="other">{t("approvals.by_others")}</option>
+              </Select>
+            </FilterField>
+          </>
+        }
+      />
       {error ? (
         <Notice title={errText(error)} body={t("common.nothing_lost")} onRetry={reload} />
       ) : (
@@ -256,8 +272,8 @@ function Approvals() {
             label={t("approvals.title")}
             loading={loading && !data}
             columnMenu
+            columnMenuTarget={slot}
             densityStorageKey="approvals"
-            defaultSorting={[{ id: "asked", desc: false }]}
             onRowClick={(r) => u.set({ open: r.id })}
             shortcuts={{ group: t("approvals.title"), primary: true, actions: [{ keys: "o", description: t("table.open_row"), run: (r) => u.set({ open: r.id }) }] }}
             emptyState={
@@ -267,7 +283,7 @@ function Approvals() {
               </div>
             }
           />
-          {data ? <p className="m-0 mt-14 flex items-center gap-8 border-t border-rule pt-12 font-num text-micro uppercase tracking-micro text-dim"><Icon name="info" size={13} />{t("approvals.foot")}</p> : null}
+          {data ? <p className="m-0 mt-14 flex items-center gap-8 border-t border-rule pt-12 font-sans text-caption text-dim-2"><Icon name="info" size={13} />{t("approvals.foot")}</p> : null}
         </Panel>
       )}
       <Callout className="mt-22" icon="rules" title={t("approvals.what_needs")}>{t("approvals.what_needs_body")}</Callout>

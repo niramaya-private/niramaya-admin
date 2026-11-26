@@ -12,7 +12,7 @@ import { Callout } from "@/components/app/blocks";
 import { SeverityChip, Status } from "@/components/app/chip";
 import { Icon } from "@/components/app/icons";
 import { Select } from "@/components/app/form";
-import { FilterRow, Tabs } from "@/components/app/controls";
+import { FilterBar, FilterField, Tabs } from "@/components/app/controls";
 import { DataTable, type DataTableColumn } from "@/components/app/data-table";
 import { errText, t } from "@/i18n";
 
@@ -29,6 +29,7 @@ function Rules() {
   const cat = u.get("cat");
   const { data, error, loading, reload } = useApi<SafetyRules>("/api/admin/safety-rules");
   const [search, setSearch] = useState(q);
+  const [slot, setSlot] = useState<HTMLElement | null>(null);
   useEffect(() => {
     const h = setTimeout(() => {
       if (search !== q) u.set({ q: search });
@@ -47,7 +48,7 @@ function Rules() {
       { id: "id", header: t("rules.id"), accessorFn: (r) => r.id, enableHiding: false, cell: ({ row }) => idLink(row.original.id), meta: { priority: 2, label: t("rules.id") } },
       {
         id: "name", header: t("rules.name"), accessorFn: (r) => r.kind,
-        cell: ({ row }) => <span className="block"><b className="block font-semibold">{t(`rules.kind.${row.original.kind}`)}</b><span className="block font-num text-micro uppercase tracking-micro text-dim-2">{row.original.kind}</span></span>,
+        cell: ({ row }) => <span className="block"><b className="block font-semibold">{t(`rules.kind.${row.original.kind}`)}</b><span className="block font-sans text-caption text-dim-2">{row.original.kind}</span></span>,
         meta: { priority: 1, label: t("rules.name") },
       },
       { id: "severity", header: t("rules.severity"), accessorFn: (r) => r.severity, cell: ({ row }) => <SeverityChip severity={row.original.severity} />, meta: { priority: 1, label: t("rules.severity") } },
@@ -74,41 +75,48 @@ function Rules() {
     <>
       <TitleBar title={t("rules.title")} meta={t("rules.sub")} actions={<Button disabled title={t("rules.no_review_api")}><Icon name="approvals" size={15} />{t("rules.request_review")}</Button>} />
       {data ? <Callout className="mb-22" tone="risk" icon="alert" title={t("rules.banner", { a: draft, b: data.rules.length })}>{data.ruleset.note} {t("rules.no_review_api")}</Callout> : null}
-      <FilterRow>
-        <Tabs label={t("rules.title")} value={tab} onChange={(v) => u.set({ tab: v, q: null })} tabs={[{ id: "rules", label: t("rules.tab_rules"), count: data?.rules.length }, { id: "procedures", label: t("rules.tab_procs"), count: data?.procedures.length }]} />
-      </FilterRow>
-      <FilterRow>
-        <div className="w-full sm:w-[280px]">
-          <Input data-primary-search type="search" className="py-8 text-body-s" aria-label={t("common.search")} placeholder={t("rules.search")} value={search} onChange={(e) => setSearch(e.target.value)} />
-        </div>
-        {tab === "rules" ? (
-          <>
-            <Select aria-label={t("rules.kind")} className="py-8 text-body-s" value={kind} onChange={(e) => u.set({ kind: e.target.value })}>
-              <option value="">{t("rules.any_kind")}</option>
-              {kinds.map((k) => <option key={k} value={k}>{k}</option>)}
-            </Select>
-            <Select aria-label={t("rules.severity")} className="py-8 text-body-s" value={sev} onChange={(e) => u.set({ sev: e.target.value })}>
-              <option value="">{t("rules.any_sev")}</option>
-              {["stop", "check", "info", "not_checked"].map((k) => <option key={k} value={k}>{t(`sev.${k}`)}</option>)}
-            </Select>
-          </>
-        ) : (
-          <Select aria-label={t("rules.category")} className="py-8 text-body-s" value={cat} onChange={(e) => u.set({ cat: e.target.value })}>
-            <option value="">{t("rules.any_cat")}</option>
-            {cats.map((k) => <option key={k} value={k}>{k}</option>)}
-          </Select>
-        )}
-      </FilterRow>
+      <FilterBar
+        slotRef={setSlot}
+        tabs={<Tabs label={t("rules.title")} value={tab} onChange={(v) => u.set({ tab: v, q: null })} tabs={[{ id: "rules", label: t("rules.tab_rules"), count: data?.rules.length }, { id: "procedures", label: t("rules.tab_procs"), count: data?.procedures.length }]} />}
+        search={{ value: search, onChange: setSearch, placeholder: t("rules.search"), label: t("common.search") }}
+        activeFilters={tab === "rules" ? (kind ? 1 : 0) + (sev ? 1 : 0) : cat ? 1 : 0}
+        onReset={() => u.set({ kind: null, sev: null, cat: null })}
+        filters={
+          tab === "rules" ? (
+            <>
+              <FilterField label={t("rules.kind")}>
+                <Select aria-label={t("rules.kind")} className="py-8 text-body-s" value={kind} onChange={(e) => u.set({ kind: e.target.value })}>
+                  <option value="">{t("rules.any_kind")}</option>
+                  {kinds.map((k) => <option key={k} value={k}>{k}</option>)}
+                </Select>
+              </FilterField>
+              <FilterField label={t("rules.severity")}>
+                <Select aria-label={t("rules.severity")} className="py-8 text-body-s" value={sev} onChange={(e) => u.set({ sev: e.target.value })}>
+                  <option value="">{t("rules.any_sev")}</option>
+                  {["stop", "check", "info", "not_checked"].map((k) => <option key={k} value={k}>{t(`sev.${k}`)}</option>)}
+                </Select>
+              </FilterField>
+            </>
+          ) : (
+            <FilterField label={t("rules.category")}>
+              <Select aria-label={t("rules.category")} className="py-8 text-body-s" value={cat} onChange={(e) => u.set({ cat: e.target.value })}>
+                <option value="">{t("rules.any_cat")}</option>
+                {cats.map((k) => <option key={k} value={k}>{k}</option>)}
+              </Select>
+            </FilterField>
+          )
+        }
+      />
       {error ? (
         <Notice title={errText(error)} body={t("common.nothing_lost")} onRetry={reload} />
       ) : (
         <Panel>
           {tab === "rules" ? (
-            <DataTable key="rules" data={rules} columns={ruleColumns} getRowId={(r) => r.id} label={t("rules.title")} loading={loading} columnMenu densityStorageKey="rules" onRowClick={(r) => router.push(`/safety-rules/${r.id}`)} shortcuts={{ group: t("rules.title"), primary: true, actions: [{ keys: "o", description: t("table.open_row"), run: (r) => router.push(`/safety-rules/${r.id}`) }] }} emptyState={<EmptyState title={t("rules.empty")} body={t("rules.empty_hint")} />} />
+            <DataTable key="rules" data={rules} columns={ruleColumns} getRowId={(r) => r.id} label={t("rules.title")} loading={loading} columnMenu columnMenuTarget={slot} densityStorageKey="rules" onRowClick={(r) => router.push(`/safety-rules/${r.id}`)} shortcuts={{ group: t("rules.title"), primary: true, actions: [{ keys: "o", description: t("table.open_row"), run: (r) => router.push(`/safety-rules/${r.id}`) }] }} emptyState={<EmptyState title={t("rules.empty")} body={t("rules.empty_hint")} />} />
           ) : (
-            <DataTable key="procs" data={procs} columns={procColumns} getRowId={(p) => p.id} label={t("rules.tab_procs")} loading={loading} columnMenu densityStorageKey="procedures" onRowClick={(p) => router.push(`/safety-rules/${p.id}`)} shortcuts={{ group: t("rules.tab_procs"), primary: true, actions: [{ keys: "o", description: t("table.open_row"), run: (p) => router.push(`/safety-rules/${p.id}`) }] }} emptyState={<EmptyState title={t("rules.empty")} body={t("rules.empty_hint")} />} />
+            <DataTable key="procs" data={procs} columns={procColumns} getRowId={(p) => p.id} label={t("rules.tab_procs")} loading={loading} columnMenu columnMenuTarget={slot} densityStorageKey="procedures" onRowClick={(p) => router.push(`/safety-rules/${p.id}`)} shortcuts={{ group: t("rules.tab_procs"), primary: true, actions: [{ keys: "o", description: t("table.open_row"), run: (p) => router.push(`/safety-rules/${p.id}`) }] }} emptyState={<EmptyState title={t("rules.empty")} body={t("rules.empty_hint")} />} />
           )}
-          {data ? <p className="m-0 mt-14 flex items-center gap-8 border-t border-rule pt-12 font-num text-micro uppercase tracking-micro text-dim"><Icon name="info" size={13} />{t("rules.foot")}</p> : null}
+          {data ? <p className="m-0 mt-14 flex items-center gap-8 border-t border-rule pt-12 font-sans text-caption text-dim-2"><Icon name="info" size={13} />{t("rules.foot")}</p> : null}
         </Panel>
       )}
     </>
