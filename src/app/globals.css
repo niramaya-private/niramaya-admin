@@ -1,5 +1,5 @@
 /* Design tokens first: every Tailwind utility below resolves to one of these
-   custom properties. tokens.css is the Sorted brand kit, copied unchanged. */
+   custom properties. Generated from the brand kit; see scripts/sync-tokens.mjs. */
 @import "./tokens.css";
 
 @tailwind base;
@@ -38,14 +38,19 @@
      product renders in system fallbacks. Declared after the @import so these
      win, and the kit stays the source of truth for everything else. */
   :root {
-    --disp: var(--font-display), "Geist", system-ui, sans-serif;
-    --ui: var(--font-geist-sans), system-ui, -apple-system, "Segoe UI", sans-serif;
-    --num: var(--font-geist-mono), ui-monospace, SFMono-Regular, Menlo, monospace;
+    --disp: var(--font-geist-sans), var(--font-devanagari), system-ui, sans-serif;
+    /* Page titles and the wordmark: the landing page's serif. Fraunces has no Indic glyphs, so they fall through. */
+    --serif: var(--font-fraunces), var(--font-devanagari), Georgia, "Times New Roman", serif;
+    /* Geist has no Indic glyphs: Devanagari, Malayalam and Tamil fall through to the Noto families. */
+    --ui: var(--font-geist-sans), var(--font-devanagari), system-ui, -apple-system, "Segoe UI", sans-serif;
+    /* Figures are upright, lining and tabular, in the body face: no mono, no old-style digits. */
+    --num: var(--font-geist-sans), system-ui, sans-serif;
   }
 
   html {
     background: var(--bg);
     color: var(--ink);
+    caret-color: var(--pine-2);
   }
 
   /* From lg the app shell is exactly one window tall and <main> scrolls, so the page behind it
@@ -62,21 +67,38 @@
     line-height: var(--leading-body);
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
+    font-variant-numeric: lining-nums tabular-nums;
   }
 
-  /* LOCKED · focus rings are always drawn OUTWARD onto cream.
-     --focus on --ink measures 1.37:1, so an inset ring on a filled control is
-     invisible. Never `outline:none` without an equivalent replacement in the
-     same rule, and never box-shadow-as-ring on anything with an ink fill. */
+  /* LOCKED · focus rings are always drawn OUTWARD onto the paper, in pine (mint inside the rail).
+     An inset ring on a filled control would vanish. Never `outline:none` without an equivalent
+     replacement in the same rule. */
   :focus-visible {
     outline: var(--focus-ring);
     outline-offset: var(--focus-offset);
   }
 
-  /* Tabular figures everywhere a rupee amount can appear. */
-  .tabular {
-    font-family: var(--num);
-    font-variant-numeric: tabular-nums;
+  /* ONE focus treatment for every text field: the field's own border turns pine and a flat 2px mint ring sits just
+     outside it. No stacked browser outline, no glow, and the radius is the field's own. A field that lives inside a
+     container which draws the focus itself (the ask bars) opts out with data-bare. */
+  input:is([type="text"], [type="search"], [type="email"], [type="tel"], [type="number"], [type="password"], [type="url"], :not([type])):not([data-bare]):focus-visible,
+  textarea:not([data-bare]):focus-visible,
+  select:focus-visible {
+    outline: none;
+    border-color: var(--pine-2);
+    box-shadow: 0 0 0 2px var(--mint-soft);
+  }
+
+  /* The browser's blue clear cross in search fields is not part of the design: fields have their own controls. */
+  input[type="search"]::-webkit-search-cancel-button {
+    -webkit-appearance: none;
+    appearance: none;
+  }
+
+  /* Titles in the serif keep upright lining figures too. */
+  .font-serif {
+    font-variant-numeric: lining-nums tabular-nums;
+    font-feature-settings: "lnum", "tnum";
   }
 }
 
@@ -143,6 +165,50 @@
       opacity: 1;
     }
   }
+  @keyframes panel-from-left {
+    from {
+      opacity: 0;
+      transform: translateX(-18px);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+  @keyframes panel-from-right {
+    from {
+      opacity: 0;
+      transform: translateX(18px);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+  @keyframes panel-to-left {
+    to {
+      opacity: 0;
+      transform: translateX(-12px);
+    }
+  }
+  @keyframes panel-to-right {
+    to {
+      opacity: 0;
+      transform: translateX(12px);
+    }
+  }
+  .panel-in-left {
+    animation: panel-from-left 220ms var(--ease-out) both;
+  }
+  .panel-in-right {
+    animation: panel-from-right 220ms var(--ease-out) both;
+  }
+  .panel-out-left {
+    animation: panel-to-left 150ms ease-in both;
+  }
+  .panel-out-right {
+    animation: panel-to-right 150ms ease-in both;
+  }
   .modal-in {
     animation: pop-in 180ms var(--ease-out) both;
   }
@@ -168,6 +234,19 @@
     .scrim-in,
     .menu-in {
       animation: none;
+    }
+    .panel-in-left,
+    .panel-in-right {
+      animation: row-in 160ms ease-out both;
+    }
+    .panel-out-left,
+    .panel-out-right {
+      animation: panel-fade-out 120ms ease-in both;
+    }
+    @keyframes panel-fade-out {
+      to {
+        opacity: 0;
+      }
     }
   }
 
@@ -252,8 +331,8 @@
     --ink-wash: var(--rail-wash);
     --dim: var(--rail-dim);
     --dim-2: var(--rail-dim);
-    --focus: var(--rail-ink);
-    background: var(--rail);
+    --focus: var(--mint);
+    background: linear-gradient(180deg, var(--rail) 0%, var(--rail-2) 100%);
     color: var(--rail-ink);
     scrollbar-width: none;
     overscroll-behavior: contain;
@@ -274,29 +353,91 @@
     --ink-wash: var(--rail-wash);
     --dim: var(--rail-dim);
     --dim-2: var(--rail-dim);
-    --focus: var(--rail-ink);
+    --focus: var(--mint);
     background: var(--rail);
     color: var(--rail-ink);
   }
 
-  /* rise-in: the gentle one-shot entrance for a poster figure (opacity and a small lift).
-     Not for lists, not for anything re-triggered, never for a count-up. */
-  @keyframes rise-in {
+  /* Clinical severity, drawn the same everywhere a finding or a risk chip appears. Colour is never the only
+     signal: callers pair these with a glyph and a word. Not checked is a dashed outline, never a colour. */
+  .sev-stop {
+    background: var(--stop-bg);
+    border-color: var(--alert);
+    color: var(--ink);
+  }
+  .sev-check {
+    background: var(--check-bg);
+    border-color: var(--caution);
+    color: var(--ink);
+  }
+  .sev-info {
+    background: var(--info-bg);
+    border-color: var(--info);
+    color: var(--ink);
+  }
+  .sev-not-checked {
+    background: transparent;
+    border-color: var(--dim);
+    border-style: dashed;
+    color: var(--dim-2);
+  }
+
+  /* A card arriving where the eye already is (a patient scanning in). A short fade and a rise of 10px, each
+     section 45ms behind the one before (`--d`), transform and opacity only. Reduced motion keeps the fade only. */
+  @keyframes arrive-in {
     from {
       opacity: 0;
-      transform: translateY(0.18em);
+      transform: translateY(10px);
     }
     to {
       opacity: 1;
       transform: none;
     }
   }
-  .rise-in {
-    animation: rise-in 520ms var(--ease-out, cubic-bezier(0.23, 1, 0.32, 1)) both;
+  .arrive-in {
+    animation: arrive-in 280ms var(--ease-out) both;
+    animation-delay: calc(var(--d, 0) * 45ms);
   }
   @media (prefers-reduced-motion: reduce) {
-    .rise-in {
+    .arrive-in {
+      animation-name: row-in;
+      animation-duration: 160ms;
+    }
+  }
+
+  /* The quiet pulse on the idle check in panel when the desk device is connected: two rings widening and fading. */
+  @keyframes pulse-ring {
+    0% {
+      opacity: 0.45;
+      transform: scale(1);
+    }
+    100% {
+      opacity: 0;
+      transform: scale(1.9);
+    }
+  }
+  .pulse-ring::before,
+  .pulse-ring::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: 999px;
+    border: 1.5px solid var(--pine-2);
+    animation: pulse-ring 3.2s var(--ease-out) infinite;
+  }
+  .pulse-ring::after {
+    animation-delay: 1.6s;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .pulse-ring::before,
+    .pulse-ring::after {
       animation: none;
+      opacity: 0.25;
+      transform: scale(1.3);
+    }
+    .pulse-ring::after {
+      transform: scale(1.7);
+      opacity: 0.12;
     }
   }
 
@@ -307,7 +448,7 @@
     right: 0;
     top: 0;
     border-radius: 999px;
-    background: var(--rail-ink);
+    background: var(--rail-pill);
     pointer-events: none;
     z-index: 0;
     opacity: 0;
@@ -346,12 +487,12 @@
   }
   .rail-link[aria-current="page"] {
     background: transparent;
-    color: var(--on-bucket);
+    color: var(--rail-pill-ink);
     font-weight: 600;
     transition: color 140ms ease-out 200ms;
   }
   .rail-link[data-pill="off"][aria-current="page"] {
-    background: var(--rail-ink);
+    background: var(--rail-pill);
     transition: none;
   }
   @media (max-width: 1023px) {

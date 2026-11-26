@@ -1,23 +1,25 @@
 import type { Metadata } from "next";
-import { Bricolage_Grotesque } from "next/font/google";
+import { Noto_Sans_Devanagari } from "next/font/google";
 import { GeistSans } from "geist/font/sans";
 import { GeistMono } from "geist/font/mono";
 
 import "./globals.css";
+import { serif } from "@/components/landing/fonts";
 import { Providers } from "./providers";
 
 // Self-hosted at build time: no runtime request, no layout shift, text never invisible while loading.
-const display = Bricolage_Grotesque({ subsets: ["latin"], weight: ["600", "800"], variable: "--font-display", display: "swap" });
+// Geist is the body face, Fraunces the page titles (shared with the doctor app), Noto carries Devanagari for Hindi.
+const devanagari = Noto_Sans_Devanagari({ subsets: ["devanagari"], variable: "--font-devanagari", display: "swap" });
 
 export const metadata: Metadata = {
   title: { default: "Niramaya Admin", template: "%s · Niramaya Admin" },
-  description: "Clinic management console. Decision support only, synthetic data only.",
+  description: "Clinic management console.",
   robots: { index: false, follow: false },
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" className={`${display.variable} ${GeistSans.variable} ${GeistMono.variable}`}>
+    <html lang="en" className={`${serif.variable} ${GeistSans.variable} ${GeistMono.variable} ${devanagari.variable}`}>
       <body>
         <Providers>{children}</Providers>
       </body>
