@@ -4,6 +4,7 @@ import { useState } from "react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { ApiError } from "@/lib/api";
 import { AuthProvider } from "@/components/Auth";
+import { LanguageProvider } from "@/i18n";
 import { ToastProvider } from "@/components/ui/Toast";
 
 const MAX_QUERY_RETRIES = 2;
@@ -31,9 +32,11 @@ export function Providers({ children }: { children: React.ReactNode }) {
   );
   return (
     <QueryClientProvider client={client}>
-      <ToastProvider>
-        <AuthProvider>{children}</AuthProvider>
-      </ToastProvider>
+      <LanguageProvider>
+        <ToastProvider>
+          <AuthProvider>{children}</AuthProvider>
+        </ToastProvider>
+      </LanguageProvider>
     </QueryClientProvider>
   );
 }

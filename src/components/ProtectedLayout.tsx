@@ -12,7 +12,7 @@ import { Icon } from "@/components/app/icons";
 import { NotificationsBell } from "@/components/app/NotificationsBell";
 import { dialogProps, OVERLAY_Z, useOverlay } from "@/components/app/overlay";
 import { Notice } from "@/components/app/primitives";
-import { Wordmark } from "@/components/app/wordmark";
+import { Mark } from "@/components/art/mark";
 import { OpenPaletteButton, ShortcutProvider, type NavCount } from "@/components/app/shortcuts";
 import { Rail } from "@/components/app/shell/Rail";
 import { useAuth } from "@/components/Auth";
@@ -129,7 +129,7 @@ export function ProtectedLayout({ children }: { children: React.ReactNode }) {
 
           {/* ── mobile top bar: sticky, so the only route out of a page never scrolls away ── */}
           <header className="sticky top-0 z-30 flex h-[var(--app-bar-h)] flex-none items-center justify-between gap-12 border-b-panel border-ink bg-bg px-18 lg:hidden">
-            <Wordmark />
+            <p className="m-0 flex items-center gap-8 font-serif text-h3 font-medium leading-none"><Mark size={24} />Niramaya</p>
             <div className="flex items-center gap-10">
               <NotificationsBell counts={counts} />
               <OpenPaletteButton />
@@ -193,6 +193,7 @@ export function ProtectedLayout({ children }: { children: React.ReactNode }) {
 
           {/* ── the only thing that scrolls, from `lg` up ── */}
           <main id="main" className="min-w-0 flex-1 px-18 pb-44 pt-22 lg:overflow-y-auto lg:px-44 lg:pt-32">
+            <div className="mx-auto w-full max-w-[1480px]">
             {broken ? (
               <Notice
                 className="mb-22 max-w-none"
@@ -208,12 +209,7 @@ export function ProtectedLayout({ children }: { children: React.ReactNode }) {
               />
             ) : null}
             {children}
-            <p className="m-0 mt-44 flex flex-wrap items-center gap-x-8 gap-y-4 font-sans text-caption text-dim-2">
-              <Icon name="info" size={13} />
-              <span>{t("brand.disclaimer")}</span>
-              <span>{t("brand.disclaimer_admin")}</span>
-              <span className="font-num text-micro uppercase tracking-micro text-dim">v{process.env.NEXT_PUBLIC_APP_VERSION}</span>
-            </p>
+            </div>
           </main>
         </div>
       </ShortcutProvider>
