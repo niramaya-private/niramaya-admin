@@ -62,13 +62,27 @@ export default function LoginPage() {
     }
   };
 
-  const requestCode = (resend: boolean) =>
+  // First screen: the API says whether the account already has an authenticator. Enrolled (and every unknown address, on purpose) go
+  // straight to the authenticator code. Only a first time admin is sent the emailed code, then the QR.
+  const start = () =>
     run(async () => {
-      const r = await api<{ dev_code?: string }>("/api/admin/auth/otp", { body: { identifier: identifier.trim() } });
-      setDemo(Boolean(r.data.dev_code));
-      setCode(r.data.dev_code ?? "");
-      if (!resend) setStep("code");
+      const r = await api<{ step: "code" | "verify" }>("/api/admin/auth/start", { body: { identifier: identifier.trim() } });
+      if (r.data.step === "verify") {
+        setChallenge("");
+        setStep("verify");
+      } else {
+        await sendCode(false);
+      }
     });
+
+  const sendCode = async (resend: boolean) => {
+    const r = await api<{ dev_code?: string }>("/api/admin/auth/otp", { body: { identifier: identifier.trim() } });
+    setDemo(Boolean(r.data.dev_code));
+    setCode(r.data.dev_code ?? "");
+    if (!resend) setStep("code");
+  };
+
+  const requestCode = (resend: boolean) => run(() => sendCode(resend));
 
   const submit = () =>
     run(async () => {
@@ -83,7 +97,9 @@ export default function LoginPage() {
         }
         setStep(r.data.step);
       } else {
-        const r = await api<Tokens>("/api/admin/auth/mfa", { body: { challenge_token: challenge, code: totpCode.trim() } });
+        const r = await api<Tokens>("/api/admin/auth/mfa", {
+          body: challenge ? { challenge_token: challenge, code: totpCode.trim() } : { identifier: identifier.trim(), code: totpCode.trim() },
+        });
         setDone(true);
         const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
         if (!reduced) await new Promise((resolve) => setTimeout(resolve, SUCCESS_BEAT_MS));
@@ -101,9 +117,9 @@ export default function LoginPage() {
     setTotpCode("");
     setCode("");
   };
-  const cta = step === "identifier" ? t("login.send_code") : step === "code" ? t("login.continue") : step === "enroll" ? t("login.enroll_confirm") : t("login.verify");
+  const cta = step === "identifier" ? t("login.continue") : step === "code" ? t("login.continue") : step === "enroll" ? t("login.enroll_confirm") : t("login.verify");
   const title = step === "identifier" ? t("login.title") : step === "code" ? t("login.title_code") : step === "enroll" ? t("login.title_enroll") : t("login.title_verify");
-  const sub = step === "identifier" ? t("login.sub") : step === "code" ? t("login.code_sent", { who: identifier }) : step === "enroll" ? t("login.enroll_intro") : t("login.totp_hint");
+  const sub = step === "identifier" ? t("login.sub") : step === "code" ? t("login.code_first", { who: identifier }) : step === "enroll" ? t("login.enroll_intro") : t("login.totp_hint");
   const notice: LoginError | null = error ? (locked ? { title: t("login.locked_title"), fix: t("login.locked_body"), terminal: true } : { title: error.text }) : null;
 
   return (
@@ -127,7 +143,7 @@ export default function LoginPage() {
               onSubmit={(e) => {
                 e.preventDefault();
                 if (!ready || busy || locked) return;
-                if (step === "identifier") void requestCode(false);
+                if (step === "identifier") void start();
                 else void submit();
               }}
               className="flex flex-col gap-14"
