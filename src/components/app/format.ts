@@ -10,7 +10,9 @@ export const clock = (iso: string | null | undefined) =>
 /** "41 min ago", "3 h ago", "2 days ago", and "in 23 h" for an expiry. */
 export function rel(iso: string | null | undefined, now = Date.now()): string {
   if (!iso) return "-";
-  const m = Math.round((new Date(iso).getTime() - now) / 60000);
+  const diff = new Date(iso).getTime() - now;
+  if (Math.abs(diff) < 60_000) return t("time.just_now");
+  const m = Math.round(diff / 60000);
   const a = Math.abs(m);
   const unit = a < 60 ? `${a} min` : a < 2880 ? `${Math.round(a / 60)} h` : `${Math.round(a / 1440)} days`;
   return m < 0 ? t("time.ago", { v: unit }) : t("time.in", { v: unit });

@@ -202,6 +202,7 @@ export default function Overview() {
             </LedgerRow>
             <LedgerRow label={t("overview.l.bg")}>{x.break_glass_unreviewed}</LedgerRow>
             <LedgerRow label={t("overview.l.denials")}>{x.access_denials_24h}</LedgerRow>
+            <LedgerRow label={t("overview.l.errors")}>{x.errors_24h ?? "-"}</LedgerRow>
             <LedgerRow label={t("overview.l.rules")}>{rules.data ? t("overview.l.of", { a: nRev, b: nRules }) : "-"}</LedgerRow>
             <LedgerRow label={t("overview.l.drugs")}>
               <Chip tone="draft" icon="pencil">{t("status.not_reviewed")}</Chip>

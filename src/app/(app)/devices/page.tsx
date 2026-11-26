@@ -36,7 +36,8 @@ function CameraPanel({ id, name }: { id: string | null; name: string }) {
     let retry: ReturnType<typeof setTimeout> | undefined;
     let fps = 0;
     let windowStart = Date.now();
-    const base = process.env.NEXT_PUBLIC_WS_URL ?? "ws://localhost:8000";
+    // Same origin as the page, like /api: the proxy in front forwards the websocket. NEXT_PUBLIC_WS_URL only overrides it for a local split setup.
+    const base = process.env.NEXT_PUBLIC_WS_URL ?? `${window.location.protocol === "https:" ? "wss" : "ws"}://${window.location.host}`;
     // One websocket: the device pushes frames, the server relays each one as it arrives. Reconnects by itself if it drops.
     const connect = () => {
       const tok = tokenStore.get();
@@ -44,8 +45,10 @@ function CameraPanel({ id, name }: { id: string | null; name: string }) {
         setErr(t("error.MFA_REQUIRED"));
         return;
       }
-      ws = new WebSocket(`${base}/api/admin/camera/${id}/ws?token=${encodeURIComponent(tok.access)}`);
+      // The token goes in the first message, not the URL, so it never lands in a proxy access log.
+      ws = new WebSocket(`${base}/api/admin/camera/${id}/ws`);
       ws.binaryType = "blob";
+      ws.onopen = () => ws?.send(JSON.stringify({ token: tok.access }));
       ws.onmessage = (e) => {
         if (typeof e.data === "string") {
           try {
@@ -148,6 +151,7 @@ function Devices() {
   const { confirm, dialog } = useConfirm();
   const [slot, setSlot] = useState<HTMLElement | null>(null);
   const [reg, setReg] = useState(false);
+  const [assign, setAssign] = useState<{ d: Device; doctor: string } | null>(null);
   const [form, setForm] = useState({ name: "", doctor: "" });
   const [secret, setSecret] = useState<Issued | null>(null);
   const [copied, setCopied] = useState(false);
@@ -169,7 +173,12 @@ function Devices() {
       showToast(errText(e), "error");
     }
   };
-  const [now] = useState(() => Date.now()); // read once, the list is refreshed on every action
+  const [now, setNow] = useState(() => Date.now());
+  // Online means seen in the last five minutes, so the clock and the list move on while the page stays open.
+  useEffect(() => {
+    const h = setInterval(() => { setNow(Date.now()); reload(); }, 30_000);
+    return () => clearInterval(h);
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps
   const online = (d: Device) => !!d.last_seen_at && now - new Date(d.last_seen_at).getTime() < 5 * 60 * 1000;
   const stat = (d: Device) => (d.status === "revoked" ? "revoked" : online(d) ? "online" : "offline");
   const rows = useMemo(
@@ -189,6 +198,16 @@ function Devices() {
       setCopied(false);
       setReg(false);
       setForm({ name: "", doctor: "" });
+    });
+    setBusy(false);
+  };
+  const doAssign = async () => {
+    if (!assign) return;
+    setBusy(true);
+    await run(async () => {
+      await api(`/api/admin/devices/${assign.d.id}/assign`, { body: { doctor: assign.doctor.trim() || null } });
+      showToast(t("devices.assigned_ok"), "success");
+      setAssign(null);
     });
     setBusy(false);
   };
@@ -228,6 +247,7 @@ function Devices() {
           return (
             <span className="inline-flex items-center gap-6">
               <Button size="sm" variant="ghost" aria-label={t("devices.camera_of", { name: d.name })} onClick={() => u.set({ selected: d.id })}><Icon name="camera" size={14} /></Button>
+              <Button size="sm" variant="ghost" onClick={() => { setErr(null); setAssign({ d, doctor: "" }); }}>{t("devices.assign")}</Button>
               <Button size="sm" variant="ghost" onClick={() => ask("rotate", d)}>{t("devices.rotate")}</Button>
               <Button size="sm" variant="ghost" onClick={() => ask("revoke", d)}>{t("devices.revoke")}</Button>
             </span>
@@ -247,7 +267,7 @@ function Devices() {
         actions={
           <>
             <Button variant="ghost" onClick={() => ask("all")}>{t("devices.revoke_all")}</Button>
-            <Button onClick={() => setReg(true)}><Icon name="plus" size={15} />{t("devices.register")}</Button>
+            <Button onClick={() => { setErr(null); setReg(true); }}><Icon name="plus" size={15} />{t("devices.register")}</Button>
           </>
         }
       />
@@ -289,6 +309,7 @@ function Devices() {
                     {d.status === "active" ? (
                       <div className="mt-10 flex flex-wrap gap-8">
                         <Button size="sm" variant="ghost" aria-label={t("devices.camera_of", { name: d.name })} onClick={() => u.set({ selected: d.id })}><Icon name="camera" size={14} /></Button>
+                        <Button size="sm" variant="ghost" onClick={() => { setErr(null); setAssign({ d, doctor: "" }); }}>{t("devices.assign")}</Button>
                         <Button size="sm" variant="ghost" onClick={() => ask("rotate", d)}>{t("devices.rotate")}</Button>
                         <Button size="sm" variant="ghost" onClick={() => ask("revoke", d)}>{t("devices.revoke")}</Button>
                       </div>
@@ -319,11 +340,22 @@ function Devices() {
 
       <Modal open={reg} onClose={() => setReg(false)} title={t("devices.register")}>
         <div className="flex flex-col gap-18">
+          {err ? <Notice title={err} /> : null}
           <Field id={`${fid}-name`} label={t("devices.name")}><Input id={`${fid}-name`} value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} required minLength={2} /></Field>
           <Field id={`${fid}-doc`} label={t("devices.doctor_ident")} helper={t("devices.doctor_hint")}><Input id={`${fid}-doc`} value={form.doctor} onChange={(e) => setForm({ ...form, doctor: e.target.value })} /></Field>
           <div className="flex justify-end gap-12 border-t border-rule pt-18">
             <Button variant="ghost" onClick={() => setReg(false)}>{t("common.cancel")}</Button>
             <Button busy={busy} disabled={form.name.trim().length < 2} onClick={register}>{t("devices.register")}</Button>
+          </div>
+        </div>
+      </Modal>
+      <Modal open={!!assign} onClose={() => setAssign(null)} title={t("devices.assign_title", { name: assign?.d.name ?? "" })}>
+        <div className="flex flex-col gap-18">
+          {err ? <Notice title={err} /> : null}
+          <Field id={`${fid}-asg`} label={t("devices.doctor_ident")} helper={t("devices.assign_hint", { name: assign?.d.doctor_name ?? t("devices.unassigned") })}><Input id={`${fid}-asg`} value={assign?.doctor ?? ""} onChange={(e) => setAssign(assign ? { ...assign, doctor: e.target.value } : null)} /></Field>
+          <div className="flex justify-end gap-12 border-t border-rule pt-18">
+            <Button variant="ghost" onClick={() => setAssign(null)}>{t("common.cancel")}</Button>
+            <Button busy={busy} onClick={doAssign}>{assign?.doctor.trim() ? t("devices.assign") : t("devices.unassign")}</Button>
           </div>
         </div>
       </Modal>

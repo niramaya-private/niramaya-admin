@@ -38,7 +38,7 @@ function Audit() {
   const [slot, setSlot] = useState<HTMLElement | null>(null);
   const { chain, verify } = useShell();
   const { showToast } = useToast();
-  const qs = new URLSearchParams({ limit: "50", ...(outcome ? { outcome } : {}), ...(actor ? { actor_role: actor } : {}), ...(q ? { q } : {}) });
+  const qs = new URLSearchParams({ limit: "50", ...(outcome ? { outcome } : {}), ...(actor ? { actor_role: actor } : {}), ...(q ? { q } : {}), ...(from ? { since: from } : {}), ...(to ? { until: to } : {}) });
   const first = useApi<AuditRow[]>(`/api/admin/audit?${qs}`);
   const [extra, setExtra] = useState<AuditRow[]>([]);
   const [more, setMore] = useState<number | null>(null);
@@ -47,13 +47,8 @@ function Audit() {
   const [sel, setSel] = useState<AuditRow | null>(null);
   const [search, setSearch] = useState(q);
   const [checked, setChecked] = useState<{ n: number } | null>(null);
-  // The list endpoint has no date filter, so the range narrows the rows already loaded. Export asks the API for the same range.
-  const rows = useMemo(() => {
-    const all = [...(first.data ?? []), ...extra];
-    if (!from && !to) return all;
-    const day = (ts: string) => new Date(ts).toLocaleDateString("en-CA");
-    return all.filter((r) => (!from || day(r.ts) >= from) && (!to || day(r.ts) <= to));
-  }, [first.data, extra, from, to]);
+  // The date range is sent to the API, so it reaches rows that are not loaded yet.
+  const rows = useMemo(() => [...(first.data ?? []), ...extra], [first.data, extra]);
 
   // A new filter is a new list: forget the extra pages of the old one.
   useEffect(() => {
@@ -78,7 +73,7 @@ function Audit() {
   };
   const exportCsv = async () => {
     try {
-      const range = new URLSearchParams({ ...(from ? { since: from } : {}), ...(to ? { until: to } : {}) }).toString();
+      const range = new URLSearchParams({ ...(from ? { since: from } : {}), ...(to ? { until: to } : {}), ...(outcome ? { outcome } : {}), ...(actor ? { actor_role: actor } : {}), ...(q ? { q } : {}) }).toString();
       const r = await api<string>(`/api/admin/audit/export${range ? `?${range}` : ""}`, { raw: true });
       const a = document.createElement("a");
       a.href = URL.createObjectURL(new Blob([r.data], { type: "text/csv" }));

@@ -99,5 +99,20 @@
   "approvals.reject": "अस्वीकार करें",
   "approvals.s.rejected": "अस्वीकृत",
   "approvals.reject_open": "कारण के साथ अस्वीकार करें",
-  "approvals.reject_reason": "अस्वीकार करने का कारण"
+  "approvals.reject_reason": "अस्वीकार करने का कारण",
+  "system.agent": "एजेंट सेवा",
+  "system.agent_unavailable": "एजेंट की स्थिति जाँच अभी उपलब्ध नहीं है। कुछ भी स्वस्थ नहीं माना गया।",
+  "system.agent_log": "हाल की एजेंट गतिविधि",
+  "system.agent_log_unavailable": "गतिविधि लॉग अभी उपलब्ध नहीं है।",
+  "system.agent_log_empty": "अभी तक कोई एजेंट गतिविधि दर्ज नहीं है।",
+  "system.agent_event": "गतिविधि",
+  "devices.assign": "असाइन करें",
+  "devices.unassign": "असाइनमेंट हटाएँ",
+  "devices.assign_title": "{name} को डॉक्टर को सौंपें",
+  "devices.assign_hint": "अभी: {name}। हटाने के लिए खाली छोड़ें।",
+  "devices.assigned_ok": "असाइनमेंट सहेजा गया।",
+  "error.APPROVAL_REASON_REQUIRED": "बताएँ कि आप यह अनुरोध क्यों अस्वीकार कर रहे हैं।",
+  "overview.l.errors": "सर्वर त्रुटियाँ, पिछले 24 घंटे",
+  "time.just_now": "अभी-अभी",
+  "devices.showing": "{total} में से {n} दिख रहे हैं।"
 }

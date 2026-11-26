@@ -11,7 +11,6 @@ import { Field, Segmented } from "@/components/app/form";
 import { TextArea } from "@/components/app/blocks";
 import { Tabs } from "@/components/app/controls";
 import { DataTable, type DataTableColumn } from "@/components/app/data-table";
-import { Mascot } from "@/components/app/mascot";
 import { useToast } from "@/components/ui/Toast";
 import { when } from "@/components/app/format";
 import { errText, t } from "@/i18n";
@@ -91,7 +90,7 @@ function Privacy() {
               onRowClick={pick}
               rowClassName={(r) => (r.id === selId ? "bg-ink-wash" : undefined)}
               shortcuts={{ group: t("privacy.title"), primary: true, actions: [{ keys: "o", description: t("table.open_row"), run: (r) => pick(r) }] }}
-              emptyState={<div className="flex items-center gap-18"><Mascot state="done" size={80} /><EmptyState title={t("privacy.empty")} body={t("privacy.empty_hint")} /></div>}
+              emptyState={<EmptyState icon="check" title={t("privacy.empty")} body={t("privacy.empty_hint")} />}
             />
             {data ? <p className="m-0 mt-14 border-t border-rule pt-12 font-sans text-caption text-dim-2">{t("privacy.foot")}</p> : null}
           </Panel>

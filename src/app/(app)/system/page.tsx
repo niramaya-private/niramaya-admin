@@ -12,6 +12,48 @@ import { errText, t } from "@/i18n";
 
 type Sys = { version: string; env: string; postgres: string; neo4j: string; storage: string; providers: Record<string, boolean | string> };
 
+type Health = Record<string, unknown>;
+type Interaction = Record<string, unknown>;
+const text = (v: unknown) => (v == null ? "" : typeof v === "object" ? "" : String(v));
+
+/**
+ * Agent health and the interaction log. The agent service owns these two endpoints; until they answer, this card says so
+ * plainly and keeps working (an unreachable service is Not checked, never healthy).
+ */
+function AgentPanel() {
+  const health = useApi<Health>("/api/admin/agent/health");
+  const log = useApi<Interaction[]>("/api/admin/agent/interactions?limit=10");
+  const down = !!health.error;
+  const entries = health.data && typeof health.data === "object" ? Object.entries(health.data).filter(([, v]) => typeof v !== "object") : [];
+  const rows = Array.isArray(log.data) ? log.data : [];
+  return (
+    <Panel>
+      <SectionLabel>{t("system.agent")}</SectionLabel>
+      {health.loading ? <Skeleton className="mt-12 h-[64px] w-full rounded-panel opacity-30" /> : down ? (
+        <div className="mt-12 flex items-center gap-10"><Status s="not_checked" label={t("status.not_checked")} /><span className="text-body-s text-dim-2">{t("system.agent_unavailable")}</span></div>
+      ) : (
+        <ul className="m-0 mt-6 list-none p-0">
+          {entries.map(([k, v]) => (
+            <LedgerRow key={k} label={k.replace(/_/g, " ")}>
+              {typeof v === "boolean" ? (v ? <Status s="active" label={t("system.up")} /> : <Chip tone="stop" icon="alert">{t("system.down")}</Chip>) : <span className="font-num text-caption">{text(v)}</span>}
+            </LedgerRow>
+          ))}
+        </ul>
+      )}
+      <SectionLabel className="mt-18">{t("system.agent_log")}</SectionLabel>
+      {log.error ? <p className="m-0 mt-8 text-body-s text-dim-2">{t("system.agent_log_unavailable")}</p> : rows.length === 0 ? <p className="m-0 mt-8 text-body-s text-dim-2">{t("system.agent_log_empty")}</p> : (
+        <ul className="m-0 mt-6 list-none p-0">
+          {rows.map((r, i) => (
+            <LedgerRow key={String(r.id ?? i)} label={text(r.tool ?? r.kind ?? r.action ?? r.agent) || t("system.agent_event")}>
+              <span className="whitespace-nowrap font-num text-caption text-dim-2">{text(r.status ?? r.outcome)} {r.ts || r.created_at ? clock(String(r.ts ?? r.created_at)) : ""}</span>
+            </LedgerRow>
+          ))}
+        </ul>
+      )}
+    </Panel>
+  );
+}
+
 export default function System() {
   const { data, error, reload, fetching } = useApi<Sys>("/api/admin/system");
   const [at, setAt] = useState(() => new Date().toISOString());
@@ -53,6 +95,7 @@ export default function System() {
             </ul>
             <p className="m-0 mt-14 text-caption text-dim-2">{t("system.keys_note")}</p>
           </Panel>
+          <AgentPanel />
           <Panel>
             <SectionLabel>{t("system.build")}</SectionLabel>
             <Facts className="mt-14" items={[{ label: t("system.version_k"), value: <span className="whitespace-nowrap font-num text-caption">{data.version}</span> }, { label: t("system.env"), value: <span className="whitespace-nowrap font-num text-caption">{data.env}</span> }, { label: t("system.console"), value: <span className="whitespace-nowrap font-num text-caption">{process.env.NEXT_PUBLIC_APP_VERSION}</span> }]} />
