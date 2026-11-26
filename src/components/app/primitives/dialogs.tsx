@@ -121,7 +121,7 @@ export function Modal({
             <div className="min-w-0 pt-4">
               <h2
                 id={titleId}
-                className="m-0 font-disp text-h4 leading-[1.15] tracking-disp text-ink"
+                className="m-0 font-serif text-h3 text-ink"
               >
                 {typeof title === "string" ? title.replace(/^§\s*/, "") : title}
               </h2>

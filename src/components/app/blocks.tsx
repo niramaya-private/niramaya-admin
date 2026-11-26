@@ -5,7 +5,7 @@ import { FIELD } from "@/lib/overlay-styles";
 import { Icon, type IconName } from "@/components/app/icons";
 
 /**
- * Niramaya Admin blocks: the few shared shapes the console needs that the Sorted kit has no
+ * Niramaya Admin blocks: the few shared shapes the console needs that the shared surfaces have no
  * exact counterpart for. They use the kit's tokens only (surface, hairline, ink, the bucket
  * colours) and sit beside, never inside, the copied primitives.
  */

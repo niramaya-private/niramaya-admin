@@ -1,6 +1,7 @@
 import { cn } from "@/lib/utils";
 import { Icon, type IconName } from "@/components/app/icons";
 import { t } from "@/i18n";
+import { Avatar as Face } from "@/components/app/primitives/rows";
 
 /**
  * A status chip: a small pill, an icon and a word. Colour is never the only signal.
@@ -13,14 +14,14 @@ import { t } from "@/i18n";
 export type ChipTone = "confirmed" | "on" | "draft" | "unknown" | "off" | "stop" | "check" | "info";
 
 const TONE: Record<ChipTone, string> = {
-  confirmed: "border-ink bg-surface text-ink",
-  on: "border-bucket-invest bg-surface text-ink",
+  confirmed: "border-pine-2 bg-ink-wash text-pine",
+  on: "border-transparent bg-ink-wash text-pine",
   draft: "border-dashed border-dim-2 bg-surface text-dim-2",
   unknown: "border-dashed border-line bg-surface text-dim-2",
   off: "border-line bg-surface text-dim-2",
-  stop: "border-alert bg-surface text-alert",
-  check: "border-bucket-fixed bg-surface text-ink",
-  info: "border-bucket-savings bg-surface text-ink",
+  stop: "border-alert bg-stop-bg text-ink",
+  check: "border-bucket-fixed bg-check-bg text-ink",
+  info: "border-info bg-info-bg text-ink",
 };
 
 export function Chip({
@@ -37,8 +38,8 @@ export function Chip({
   return (
     <span
       className={cn(
-        "inline-flex items-center gap-4 whitespace-nowrap rounded-pill border-hair px-8 py-2",
-        "font-num text-micro uppercase tracking-micro",
+        "inline-flex items-center gap-6 whitespace-nowrap rounded-pill border-hair px-10 py-2",
+        "font-sans text-caption font-medium",
         TONE[tone],
         className
       )}
@@ -83,22 +84,23 @@ export function SeverityChip({ severity }: { severity: string }) {
 /** A neutral source or kind tag: no state, just a label. */
 export function Tag({ children }: { children: React.ReactNode }) {
   return (
-    <span className="inline-flex items-center rounded-pill border-hair border-line bg-surface px-8 py-2 font-num text-micro uppercase tracking-micro text-dim-2">
+    <span className="inline-flex items-center rounded-pill border-hair border-line bg-surface px-8 py-2 font-sans text-caption text-dim-2">
       {children}
     </span>
   );
 }
 
-/** Two initials in a pink circle. The user chip and staff rows use it. */
-export function Avatar({ name, size = 30, className }: { name: string; size?: number; className?: string }) {
-  const initials = name.split(/[\s@.]+/).filter(Boolean).slice(0, 2).map((w) => w[0]?.toUpperCase()).join("") || "?";
+/** A person: a friendly Lorelei face drawn from the name (the same name, the same face). `initials` draws a role badge instead. */
+export function Avatar({ name, size = 30, className, initials = false }: { name: string; size?: number; className?: string; initials?: boolean }) {
+  if (!initials) return <Face name={name} size={size} className={className} />;
+  const text = name.split(/[\s@.]+/).filter(Boolean).slice(0, 2).map((w) => w[0]?.toUpperCase()).join("") || "?";
   return (
     <span
       aria-hidden
       style={{ width: size, height: size }}
-      className={cn("grid flex-none place-items-center rounded-pill bg-bucket-guiltfree font-sans text-caption font-semibold text-ink", className)}
+      className={cn("grid flex-none place-items-center rounded-pill bg-ink-wash font-sans text-caption font-semibold text-pine", className)}
     >
-      {initials}
+      {text}
     </span>
   );
 }

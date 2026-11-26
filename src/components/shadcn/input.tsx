@@ -6,7 +6,7 @@ import { cn, FOCUS_RING } from "@/lib/utils";
 import { FIELD } from "@/lib/overlay-styles";
 
 /**
- * Sorted · Input
+ * Input
  *
  * shadcn/ui Input retokenised onto the Sorted field: hairline border, pill
  * radius, surface fill, 40px tall (44px on a phone). The shared look lives in

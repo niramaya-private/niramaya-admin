@@ -68,7 +68,7 @@ function BreakGlass() {
         cell: ({ row }) => (
           <span className="block">
             <b className="block font-semibold">{row.original.doctor}</b>
-            <span className="block font-num text-micro uppercase tracking-micro text-dim-2">BG-{row.original.id.replace(/-/g, "").slice(0, 4).toUpperCase()}, {t("bg.patient_ref", { ref: row.original.patient_ref })}</span>
+            <span className="block font-sans text-caption text-dim-2">BG-{row.original.id.replace(/-/g, "").slice(0, 4).toUpperCase()}, {t("bg.patient_ref", { ref: row.original.patient_ref })}</span>
           </span>
         ),
         meta: { priority: 1, label: t("bg.doctor") },
@@ -116,7 +116,7 @@ function BreakGlass() {
                 </div>
               }
             />
-            {data ? <p className="m-0 mt-14 border-t border-rule pt-12 font-num text-micro uppercase tracking-micro text-dim">{t("bg.foot")}</p> : null}
+            {data ? <p className="m-0 mt-14 border-t border-rule pt-12 font-sans text-caption text-dim-2">{t("bg.foot")}</p> : null}
           </Panel>
         )}
         <Panel className="xl:sticky xl:top-0">

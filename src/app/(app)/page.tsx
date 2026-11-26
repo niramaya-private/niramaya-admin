@@ -6,8 +6,8 @@ import { useAuth } from "@/components/Auth";
 import { useShell } from "@/components/ProtectedLayout";
 import type { ApprovalRow, AuditRow, BG, Dash, SafetyRules } from "@/lib/types";
 import { Button } from "@/components/shadcn/button";
-import { Bar, EmptyState, heroButtonClass, Notice, Panel, SectionHead, SectionLabel, Skeleton, Stat } from "@/components/app/primitives";
-import { HeroPanel, LedgerRow } from "@/components/app/blocks";
+import { Bar, EmptyState, Notice, Panel, SectionHead, SectionLabel, Skeleton, TitleBar } from "@/components/app/primitives";
+import { LedgerRow } from "@/components/app/blocks";
 import { Chip, Status } from "@/components/app/chip";
 import { ColumnChart } from "@/components/app/charts";
 import { Icon, type IconName } from "@/components/app/icons";
@@ -93,47 +93,43 @@ export default function Overview() {
 
   return (
     <>
-      <HeroPanel aria-labelledby="h-needs">
-        <div className="relative z-10 flex flex-wrap items-start justify-between gap-14">
-          <span className="rounded-pill border-hair border-ink px-14 py-6 font-num text-label uppercase tracking-label">{dateText}</span>
-          <span className="inline-flex items-center gap-8 rounded-pill border-hair border-ink px-14 py-6 font-num text-label uppercase tracking-label">
-            <Icon name="dash" size={12} />
-            {t("brand.clinic")}
-          </span>
-        </div>
-        <h1 className="relative z-10 m-0 mt-26 max-w-[16ch] font-disp text-[40px] leading-[1.02] tracking-disp sm:text-[54px]">{t(greeting(), { name: first })}</h1>
-        <p className="relative z-10 m-0 mt-14 max-w-[44ch] text-body">{t("overview.hero_sub")}</p>
-
-        <p className="relative z-10 m-0 mt-26 text-body-s font-semibold">{t("overview.hero_label")}</p>
-        <div className="relative z-10 mt-6 flex flex-wrap items-baseline gap-x-22 gap-y-4">
-          <span id="h-needs" className="font-num text-[64px] font-medium leading-none tracking-num sm:text-figure-1">{todos.length}</span>
-          <span className="font-disp text-h2 leading-[1.1] tracking-disp">{todos.length === 1 ? t("overview.needs_one") : t("overview.needs")}</span>
-        </div>
-
-        <div className="relative z-10 mt-26 flex flex-wrap gap-x-32 gap-y-14">
-          <Stat label={t("nav.approvals")} value={a.data.length} />
-          <Stat label={t("nav.break_glass")} value={bg.data.length} />
-          <Stat label={t("nav.privacy")} value={pr.data.length} />
-        </div>
-
-        <div className="relative z-10 mt-26 flex flex-wrap gap-12">
-          <Link href="/approvals?open=oldest" className={heroButtonClass("guiltfree", "ghost")}>
-            {t("palette.review_oldest")}
+      <TitleBar
+        title={t(greeting(), { name: first })}
+        meta={`${dateText} · ${t("brand.clinic")}`}
+        actions={
+          <>
+            <Button size="sm" variant="ghost" onClick={() => void verify()}>{t("overview.verify")}</Button>
+            <Button asChild size="sm"><Link href="/approvals?open=oldest">{t("palette.review_oldest")}</Link></Button>
+          </>
+        }
+      />
+      <section aria-labelledby="h-needs" className="grid gap-22 sm:grid-cols-2 xl:grid-cols-4">
+        <Panel className="justify-between gap-6 bg-ink text-bg">
+          <span className="font-sans text-caption font-medium text-rail-dim">{t("overview.hero_label")}</span>
+          <span id="h-needs" className="font-num text-[52px] font-medium leading-none tracking-num">{todos.length}</span>
+          <span className="font-sans text-caption text-rail-dim">{todos.length === 1 ? t("overview.needs_one") : t("overview.needs")}</span>
+        </Panel>
+        {[
+          { label: t("nav.approvals"), n: a.data.length, href: "/approvals" },
+          { label: t("nav.break_glass"), n: bg.data.length, href: "/break-glass" },
+          { label: t("nav.privacy"), n: pr.data.length, href: "/privacy" },
+        ].map((c) => (
+          <Link key={c.href} href={c.href} className="group flex min-w-0 flex-col justify-between gap-6 rounded-panel border-hair border-rule bg-surface p-24 no-underline transition-colors duration-hover ease-out hover:border-pine-2">
+            <span className="font-sans text-caption font-medium text-dim-2">{c.label}</span>
+            <span className="font-num text-[52px] font-medium leading-none tracking-num text-ink">{c.n}</span>
+            <span className="inline-flex items-center gap-6 font-sans text-caption text-pine-2">
+              {c.n > 0 ? t("overview.review") : t("overview.open")}<Icon name="chevronRight" size={13} />
+            </span>
           </Link>
-          <button type="button" onClick={() => void verify()} className={heroButtonClass("guiltfree", "ghost")}>
-            {t("overview.verify")}
-          </button>
-        </div>
-        <p className="relative z-10 mt-14 inline-flex items-center gap-8 rounded-pill bg-ink px-14 py-6 text-caption font-semibold text-bg">
-          <Icon name={chain && !chain.ok ? "alert" : "check"} size={13} />
-          {chain ? (chain.ok ? t("chain.ok", { time: clock(chain.at) }) : t("chain.broken")) : t("chain.checking")}
-        </p>
-
-        <Mascot state={todos.length === 0 ? "done" : "idle"} size={200} className="pointer-events-none absolute -bottom-10 right-22 z-0 hidden opacity-95 lg:block" />
-      </HeroPanel>
+        ))}
+      </section>
+      <p className="m-0 mt-14 inline-flex items-center gap-8 rounded-pill border-hair border-rule bg-surface px-14 py-6 text-caption font-medium text-ink">
+        <Icon name={chain && !chain.ok ? "alert" : "check"} size={13} className={chain && !chain.ok ? "text-alert" : "text-pine-2"} />
+        {chain ? (chain.ok ? t("chain.ok", { time: clock(chain.at) }) : t("chain.broken")) : t("chain.checking")}
+      </p>
 
       <Panel className="mt-22">
-        <h2 className="m-0 font-disp text-h3 leading-[1.15] tracking-disp">{t("overview.checks_title")}</h2>
+        <h2 className="m-0 font-serif text-h3">{t("overview.checks_title")}</h2>
         <p className="m-0 mt-6 max-w-[60ch] text-caption text-dim-2">{t("overview.checks_sub")}</p>
         <p className="m-0 mt-18 text-caption font-semibold">{t("overview.checks_done", { a: doneCount, b: steps.length })}</p>
         <Bar percent={(doneCount / steps.length) * 100} fill="bg-ink" label={t("overview.checks_done", { a: doneCount, b: steps.length })} className="mt-8" />
@@ -192,7 +188,7 @@ export default function Overview() {
         {todos.length > shown.length ? <p className="m-0 mt-14 text-caption text-dim-2">{t("overview.more", { n: todos.length - shown.length })}</p> : null}
       </Panel>
 
-      <SectionHead title={t("overview.today")} caption={t("overview.updated", { time: clock(new Date().toISOString()) })} />
+      <SectionHead className="mt-32" title={t("overview.today")} caption={t("overview.updated", { time: clock(new Date().toISOString()) })} />
       <div className="grid gap-22 lg:grid-cols-2">
         <Panel>
           <SectionLabel>{t("overview.trust")}</SectionLabel>
@@ -239,7 +235,7 @@ export default function Overview() {
           ) : (
             <>
               <div className="mt-14"><ColumnChart points={pts} /></div>
-              <p className="m-0 mt-8 flex justify-between font-num text-micro uppercase tracking-micro text-dim-2">
+              <p className="m-0 mt-8 flex justify-between font-sans text-caption text-dim-2">
                 <span>{pts[0].day}</span>
                 <span>{t("overview.latest_day", { n: pts[lastIdx].value })}</span>
               </p>
@@ -273,7 +269,8 @@ export default function Overview() {
 function OverviewSkeleton() {
   return (
     <div aria-busy="true" aria-label={t("common.loading")}>
-      <Skeleton className="h-[420px] w-full rounded-hero opacity-30" />
+      <Skeleton className="h-[40px] w-[340px] rounded-sm" />
+      <Skeleton className="mt-26 h-[140px] w-full rounded-panel opacity-30" />
       <Skeleton className="mt-22 h-[320px] w-full rounded-panel opacity-30" />
     </div>
   );

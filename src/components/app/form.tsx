@@ -9,7 +9,7 @@ import { Input } from "@/components/shadcn/input";
 import { Icon } from "@/components/app/icons";
 
 /**
- * Sorted · form controls
+ * form controls
  *
  * The field: hairline border, pill radius, surface fill, 40px tall (44px on a
  * phone). Text is 14.5px, and 16px on a phone.
@@ -62,7 +62,7 @@ export function Field({
       : children;
   return (
     <div className={cn("flex min-w-0 flex-col gap-8", className)}>
-      <div className="flex items-baseline justify-between gap-12">
+      <div className="flex flex-col gap-2">
         <Label htmlFor={id} variant="field">
           {label}
         </Label>

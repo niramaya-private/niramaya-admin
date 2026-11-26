@@ -76,7 +76,7 @@ export default function Drugs() {
             {res.curated || res.resolution ? (
               <>
                 <div className="flex flex-wrap items-center gap-12">
-                  <h2 className="m-0 font-disp text-h2 tracking-disp">{res.curated ?? first?.brand ?? asked}</h2>
+                  <h2 className="m-0 font-serif text-h2">{res.curated ?? first?.brand ?? asked}</h2>
                   {res.curated ? <Chip tone="confirmed" icon="check">{t("drugs.in_curated")}</Chip> : <Chip tone="draft" icon="pencil">{t("drugs.partial")}</Chip>}
                   <Chip tone="draft" icon="pencil">{t("status.not_reviewed")}</Chip>
                 </div>

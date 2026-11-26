@@ -80,16 +80,14 @@ export function TitleBar({
   className?: string;
 }) {
   return (
-    <header className={cn("mb-24", className)}>
+    <header className={cn("mb-26", className)}>
       {leading ? <div className="mb-10">{leading}</div> : null}
-      <div className="flex flex-wrap items-end justify-between gap-x-14 gap-y-10">
-        <div className="min-w-0">
-          <h1 className="m-0 font-disp text-h2 leading-[1.05] tracking-disp text-ink sm:text-h1">
-            {title}
-          </h1>
-          {meta ? <p className="m-0 mt-4 text-caption text-dim-2">{meta}</p> : null}
+      <div className="flex flex-wrap items-start justify-between gap-x-22 gap-y-14">
+        <div className="min-w-0 max-w-[72ch]">
+          <h1 className="m-0 font-serif text-h2 leading-[1.15] text-ink sm:text-h1 sm:leading-[1.15]">{title}</h1>
+          {meta ? <p className="m-0 mt-8 font-sans text-body-s text-dim-2">{meta}</p> : null}
         </div>
-        {actions ? <div className="flex flex-wrap items-center gap-8">{actions}</div> : null}
+        {actions ? <div className="flex flex-none flex-wrap items-center gap-10">{actions}</div> : null}
       </div>
     </header>
   );
@@ -119,7 +117,7 @@ export function SectionHead({
         className
       )}
     >
-      <Tag id={id} className="m-0 font-disp text-h3 text-ink">
+      <Tag id={id} className="m-0 font-serif text-h3 text-ink">
         {title}
       </Tag>
       {caption ? <span className="font-sans text-caption text-dim-2">{caption}</span> : null}

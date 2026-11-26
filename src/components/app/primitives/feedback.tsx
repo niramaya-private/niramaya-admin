@@ -64,7 +64,7 @@ export function EmptyState({
       >
         <Icon name={icon ?? "plus"} size={26} className="[stroke-width:1.7]" />
       </span>
-      <h3 className="m-0 font-disp text-h3 leading-[1.2] tracking-disp text-ink">{title}</h3>
+      <h3 className="m-0 font-serif text-h3 text-ink">{title}</h3>
       {body ? <Helper className="max-w-[42ch]">{body}</Helper> : null}
       {action ? (
         <div className="mt-4 flex flex-wrap items-center justify-center gap-12">{action}</div>

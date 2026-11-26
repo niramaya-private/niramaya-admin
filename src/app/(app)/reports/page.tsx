@@ -76,7 +76,7 @@ function Reports() {
         ) : (
           <>
             <div className="mt-14"><ColumnChart points={pts} height={180} showValues={pts.length <= 31} /></div>
-            <p className="m-0 mt-8 flex justify-between font-num text-micro uppercase tracking-micro text-dim-2"><span>{pts[0].day}</span><span>{pts[pts.length - 1].day}</span></p>
+            <p className="m-0 mt-8 flex justify-between font-sans text-caption text-dim-2"><span>{pts[0].day}</span><span>{pts[pts.length - 1].day}</span></p>
           </>
         )}
       </Panel>

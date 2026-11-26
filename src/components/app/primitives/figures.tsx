@@ -14,7 +14,7 @@ export function Stat({
 }) {
   return (
     <div className={cn("min-w-0", className)}>
-      <span className="block font-num text-micro uppercase tracking-micro text-dim">{label}</span>
+      <span className="block font-sans text-caption text-dim-2">{label}</span>
       <span className="money mt-2 block text-body">{value}</span>
     </div>
   );

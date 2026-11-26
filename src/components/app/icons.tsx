@@ -3,7 +3,7 @@ import * as React from "react";
 import { cn } from "@/lib/utils";
 
 /**
- * Sorted · icons
+ * icons
  *
  * Every glyph is authored on a 24×24 grid at a 2px stroke, which lands at
  * ~1.42px once drawn at the chip's 17px: the weight the system is tuned to.

@@ -77,7 +77,7 @@ export function Drawer({
       >
         <header className="flex flex-none items-start justify-between gap-14 border-b border-rule px-24 py-18">
           <div className="min-w-0">
-            <h2 id={titleId} className="m-0 font-disp text-h4 leading-[1.15] tracking-disp text-ink">
+            <h2 id={titleId} className="m-0 font-serif text-h3 text-ink">
               {title}
             </h2>
             {chips ? <div className="mt-8 flex flex-wrap items-center gap-8">{chips}</div> : null}
@@ -104,7 +104,7 @@ export function Facts({ items, className }: { items: { label: React.ReactNode; v
     <dl className={cn("m-0 grid gap-14", className)}>
       {items.map((item, i) => (
         <div key={i} className="min-w-0">
-          <dt className="font-num text-micro uppercase tracking-micro text-dim">{item.label}</dt>
+          <dt className="font-sans text-caption text-dim-2">{item.label}</dt>
           <dd className="m-0 mt-2 break-words text-body-s text-ink">{item.value}</dd>
         </div>
       ))}
@@ -116,7 +116,7 @@ export function Facts({ items, className }: { items: { label: React.ReactNode; v
 export function Block({ title, children, className }: { title?: React.ReactNode; children: React.ReactNode; className?: string }) {
   return (
     <section className={cn("mb-14 rounded-sm border-hair border-rule bg-bg p-14", className)}>
-      {title ? <h3 className="m-0 mb-10 font-num text-label font-normal uppercase tracking-label text-dim">{title}</h3> : null}
+      {title ? <h3 className="m-0 mb-10 font-sans text-caption font-semibold text-dim-2">{title}</h3> : null}
       {children}
     </section>
   );

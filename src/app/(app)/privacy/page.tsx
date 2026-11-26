@@ -93,7 +93,7 @@ function Privacy() {
               shortcuts={{ group: t("privacy.title"), primary: true, actions: [{ keys: "o", description: t("table.open_row"), run: (r) => pick(r) }] }}
               emptyState={<div className="flex items-center gap-18"><Mascot state="done" size={80} /><EmptyState title={t("privacy.empty")} body={t("privacy.empty_hint")} /></div>}
             />
-            {data ? <p className="m-0 mt-14 border-t border-rule pt-12 font-num text-micro uppercase tracking-micro text-dim">{t("privacy.foot")}</p> : null}
+            {data ? <p className="m-0 mt-14 border-t border-rule pt-12 font-sans text-caption text-dim-2">{t("privacy.foot")}</p> : null}
           </Panel>
         )}
         <Panel className="xl:sticky xl:top-0">
