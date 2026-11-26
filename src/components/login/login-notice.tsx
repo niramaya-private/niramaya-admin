@@ -30,7 +30,7 @@ export const LoginNotice = React.forwardRef<HTMLDivElement, { error: LoginError 
       >
         <div className="mb-6 flex items-center gap-8">
           <span aria-hidden className="inline-block h-12 w-12 rounded-pill bg-alert" />
-          <span className="font-num text-label uppercase text-alert">
+          <span className="font-sans text-caption font-medium text-alert">
             {error.terminal ? t("login.blocked") : t("login.did_not_work")}
           </span>
         </div>

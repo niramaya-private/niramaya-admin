@@ -8,10 +8,10 @@ import type { Tokens } from "@/lib/types";
 import { Button } from "@/components/shadcn/button";
 import { Input } from "@/components/shadcn/input";
 import { Label } from "@/components/shadcn/label";
-import { LoginCards } from "@/components/login/login-cards";
+import { LoginPanel } from "@/components/login/login-panel";
 import { LoginNotice, type LoginError } from "@/components/login/login-notice";
 import { OtpInput } from "@/components/login/otp-input";
-import { Wordmark } from "@/components/app/wordmark";
+import { Mark } from "@/components/art/mark";
 import { useAuth } from "@/components/Auth";
 import { errText, t } from "@/i18n";
 
@@ -107,16 +107,19 @@ export default function LoginPage() {
   const notice: LoginError | null = error ? (locked ? { title: t("login.locked_title"), fix: t("login.locked_body"), terminal: true } : { title: error.text }) : null;
 
   return (
-    <main className="min-h-screen bg-bg text-ink">
-      <div className="mx-auto grid min-h-screen max-w-[1180px] content-center items-center gap-32 px-22 py-32 lg:grid-cols-[minmax(0,420px)_1fr] lg:gap-64 lg:px-44 lg:py-44">
-        {/* ── form ─────────────────────────────────────────────────────── */}
-        <section className="order-1 w-full lg:order-none">
-          <Wordmark className="mb-32" />
-          <span className="block font-num text-label uppercase text-dim">{t(second ? "login.step2_of" : "login.step1_of")}</span>
-          <h1 className="mt-12 font-disp text-h1 tracking-disp text-ink">{title}</h1>
-          <p className="mt-12 max-w-[42ch] font-sans text-body text-dim-2">{sub}</p>
+    <main className="grid min-h-screen bg-bg text-ink lg:grid-cols-[minmax(0,1.05fr)_minmax(0,1fr)]">
+      {/* ── form ─────────────────────────────────────────────────────── */}
+      <section className="flex min-h-screen flex-col px-22 py-26 lg:px-64">
+        <div className="flex items-center gap-10">
+          <Mark size={30} />
+          <span className="font-serif text-h3 font-medium leading-none">Niramaya</span>
+        </div>
+        <div className="m-auto w-full max-w-[400px] py-32">
+          <span className="block font-sans text-caption font-medium text-dim-2">{t(second ? "login.step2_of" : "login.step1_of")}</span>
+          <h1 className="mt-12 font-serif text-h2 text-ink">{title}</h1>
+          <p className="mt-8 max-w-[42ch] font-sans text-body text-dim-2">{sub}</p>
 
-          <div className="mt-32 flex flex-col gap-18">
+          <div className="mt-26 flex flex-col gap-18">
             {notice ? <LoginNotice ref={noticeRef} error={notice} /> : null}
 
             <form
@@ -167,7 +170,7 @@ export default function LoginPage() {
                     <img src={qr} alt={t("login.qr_alt")} width={160} height={160} className="h-[160px] w-[160px] flex-none rounded-sm border-hair border-line bg-surface p-4" />
                   ) : null}
                   <div className="min-w-0">
-                    <span className="font-num text-label uppercase text-dim">{t("login.secret_label")}</span>
+                    <span className="font-sans text-caption font-medium text-dim-2">{t("login.secret_label")}</span>
                     <p className="m-0 mt-4 break-all font-num text-caption text-ink">{secret}</p>
                     <p className="m-0 mt-12 font-sans text-caption text-dim-2">{t("login.enroll_note")}</p>
                   </div>
@@ -203,16 +206,16 @@ export default function LoginPage() {
             </form>
 
             <p className="m-0 font-sans text-caption text-dim-2">{t("login.admin_only")}</p>
-            <p className="m-0 font-num text-micro uppercase tracking-micro text-dim">
-              {t("brand.disclaimer")} v{process.env.NEXT_PUBLIC_APP_VERSION}
-            </p>
           </div>
-        </section>
-        {/* ── art ──────────────────────────────────────────────────────── */}
-        <section className="order-0 flex items-center justify-center lg:order-none">
-          <LoginCards progress={progress} done={done} className="h-auto w-full max-w-[520px]" />
-        </section>
-      </div>
+        </div>
+        <p className="m-0 font-sans text-caption text-dim-2">
+          {t("login.footer")} · v{process.env.NEXT_PUBLIC_APP_VERSION}
+        </p>
+      </section>
+      {/* ── brand panel ──────────────────────────────────────────────── */}
+      <aside className="hidden lg:block">
+        <LoginPanel progress={progress} done={done} />
+      </aside>
     </main>
   );
 }
