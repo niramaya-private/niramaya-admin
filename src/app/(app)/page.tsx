@@ -83,7 +83,7 @@ export default function Overview() {
 
   // The checklist is honest: a step is done only when the API says there is nothing left to do.
   const steps: Step[] = [
-    { key: "chain", done: Boolean(chain?.ok), title: t("overview.s.chain"), body: t("overview.s.chain_body"), cta: t("overview.verify"), href: "/audit?verify=1" },
+    { key: "chain", done: Boolean(chain?.ok), title: t("overview.s.chain"), body: "", cta: t("overview.verify"), href: "/audit?verify=1" },
     { key: "approvals", done: a.data.length === 0, title: t("overview.s.approvals"), body: t("overview.s.approvals_body", { n: a.data.length }), cta: t("overview.review"), href: "/approvals?open=oldest" },
     { key: "bg", done: bg.data.length === 0, title: t("overview.s.bg"), body: t("overview.s.bg_body", { n: bg.data.length }), cta: t("overview.review"), href: "/break-glass" },
     { key: "privacy", done: pr.data.length === 0, title: t("overview.s.privacy"), body: t("overview.s.privacy_body", { n: pr.data.length }), cta: t("overview.open"), href: "/privacy" },
@@ -130,7 +130,6 @@ export default function Overview() {
 
       <Panel className="mt-22">
         <h2 className="m-0 font-serif text-h3">{t("overview.checks_title")}</h2>
-        <p className="m-0 mt-6 max-w-[60ch] text-caption text-dim-2">{t("overview.checks_sub")}</p>
         <p className="m-0 mt-18 text-caption font-semibold">{t("overview.checks_done", { a: doneCount, b: steps.length })}</p>
         <Bar percent={(doneCount / steps.length) * 100} fill="bg-ink" label={t("overview.checks_done", { a: doneCount, b: steps.length })} className="mt-8" />
         <ul className="m-0 mt-14 list-none p-0">
@@ -147,7 +146,7 @@ export default function Overview() {
               </span>
               <div className="min-w-0 flex-1">
                 <p className={cn("m-0 text-body-s", s.done ? "text-dim-2" : "font-semibold text-ink")}>{s.title}</p>
-                {!s.done ? <p className="m-0 mt-2 text-caption text-dim-2">{s.body}</p> : null}
+                {!s.done && s.body ? <p className="m-0 mt-2 text-caption text-dim-2">{s.body}</p> : null}
               </div>
               {!s.done ? (
                 <Button asChild size="sm" variant={s.key === "approvals" ? "primary" : "ghost"}>
@@ -159,7 +158,6 @@ export default function Overview() {
             </li>
           ))}
         </ul>
-        <p className="m-0 mt-14 border-t border-rule pt-14 text-caption text-dim-2">{t("overview.checks_note")}</p>
       </Panel>
 
       <Panel className="mt-22">
@@ -167,7 +165,7 @@ export default function Overview() {
         {todos.length === 0 ? (
           <div className="flex items-center gap-18">
             <Mascot state="done" size={80} />
-            <EmptyState title={t("overview.nothing")} body={t("overview.nothing_hint")} />
+            <EmptyState title={t("overview.nothing")} />
           </div>
         ) : (
           <ul className="m-0 mt-6 list-none p-0">
@@ -209,7 +207,6 @@ export default function Overview() {
               <span className="text-dim-2">DDInter</span>
             </LedgerRow>
           </ul>
-          <p className="m-0 mt-14 text-caption text-dim-2">{t("overview.trust_foot")}</p>
         </Panel>
         <Panel>
           <SectionLabel>{t("overview.clinic")}</SectionLabel>

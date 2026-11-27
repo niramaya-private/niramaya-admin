@@ -149,7 +149,6 @@ function Audit() {
     <>
       <TitleBar
         title={t("audit.title")}
-        meta={t("audit.sub")}
         actions={
           <>
             <Button variant="ghost" onClick={exportCsv}><Icon name="download" size={15} />{t("audit.export")}</Button>
@@ -220,9 +219,8 @@ function Audit() {
             onLoadMore={loadMore}
             loadingMore={loadingMore}
             shortcuts={{ group: t("audit.title"), primary: true, actions: [{ keys: "o", description: t("table.open_row"), run: (r) => setSel(r) }] }}
-            emptyState={<EmptyState title={t("audit.empty")} body={t("audit.empty_hint")} />}
+            emptyState={<EmptyState title={t("audit.empty")} />}
           />
-          {first.data ? <p className="m-0 mt-14 border-t border-rule pt-12 font-sans text-caption text-dim-2">{t("audit.foot", { n: rows.length })}</p> : null}
         </Panel>
       )}
       <Drawer

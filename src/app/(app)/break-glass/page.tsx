@@ -6,7 +6,6 @@ import { useUrlState } from "@/lib/url-state";
 import type { BG } from "@/lib/types";
 import { Button } from "@/components/shadcn/button";
 import { EmptyState, Notice, Panel, SectionLabel, Skeleton, TitleBar } from "@/components/app/primitives";
-import { Callout } from "@/components/app/blocks";
 import { Chip, Status } from "@/components/app/chip";
 import { Field, Segmented } from "@/components/app/form";
 import { TextArea } from "@/components/app/blocks";
@@ -90,7 +89,7 @@ function BreakGlass() {
 
   return (
     <>
-      <TitleBar title={t("bg.title")} meta={t("bg.sub")} />
+      <TitleBar title={t("bg.title")} />
       <div className="mb-18">
         <Tabs label={t("bg.title")} value={tab} onChange={(v) => u.set({ tab: v, open: null })} tabs={[{ id: "review", label: t("bg.to_review"), count: lists.review.length }, { id: "open", label: t("bg.open_now"), count: lists.open.length }, { id: "done", label: t("bg.all_reviewed"), count: lists.done.length }]} />
       </div>
@@ -112,11 +111,10 @@ function BreakGlass() {
               emptyState={
                 <div className="flex items-center gap-18">
                   <Mascot state="done" size={80} />
-                  <EmptyState title={t("bg.empty")} body={t("bg.empty_hint")} />
+                  <EmptyState title={t("bg.empty")} />
                 </div>
               }
             />
-            {data ? <p className="m-0 mt-14 border-t border-rule pt-12 font-sans text-caption text-dim-2">{t("bg.foot")}</p> : null}
           </Panel>
         )}
         <Panel className="xl:sticky xl:top-0">
@@ -126,7 +124,6 @@ function BreakGlass() {
           ) : (
             <div className="mt-14 flex flex-col gap-14">
               <Facts items={[{ label: t("bg.doctor"), value: sel.doctor }, { label: t("bg.patient"), value: <span className="whitespace-nowrap font-num text-caption">{t("bg.patient_ref", { ref: sel.patient_ref })}</span> }, { label: t("bg.when"), value: when(sel.created_at) }, { label: t("bg.reason"), value: sel.reason }]} />
-              <Callout icon="eye" title={t("bg.see_title")}>{t("bg.see_body")}</Callout>
               <div className="flex flex-col gap-8">
                 <span className="text-body-s font-medium">{t("bg.verdict")}</span>
                 <Segmented name="verdict" ariaLabel={t("bg.verdict")} value={outcome} onChange={setOutcome} options={(["justified", "unjustified"] as const).map((o) => ({ value: o, label: t(`bg.${o}`) }))} />

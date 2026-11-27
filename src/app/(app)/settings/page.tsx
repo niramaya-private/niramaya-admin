@@ -18,9 +18,12 @@ import { errText, t } from "@/i18n";
 type Setting = { key: string; value: Record<string, string | number | boolean>; allowed_fields: string[] };
 type Vals = Record<string, Record<string, string | number | boolean>>;
 
+/** Only the fields with a numeric range keep their hint: the range is not obvious from the label. */
+const RANGED = new Set(["security.idle_minutes", "security.max_break_glass_per_day"]);
+
 function SettingField({ id, group, name, value, error, onChange }: { id: string; group: "clinic" | "security"; name: string; value: string; error?: string; onChange: (v: string) => void }) {
   return (
-    <Field id={id} label={t(`settings.${group}.${name}`)} helper={t(`settings.${group}.${name}_hint`)}>
+    <Field id={id} label={t(`settings.${group}.${name}`)} helper={RANGED.has(`${group}.${name}`) ? t(`settings.${group}.${name}_hint`) : undefined}>
       <Input id={id} type={group === "security" ? "number" : "text"} value={value} invalid={Boolean(error)} onChange={(e) => onChange(e.target.value)} />
       {error ? <span role="alert" className="text-caption text-alert">{error}</span> : null}
     </Field>
@@ -83,7 +86,7 @@ function Settings() {
   const on = Boolean(v.procedure_second_review.on);
   return (
     <>
-      <TitleBar title={t("settings.title")} meta={t("settings.sub")} />
+      <TitleBar title={t("settings.title")} />
       <div className="grid items-start gap-22 lg:grid-cols-[200px_minmax(0,1fr)]">
         <nav aria-label={t("settings.sections")} className="flex flex-row flex-nowrap gap-2 overflow-x-auto lg:flex-col lg:overflow-visible">
           {sections.map((s) => (
@@ -108,7 +111,6 @@ function Settings() {
               <div className="mt-14 flex flex-col gap-18">
                 {security.data.allowed_fields.map((f) => <SettingField key={f} id={`${baseId}-security-${f}`} group="security" name={f} value={String(v.security[f] ?? "")} error={errs[`security.${f}`]} onChange={(x) => set("security", f, x)} />)}
               </div>
-              <p className="m-0 mt-14 border-t border-rule pt-12 text-caption text-dim-2">{t("settings.audited")}</p>
             </Panel>
           ) : null}
           {section === "safety" ? (
@@ -126,13 +128,12 @@ function Settings() {
               <Callout className="mt-18" icon="rules" title={t("settings.safety.reviewed_title")}>
                 {t("settings.safety.reviewed_body")} <Link href="/safety-rules" className="text-ink underline underline-offset-[3px]">{t("nav.safety_rules")}</Link>
               </Callout>
-              <p className="m-0 mt-14 border-t border-rule pt-12 text-caption text-dim-2">{t("settings.audited")}</p>
             </Panel>
           ) : null}
           {changed.length > 0 ? (
             <div role="region" aria-label={t("settings.unsaved")} className="sticky bottom-0 z-10 flex flex-wrap items-center gap-x-14 gap-y-8 rounded-panel border-hair border-ink bg-ink px-24 py-14 text-bg">
               <b className="font-semibold">{t("settings.unsaved_n", { n: changed.length })}</b>
-              <span className="min-w-0 flex-1 text-caption text-rail-dim">{t("settings.unsaved_note")}</span>
+              <span className="min-w-0 flex-1" />
               <Button variant="ghost" size="sm" onClick={discard} disabled={busy}>{t("settings.discard")}</Button>
               <Button size="sm" className="border-bg bg-bg text-ink hover:bg-ink-wash" busy={busy} onClick={save}>{t("settings.save_changes")}</Button>
             </div>

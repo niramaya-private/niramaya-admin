@@ -73,8 +73,8 @@ function Rules() {
 
   return (
     <>
-      <TitleBar title={t("rules.title")} meta={t("rules.sub")} actions={<Button disabled title={t("rules.no_review_api")}><Icon name="approvals" size={15} />{t("rules.request_review")}</Button>} />
-      {data ? <Callout className="mb-22" tone="risk" icon="alert" title={t("rules.banner", { a: draft, b: data.rules.length })}>{data.ruleset.note} {t("rules.no_review_api")}</Callout> : null}
+      <TitleBar title={t("rules.title")} actions={<Button disabled title={t("rules.no_review_api")}><Icon name="approvals" size={15} />{t("rules.request_review")}</Button>} />
+      {data ? <Callout className="mb-22" tone="risk" icon="alert" title={t("rules.banner", { a: draft, b: data.rules.length })}>{data.ruleset.note}</Callout> : null}
       <FilterBar
         slotRef={setSlot}
         tabs={<Tabs label={t("rules.title")} value={tab} onChange={(v) => u.set({ tab: v, q: null })} tabs={[{ id: "rules", label: t("rules.tab_rules"), count: data?.rules.length }, { id: "procedures", label: t("rules.tab_procs"), count: data?.procedures.length }]} />}
@@ -112,11 +112,10 @@ function Rules() {
       ) : (
         <Panel>
           {tab === "rules" ? (
-            <DataTable key="rules" data={rules} columns={ruleColumns} getRowId={(r) => r.id} label={t("rules.title")} loading={loading} columnMenu columnMenuTarget={slot} densityStorageKey="rules" onRowClick={(r) => router.push(`/safety-rules/${r.id}`)} shortcuts={{ group: t("rules.title"), primary: true, actions: [{ keys: "o", description: t("table.open_row"), run: (r) => router.push(`/safety-rules/${r.id}`) }] }} emptyState={<EmptyState title={t("rules.empty")} body={t("rules.empty_hint")} />} />
+            <DataTable key="rules" data={rules} columns={ruleColumns} getRowId={(r) => r.id} label={t("rules.title")} loading={loading} columnMenu columnMenuTarget={slot} densityStorageKey="rules" onRowClick={(r) => router.push(`/safety-rules/${r.id}`)} shortcuts={{ group: t("rules.title"), primary: true, actions: [{ keys: "o", description: t("table.open_row"), run: (r) => router.push(`/safety-rules/${r.id}`) }] }} emptyState={<EmptyState title={t("rules.empty")} />} />
           ) : (
-            <DataTable key="procs" data={procs} columns={procColumns} getRowId={(p) => p.id} label={t("rules.tab_procs")} loading={loading} columnMenu columnMenuTarget={slot} densityStorageKey="procedures" onRowClick={(p) => router.push(`/safety-rules/${p.id}`)} shortcuts={{ group: t("rules.tab_procs"), primary: true, actions: [{ keys: "o", description: t("table.open_row"), run: (p) => router.push(`/safety-rules/${p.id}`) }] }} emptyState={<EmptyState title={t("rules.empty")} body={t("rules.empty_hint")} />} />
+            <DataTable key="procs" data={procs} columns={procColumns} getRowId={(p) => p.id} label={t("rules.tab_procs")} loading={loading} columnMenu columnMenuTarget={slot} densityStorageKey="procedures" onRowClick={(p) => router.push(`/safety-rules/${p.id}`)} shortcuts={{ group: t("rules.tab_procs"), primary: true, actions: [{ keys: "o", description: t("table.open_row"), run: (p) => router.push(`/safety-rules/${p.id}`) }] }} emptyState={<EmptyState title={t("rules.empty")} />} />
           )}
-          {data ? <p className="m-0 mt-14 flex items-center gap-8 border-t border-rule pt-12 font-sans text-caption text-dim-2"><Icon name="info" size={13} />{t("rules.foot")}</p> : null}
         </Panel>
       )}
     </>

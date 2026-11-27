@@ -46,7 +46,7 @@ export default function RuleDetail() {
       </div>
       <TitleBar
         title={rule ? t(`rules.kind.${rule.kind}`) : proc!.name}
-        meta={rule ? rule.text : t("rules.proc_sub", { cat: proc!.category })}
+        meta={rule ? rule.text : proc!.category}
         actions={<Button disabled title={t("rules.no_review_api")}><Icon name="approvals" size={15} />{t("rules.mark_reviewed")}</Button>}
       />
       <div className="grid items-start gap-22 xl:grid-cols-[minmax(0,1fr)_380px]">
@@ -104,7 +104,7 @@ export default function RuleDetail() {
             <SectionLabel>{t("rules.history")}</SectionLabel>
             <div className="mt-14 flex gap-12">
               <span aria-hidden className="mt-4 h-10 w-10 flex-none rounded-pill border-hair border-dashed border-dim-2" />
-              <div><p className="m-0 text-body-s text-dim-2">{t("rules.hist_none")}</p><p className="m-0 text-caption text-dim-2">{t("rules.hist_note")}</p></div>
+              <p className="m-0 text-body-s text-dim-2">{t("rules.hist_none")}</p>
             </div>
           </Panel>
         </div>
@@ -120,7 +120,6 @@ export default function RuleDetail() {
             </Field>
             <Button disabled>{t("rules.send_approval")}</Button>
             <Button variant="ghost" disabled>{t("rules.propose")}</Button>
-            <p className="m-0 text-caption text-dim-2">{t("rules.read_only")}</p>
           </div>
         </Panel>
       </div>

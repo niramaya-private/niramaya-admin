@@ -126,7 +126,7 @@ function StaffList() {
 
   return (
     <>
-      <TitleBar title={t("staff.title")} meta={t("staff.sub")} actions={<Button onClick={() => setOpen(true)}><Icon name="plus" size={15} />{t("staff.add")}</Button>} />
+      <TitleBar title={t("staff.title")} actions={<Button onClick={() => setOpen(true)}><Icon name="plus" size={15} />{t("staff.add")}</Button>} />
       <FilterBar
         slotRef={setSlot}
         tabs={<Tabs label={t("audit.saved_views")} value={view} onChange={(id) => { const v = VIEWS.find((x) => x.id === id); if (v) u.set({ ...v.patch, offset: null }); }} tabs={VIEWS.map((v) => ({ id: v.id, label: t(`staff.view.${v.id}`) }))} />}
@@ -189,9 +189,9 @@ function StaffList() {
                 { keys: "x", description: t("staff.select_row"), run: (s) => toggle(s.id) },
               ],
             }}
-            emptyState={<EmptyState title={t("staff.empty")} body={t("staff.empty_hint")} action={<Button variant="ghost" onClick={() => setOpen(true)}><Icon name="plus" size={15} />{t("staff.add")}</Button>} />}
+            emptyState={<EmptyState title={t("staff.empty")} action={<Button variant="ghost" onClick={() => setOpen(true)}><Icon name="plus" size={15} />{t("staff.add")}</Button>} />}
           />
-          {list.data ? <Pager offset={offset} page={PAGE} total={total} onPage={(o) => u.set({ offset: String(o) })} note={t("staff.foot")} /> : null}
+          {list.data ? <Pager offset={offset} page={PAGE} total={total} onPage={(o) => u.set({ offset: String(o) })} /> : null}
         </Panel>
       )}
       <AddStaff open={open} onClose={() => setOpen(false)} depts={depts.data ?? []} done={() => { setOpen(false); list.reload(); }} />
@@ -241,13 +241,13 @@ function AddStaff({ open, onClose, depts, done }: { open: boolean; onClose: () =
           <Segmented name={`${id}-role`} ariaLabel={t("staff.role")} value={f.role} onChange={(v) => set("role", v)} options={["doctor", "frontdesk", "admin"].map((r) => ({ value: r, label: t(`role.${r}`) }))} />
         </div>
         <Field id={`${id}-name`} label={t("staff.name")}><Input id={`${id}-name`} value={f.name} onChange={(e) => set("name", e.target.value)} required minLength={2} /></Field>
-        <Field id={`${id}-ident`} label={t("login.identifier")} helper={t("staff.identifier_hint")}><Input id={`${id}-ident`} value={f.identifier} onChange={(e) => set("identifier", e.target.value)} required /></Field>
+        <Field id={`${id}-ident`} label={t("login.identifier")}><Input id={`${id}-ident`} value={f.identifier} onChange={(e) => set("identifier", e.target.value)} required /></Field>
         <Field id={`${id}-lang`} label={t("staff.language")}>
           <Select id={`${id}-lang`} value={f.language} onChange={(e) => set("language", e.target.value)}>{LANGS.map((l) => <option key={l} value={l}>{l}</option>)}</Select>
         </Field>
         {f.role === "doctor" ? (
           <>
-            <Field id={`${id}-reg`} label={t("staff.registration")} helper={regMissing && f.name ? t("staff.registration_need") : t("staff.registration_hint")}>
+            <Field id={`${id}-reg`} label={t("staff.registration")} helper={regMissing && f.name ? t("staff.registration_need") : undefined}>
               <Input id={`${id}-reg`} className="font-num" value={f.registration_no} onChange={(e) => set("registration_no", e.target.value)} required />
             </Field>
             <Field id={`${id}-spec`} label={t("staff.specialty")}><Input id={`${id}-spec`} value={f.specialty} onChange={(e) => set("specialty", e.target.value)} /></Field>

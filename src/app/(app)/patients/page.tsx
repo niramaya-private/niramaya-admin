@@ -78,15 +78,14 @@ export default function Patients() {
   );
   return (
     <>
-      <TitleBar title={t("patients.title")} meta={t("patients.sub")} />
-      <Callout className="mb-22" icon="privacy" title={t("patients.note_title")}>{t("patients.note")}</Callout>
+      <TitleBar title={t("patients.title")} />
       <FilterBar search={{ value: q, onChange: setQ, placeholder: t("patients.search"), label: t("common.search") }} />
       {error ? (
         <Notice title={errText(error)} body={t("common.nothing_lost")} onRetry={reload} />
       ) : (
         <Panel>
           <DataTable data={data ?? []} columns={columns} getRowId={(p) => p.id} label={t("patients.title")} loading={loading} densityStorageKey="patients" shortcuts={{ group: t("patients.title"), primary: true, actions: [{ keys: "r", description: t("patients.reveal"), run: (p) => openReveal(p) }] }} emptyState={<EmptyState title={t("patients.empty")} />} />
-          {data ? <Pager offset={offset} page={PAGE} total={total} onPage={setOffset} note={t("patients.foot")} /> : null}
+          {data ? <Pager offset={offset} page={PAGE} total={total} onPage={setOffset} /> : null}
         </Panel>
       )}
       <Modal open={!!sel} onClose={() => setSel(null)} title={t("patients.reveal_title")}>

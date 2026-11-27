@@ -17,9 +17,6 @@ import { errText, t } from "@/i18n";
 
 type Step = "identifier" | "code" | "enroll" | "verify";
 
-/** How long the cards hold their finished pose before the console opens. */
-const SUCCESS_BEAT_MS = 700;
-
 export default function LoginPage() {
   const { signIn } = useAuth();
   const [step, setStep] = useState<Step>("identifier");
@@ -32,7 +29,6 @@ export default function LoginPage() {
   const [demo, setDemo] = useState(false);
   const [error, setError] = useState<{ text: string; code: string } | null>(null);
   const [busy, setBusy] = useState(false);
-  const [done, setDone] = useState(false);
   // The double-submit guard lives in a ref as well as in state: two clicks in one React batch both read the old `busy`.
   const inFlight = useRef(false);
   const noticeRef = useRef<HTMLDivElement>(null);
@@ -100,15 +96,10 @@ export default function LoginPage() {
         const r = await api<Tokens>("/api/admin/auth/mfa", {
           body: challenge ? { challenge_token: challenge, code: totpCode.trim() } : { identifier: identifier.trim(), code: totpCode.trim() },
         });
-        setDone(true);
-        const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-        if (!reduced) await new Promise((resolve) => setTimeout(resolve, SUCCESS_BEAT_MS));
         signIn(r.data);
       }
     });
 
-  // How far along the sign-in is, for the cards: a plausible identifier, a code sent, then each half of the digits.
-  const progress = step === "identifier" ? (identifier.trim().length >= 3 ? 1 : 0) : step === "code" ? (code.length >= 6 ? 3 : 2) : totpCode.length >= 6 ? 4 : totpCode.length >= 3 ? 3 : 2;
   const second = step === "enroll" || step === "verify";
   const ready = step === "identifier" ? identifier.trim().length >= 3 : step === "code" ? code.length === 6 : totpCode.length === 6;
   const startOver = () => {
@@ -119,7 +110,7 @@ export default function LoginPage() {
   };
   const cta = step === "identifier" ? t("login.continue") : step === "code" ? t("login.continue") : step === "enroll" ? t("login.enroll_confirm") : t("login.verify");
   const title = step === "identifier" ? t("login.title") : step === "code" ? t("login.title_code") : step === "enroll" ? t("login.title_enroll") : t("login.title_verify");
-  const sub = step === "identifier" ? t("login.sub") : step === "code" ? t("login.code_first", { who: identifier }) : step === "enroll" ? t("login.enroll_intro") : t("login.totp_hint");
+  const sub = step === "code" ? t("login.code_first", { who: identifier }) : step === "enroll" ? t("login.enroll_intro") : "";
   const notice: LoginError | null = error ? (locked ? { title: t("login.locked_title"), fix: t("login.locked_body"), terminal: true } : { title: error.text }) : null;
 
   return (
@@ -133,7 +124,7 @@ export default function LoginPage() {
         <div className="m-auto w-full max-w-[400px] py-32">
           <span className="block font-sans text-caption font-medium text-dim-2">{t(second ? "login.step2_of" : "login.step1_of")}</span>
           <h1 className="mt-12 font-serif text-h2 text-ink">{title}</h1>
-          <p className="mt-8 max-w-[42ch] font-sans text-body text-dim-2">{sub}</p>
+          {sub ? <p className="mt-8 max-w-[42ch] font-sans text-body text-dim-2">{sub}</p> : null}
 
           <div className="mt-26 flex flex-col gap-18">
             {notice ? <LoginNotice ref={noticeRef} error={notice} /> : null}
@@ -161,7 +152,6 @@ export default function LoginPage() {
                     disabled={busy}
                     autoFocus
                   />
-                  <p className="m-0 font-sans text-caption text-dim-2">{t("login.identifier_hint")}</p>
                 </div>
               ) : null}
 
@@ -188,7 +178,6 @@ export default function LoginPage() {
                   <div className="min-w-0">
                     <span className="font-sans text-caption font-medium text-dim-2">{t("login.secret_label")}</span>
                     <p className="m-0 mt-4 break-all font-num text-caption text-ink">{secret}</p>
-                    <p className="m-0 mt-12 font-sans text-caption text-dim-2">{t("login.enroll_note")}</p>
                   </div>
                 </div>
               ) : null}
@@ -221,16 +210,15 @@ export default function LoginPage() {
               ) : null}
             </form>
 
-            <p className="m-0 font-sans text-caption text-dim-2">{t("login.admin_only")}</p>
           </div>
         </div>
         <p className="m-0 font-sans text-caption text-dim-2">
-          {t("login.footer")} · v{process.env.NEXT_PUBLIC_APP_VERSION}
+          v{process.env.NEXT_PUBLIC_APP_VERSION}
         </p>
       </section>
       {/* ── brand panel ──────────────────────────────────────────────── */}
       <aside className="hidden lg:block">
-        <LoginPanel progress={progress} done={done} />
+        <LoginPanel />
       </aside>
     </main>
   );

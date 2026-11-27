@@ -71,7 +71,7 @@ function Privacy() {
   );
   return (
     <>
-      <TitleBar title={t("privacy.title")} meta={t("privacy.sub")} />
+      <TitleBar title={t("privacy.title")} />
       <div className="mb-18">
         <Tabs label={t("privacy.title")} value={tab} onChange={(v) => u.set({ tab: v, open: null })} tabs={[{ id: "open", label: t("privacy.erasure"), count: all.filter((r) => r.status === "open").length }, { id: "resolved", label: t("privacy.resolved") }, { id: "all", label: t("common.all") }]} />
       </div>
@@ -90,9 +90,8 @@ function Privacy() {
               onRowClick={pick}
               rowClassName={(r) => (r.id === selId ? "bg-ink-wash" : undefined)}
               shortcuts={{ group: t("privacy.title"), primary: true, actions: [{ keys: "o", description: t("table.open_row"), run: (r) => pick(r) }] }}
-              emptyState={<EmptyState icon="check" title={t("privacy.empty")} body={t("privacy.empty_hint")} />}
+              emptyState={<EmptyState icon="check" title={t("privacy.empty")} />}
             />
-            {data ? <p className="m-0 mt-14 border-t border-rule pt-12 font-sans text-caption text-dim-2">{t("privacy.foot")}</p> : null}
           </Panel>
         )}
         <Panel className="xl:sticky xl:top-0">

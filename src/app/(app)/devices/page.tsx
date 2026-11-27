@@ -124,7 +124,6 @@ function CameraPanel({ id, name }: { id: string | null; name: string }) {
           </div>
         ) : null}
         {st?.frames != null ? <p className="m-0 font-num text-caption text-dim-2">{t("devices.camera_stats", { frames: st.frames, cand: st.candidates ?? 0, dec: st.decoded ?? 0 })}</p> : null}
-        <Callout icon="camera" title={t("devices.camera_note")}>{t("devices.camera_hint")}</Callout>
         <div className="flex flex-wrap items-center gap-8">
           <span className="text-caption text-dim-2">{t("devices.other_states")}</span>
           <Chip tone="draft" icon="clock">{t("devices.cam.waiting")}</Chip>
@@ -263,7 +262,6 @@ function Devices() {
     <>
       <TitleBar
         title={t("devices.title")}
-        meta={t("devices.sub")}
         actions={
           <>
             <Button variant="ghost" onClick={() => ask("all")}>{t("devices.revoke_all")}</Button>
@@ -319,12 +317,11 @@ function Devices() {
                 onRowClick={(d) => d.status === "active" && u.set({ selected: d.id })}
                 rowClassName={(d) => (d.id === selected ? "bg-ink-wash" : undefined)}
                 shortcuts={{ group: t("devices.title"), primary: true, actions: [{ keys: "o", description: t("devices.camera_pick"), run: (d) => (d.status === "active" ? u.set({ selected: d.id }) : false) }] }}
-                emptyState={<EmptyState title={t("devices.empty")} body={t("devices.empty_hint")} action={<Button variant="ghost" onClick={() => setReg(true)}><Icon name="plus" size={15} />{t("devices.register")}</Button>} />}
+                emptyState={<EmptyState title={t("devices.empty")} action={<Button variant="ghost" onClick={() => setReg(true)}><Icon name="plus" size={15} />{t("devices.register")}</Button>} />}
               />
-              {data ? <p className="m-0 mt-14 border-t border-rule pt-12 font-sans text-caption text-dim-2">{t("devices.showing", { n: Math.min(rows.length, 100), total: data.length })} {t("devices.online_means")}</p> : null}
+              {data ? <p className="m-0 mt-14 border-t border-rule pt-12 font-sans text-caption text-dim-2">{t("devices.showing", { n: Math.min(rows.length, 100), total: data.length })}</p> : null}
             </Panel>
           )}
-          <Callout icon="info" title={t("devices.final")}>{t("devices.final_body")}</Callout>
         </div>
         <div className="2xl:sticky 2xl:top-0">
           {cam ? (
@@ -332,7 +329,7 @@ function Devices() {
           ) : (
             <Panel>
               <SectionLabel>{t("devices.camera_pick")}</SectionLabel>
-              <EmptyState title={t("devices.camera_pick_title")} body={t("devices.camera_pick_hint")} />
+              <EmptyState title={t("devices.camera_pick_title")} />
             </Panel>
           )}
         </div>
@@ -342,7 +339,7 @@ function Devices() {
         <div className="flex flex-col gap-18">
           {err ? <Notice title={err} /> : null}
           <Field id={`${fid}-name`} label={t("devices.name")}><Input id={`${fid}-name`} value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} required minLength={2} /></Field>
-          <Field id={`${fid}-doc`} label={t("devices.doctor_ident")} helper={t("devices.doctor_hint")}><Input id={`${fid}-doc`} value={form.doctor} onChange={(e) => setForm({ ...form, doctor: e.target.value })} /></Field>
+          <Field id={`${fid}-doc`} label={t("devices.doctor_ident")}><Input id={`${fid}-doc`} value={form.doctor} onChange={(e) => setForm({ ...form, doctor: e.target.value })} /></Field>
           <div className="flex justify-end gap-12 border-t border-rule pt-18">
             <Button variant="ghost" onClick={() => setReg(false)}>{t("common.cancel")}</Button>
             <Button busy={busy} disabled={form.name.trim().length < 2} onClick={register}>{t("devices.register")}</Button>
@@ -352,7 +349,7 @@ function Devices() {
       <Modal open={!!assign} onClose={() => setAssign(null)} title={t("devices.assign_title", { name: assign?.d.name ?? "" })}>
         <div className="flex flex-col gap-18">
           {err ? <Notice title={err} /> : null}
-          <Field id={`${fid}-asg`} label={t("devices.doctor_ident")} helper={t("devices.assign_hint", { name: assign?.d.doctor_name ?? t("devices.unassigned") })}><Input id={`${fid}-asg`} value={assign?.doctor ?? ""} onChange={(e) => setAssign(assign ? { ...assign, doctor: e.target.value } : null)} /></Field>
+          <Field id={`${fid}-asg`} label={t("devices.doctor_ident")}><Input id={`${fid}-asg`} value={assign?.doctor ?? ""} onChange={(e) => setAssign(assign ? { ...assign, doctor: e.target.value } : null)} /></Field>
           <div className="flex justify-end gap-12 border-t border-rule pt-18">
             <Button variant="ghost" onClick={() => setAssign(null)}>{t("common.cancel")}</Button>
             <Button busy={busy} onClick={doAssign}>{assign?.doctor.trim() ? t("devices.assign") : t("devices.unassign")}</Button>

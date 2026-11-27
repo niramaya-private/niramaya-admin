@@ -39,14 +39,13 @@ function Consents() {
   );
   return (
     <>
-      <TitleBar title={t("consents.title")} meta={t("consents.sub")} />
+      <TitleBar title={t("consents.title")} />
       <FilterBar slotRef={setSlot} tabs={<Tabs label={t("consents.title")} value={u.get("show")} onChange={(v) => u.set({ show: v })} tabs={[{ id: "active", label: t("consents.active") }, { id: "all", label: t("common.all") }]} />} />
       {error ? (
         <Notice title={errText(error)} body={t("common.nothing_lost")} onRetry={reload} />
       ) : (
         <Panel>
           <DataTable data={data ?? []} columns={columns} getRowId={(c) => c.id} label={t("consents.title")} loading={loading} columnMenu columnMenuTarget={slot} densityStorageKey="consents" shortcuts={{ group: t("consents.title"), primary: true }} emptyState={<EmptyState title={t("consents.empty")} />} />
-          {data ? <p className="m-0 mt-14 border-t border-rule pt-12 font-sans text-caption text-dim-2">{t("consents.foot", { n: data.length })}</p> : null}
         </Panel>
       )}
     </>

@@ -46,7 +46,7 @@ export default function Departments() {
   );
   return (
     <>
-      <TitleBar title={t("dept.title")} meta={t("dept.sub")} />
+      <TitleBar title={t("dept.title")} />
       <form
         className="mb-18 flex max-w-[520px] items-center gap-12"
         onSubmit={(e) => {
@@ -65,8 +65,7 @@ export default function Departments() {
         <Notice title={errText(error)} body={t("common.nothing_lost")} onRetry={reload} />
       ) : (
         <Panel>
-          <DataTable data={data ?? []} columns={columns} getRowId={(d) => d.id} label={t("dept.title")} loading={loading} densityStorageKey="departments" shortcuts={{ group: t("dept.title"), primary: true }} emptyState={<EmptyState title={t("dept.empty")} body={t("dept.empty_hint")} />} />
-          {data ? <p className="m-0 mt-14 border-t border-rule pt-12 font-sans text-caption text-dim-2">{t("dept.foot")}</p> : null}
+          <DataTable data={data ?? []} columns={columns} getRowId={(d) => d.id} label={t("dept.title")} loading={loading} densityStorageKey="departments" shortcuts={{ group: t("dept.title"), primary: true }} emptyState={<EmptyState title={t("dept.empty")} />} />
         </Panel>
       )}
     </>

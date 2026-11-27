@@ -56,7 +56,6 @@ function Reports() {
     <>
       <TitleBar
         title={t("reports.title")}
-        meta={t("reports.sub")}
         actions={
           <>
             <Tabs label={t("reports.period")} value={String(days)} onChange={(n) => u.set({ days: n })} tabs={[7, 30, 90].map((n) => ({ id: String(n), label: t("reports.days", { n }) }))} />
@@ -119,7 +118,6 @@ function Reports() {
                 <Chip tone="draft" icon="pencil">{t("reports.drafts")} {ai.data.drafts - ai.data.confirmed}</Chip>
               </div>
               <Figure label={t("reports.edit_rate")} value={pct(ai.data.edit_rate)} />
-              <p className="m-0 mt-14 border-t border-rule pt-12 text-caption text-dim-2">{ai.data.note}</p>
             </>
           )}
         </Panel>
@@ -137,7 +135,6 @@ function Reports() {
                   </LedgerRow>
                 ))}
               </ul>
-              <p className="m-0 mt-14 border-t border-rule pt-12 text-caption text-dim-2">{t("reports.devices_foot")}</p>
             </>
           )}
         </Panel>

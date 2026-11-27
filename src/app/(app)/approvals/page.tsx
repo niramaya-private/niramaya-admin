@@ -61,7 +61,6 @@ function Detail({ r, me, onDone }: { r: ApprovalRow; me: string | undefined; onD
                 { label: t("approvals.rule"), value: <span className="whitespace-nowrap font-num text-caption">{o.rule_id ?? "-"}</span> },
               ]}
             />
-            <p className="m-0 mt-12 text-caption text-dim-2">{t("approvals.override_note")}</p>
           </>
         ) : (
           <Facts
@@ -84,14 +83,14 @@ function Detail({ r, me, onDone }: { r: ApprovalRow; me: string | undefined; onD
         <ol className="m-0 list-none p-0">
           {[
             { key: "req", title: t("approvals.t.requested"), sub: `${r.requested_by}, ${when(r.created_at)}`, now: false, todo: false },
-            { key: "wait", title: t("approvals.t.waiting"), sub: r.status === "pending" ? t("approvals.t.waiting_sub") : r.decided_by ? t("approvals.t.decided", { who: r.decided_by, at: when(r.decided_at) }) : t(`approvals.s.${r.status}`), now: r.status === "pending", todo: false },
-            { key: "done", title: t("approvals.t.done"), sub: t("approvals.t.done_sub"), now: false, todo: r.status === "pending" },
+            { key: "wait", title: t("approvals.t.waiting"), sub: r.status === "pending" ? "" : r.decided_by ? t("approvals.t.decided", { who: r.decided_by, at: when(r.decided_at) }) : t(`approvals.s.${r.status}`), now: r.status === "pending", todo: false },
+            { key: "done", title: t("approvals.t.done"), sub: "", now: false, todo: r.status === "pending" },
           ].map((s) => (
             <li key={s.key} className="flex gap-12 pb-12 last:pb-0">
               <span aria-hidden className={`mt-4 h-10 w-10 flex-none rounded-pill border-hair ${s.todo ? "border-dashed border-dim-2" : s.now ? "border-ink bg-bucket-guiltfree" : "border-ink bg-ink"}`} />
               <div className="min-w-0">
                 <p className={`m-0 text-body-s ${s.todo ? "text-dim-2" : "font-semibold"}`}>{s.title}</p>
-                <p className="m-0 text-caption text-dim-2">{s.sub}</p>
+                {s.sub ? <p className="m-0 text-caption text-dim-2">{s.sub}</p> : null}
               </div>
             </li>
           ))}
@@ -101,16 +100,16 @@ function Detail({ r, me, onDone }: { r: ApprovalRow; me: string | undefined; onD
       {r.status === "pending" ? (
         <Block title={t("approvals.your_decision")}>
           {done ? (
-            <Callout icon="check" title={t(`approvals.done_${done}`)}>{t("approvals.done_sub")}</Callout>
+            <Callout icon="check" title={t(`approvals.done_${done}`)} />
           ) : self ? (
             <Callout icon="clock" title={t("approvals.self_title")}>
               {t("approvals.self_body")} <span className="font-num">APPROVAL_SELF</span>
             </Callout>
           ) : (
             <div className="flex flex-col gap-12">
-              <Callout icon="rules" title={t("approvals.other_ok")}>{t("approvals.other_ok_sub")}</Callout>
+              <Callout icon="rules" title={t("approvals.other_ok")} />
               {rejecting ? (
-                <Field id={noteId} label={t("approvals.reject_reason")} hint={t("approvals.reject_hint")}>
+                <Field id={noteId} label={t("approvals.reject_reason")}>
                   <TextArea id={noteId} rows={3} value={note} onChange={(e) => setNote(e.target.value)} maxLength={200} autoFocus />
                 </Field>
               ) : null}
@@ -233,7 +232,6 @@ function Approvals() {
     <>
       <TitleBar
         title={t("approvals.title")}
-        meta={t("approvals.sub")}
         actions={
           <Button disabled={!oldest} onClick={() => u.set({ status: "pending", open: oldest?.id ?? null })}>{t("approvals.review_oldest")}</Button>
         }
@@ -279,14 +277,12 @@ function Approvals() {
             emptyState={
               <div className="flex items-center gap-18">
                 {status === "pending" && !type && !by ? <Mascot state="done" size={80} /> : null}
-                <EmptyState title={t(status === "pending" ? "approvals.empty" : "approvals.empty_other")} body={t("approvals.empty_hint")} />
+                <EmptyState title={t(status === "pending" ? "approvals.empty" : "approvals.empty_other")} />
               </div>
             }
           />
-          {data ? <p className="m-0 mt-14 flex items-center gap-8 border-t border-rule pt-12 font-sans text-caption text-dim-2"><Icon name="info" size={13} />{t("approvals.foot")}</p> : null}
         </Panel>
       )}
-      <Callout className="mt-22" icon="rules" title={t("approvals.what_needs")}>{t("approvals.what_needs_body")}</Callout>
       <Drawer
         open={!!sel}
         onClose={() => u.set({ open: null })}

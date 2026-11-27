@@ -235,7 +235,6 @@ export default function StaffDetail() {
                   <div><Button onClick={() => act(t("common.saved"), async () => { await api(`/api/admin/staff/${id}/schedule`, { method: "PUT", body: { windows } }); sched.reload(); })}>{t("sched.save")}</Button></div>
                 </div>
               )}
-              <p className="m-0 mt-14 border-t border-rule pt-12 text-caption text-dim-2">{t("sched.note")}</p>
             </Panel>
           ) : null}
           {tab === "leave" && doctor ? (
@@ -262,7 +261,6 @@ export default function StaffDetail() {
                   <div className="mt-14"><Button type="submit"><Icon name="plus" size={15} />{t("leave.add")}</Button></div>
                 </form>
               </div>
-              <p className="m-0 mt-14 border-t border-rule pt-12 text-caption text-dim-2">{t("leave.note")}</p>
             </Panel>
           ) : null}
           {tab === "devices" && doctor ? (
@@ -284,7 +282,6 @@ export default function StaffDetail() {
           <Panel>
             <SectionLabel>{t("staff.access")}</SectionLabel>
             <div className="mt-14 flex flex-col gap-12">
-              <p className="m-0 text-caption text-dim-2">{t("staff.access_note")}</p>
               {u.role === "admin" ? <Callout icon="key" title={u.mfa_enrolled ? t("staff.mfa_on") : t("staff.no_mfa")} /> : null}
               <Button variant="ghost" onClick={() => ask("signout")}><Icon name="logout" size={15} />{t("staff.signout_all")}</Button>
               {u.role === "admin" ? <Button variant="ghost" onClick={() => ask("reset")}><Icon name="key" size={15} />{t("staff.reset_mfa")}</Button> : null}

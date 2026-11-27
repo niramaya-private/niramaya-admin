@@ -55,7 +55,6 @@ export function ShortcutHelp({
       open={open}
       onClose={onClose}
       title={t("keys.title")}
-      description={t("keys.pause_note")}
       className="max-w-[780px]"
     >
       <div className="md:columns-2 md:gap-x-32">

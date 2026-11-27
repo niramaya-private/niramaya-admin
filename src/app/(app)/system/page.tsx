@@ -67,10 +67,9 @@ export default function System() {
     <>
       <TitleBar
         title={t("system.title")}
-        meta={t("system.sub")}
         actions={<Button busy={fetching} onClick={() => { reload(); setAt(new Date().toISOString()); }}><Icon name="refresh" size={15} />{t("system.check")}</Button>}
       />
-      <Callout className="mb-22" tone={allUp ? "quiet" : "risk"} icon={allUp ? "check" : "alert"} title={t("system.answer", { a: up, b: svc.length })}>{t("system.notice_sub")}</Callout>
+      <Callout className="mb-22" tone={allUp ? "quiet" : "risk"} icon={allUp ? "check" : "alert"} title={t("system.answer", { a: up, b: svc.length })} />
       <div className="grid items-start gap-22 lg:grid-cols-[1.4fr_1fr]">
         <Panel>
           <SectionLabel>{t("system.services")}</SectionLabel>
@@ -93,7 +92,6 @@ export default function System() {
                 </LedgerRow>
               ))}
             </ul>
-            <p className="m-0 mt-14 text-caption text-dim-2">{t("system.keys_note")}</p>
           </Panel>
           <AgentPanel />
           <Panel>

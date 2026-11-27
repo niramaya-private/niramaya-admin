@@ -62,7 +62,7 @@ export function NotificationsBell({ counts, className }: { counts: Record<NavCou
         className="max-w-[500px]"
       >
         {waiting.length === 0 ? (
-          <EmptyState icon="bell" className="py-10" title={t("bell.empty_title")} body={t("bell.empty_body")} />
+          <EmptyState icon="bell" className="py-10" title={t("bell.empty_title")} />
         ) : (
           <ul className="-mx-10 m-0 flex list-none flex-col gap-2 p-0">
             {waiting.map((i) => (

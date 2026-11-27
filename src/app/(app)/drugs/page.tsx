@@ -63,7 +63,7 @@ export default function Drugs() {
   ];
   return (
     <>
-      <TitleBar title={t("drugs.title")} meta={t("drugs.sub")} />
+      <TitleBar title={t("drugs.title")} />
       <Panel>
         <SectionLabel>{t("drugs.lookup")}</SectionLabel>
         <form className="mt-14 flex flex-wrap items-center gap-12" onSubmit={(e) => { e.preventDefault(); void look(); }}>
