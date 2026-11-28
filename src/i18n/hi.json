@@ -99,5 +99,10 @@
   "error.APPROVAL_REASON_REQUIRED": "बताएँ कि आप यह अनुरोध क्यों अस्वीकार कर रहे हैं।",
   "overview.l.errors": "सर्वर त्रुटियाँ, पिछले 24 घंटे",
   "time.just_now": "अभी-अभी",
-  "devices.showing": "{total} में से {n} दिख रहे हैं।"
+  "devices.showing": "{total} में से {n} दिख रहे हैं।",
+  "login.orb_approvals": "स्वीकृतियाँ",
+  "login.orb_staff": "स्टाफ",
+  "login.orb_devices": "डेस्क डिवाइस",
+  "login.orb_audit": "ऑडिट ट्रेल",
+  "login.hero_title": "क्लिनिक को सुरक्षित चलाएँ"
 }

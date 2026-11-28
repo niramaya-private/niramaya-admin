@@ -1,6 +1,15 @@
+import { Icon, type IconName } from "@/components/app/icons";
 import { Mark } from "@/components/art/mark";
+import { t } from "@/i18n";
 
-/** The pine side of the sign in screen, flat and still: just the brand. */
+const PARTS: { icon: IconName; label: string }[] = [
+  { icon: "approvals", label: "login.orb_approvals" },
+  { icon: "staff", label: "login.orb_staff" },
+  { icon: "devices", label: "login.orb_devices" },
+  { icon: "audit", label: "login.orb_audit" },
+];
+
+/** The pine side of the sign in screen, flat and still: the brand, one line and the four parts of the console. */
 export function LoginPanel() {
   return (
     <div className="rail-surface relative flex h-full min-h-screen flex-col justify-between overflow-hidden px-64 py-64">
@@ -8,6 +17,20 @@ export function LoginPanel() {
         <Mark size={34} />
         <span className="font-serif text-h3 font-medium leading-none">Niramaya</span>
       </div>
+      <div className="max-w-[460px]">
+        <h2 className="m-0 font-serif text-[44px] font-medium leading-[1.08] tracking-[-0.02em]">{t("login.hero_title")}</h2>
+        <ul className="m-0 mt-32 grid list-none grid-cols-2 gap-12 p-0">
+          {PARTS.map((p) => (
+            <li key={p.label} className="flex items-center gap-12 rounded-panel border-hair border-mint bg-rail-wash px-18 py-14 font-sans text-body-s text-rail-ink">
+              <span className="grid h-[34px] w-[34px] flex-none place-items-center rounded-pill bg-mint text-on-bucket">
+                <Icon name={p.icon} size={16} />
+              </span>
+              {t(p.label)}
+            </li>
+          ))}
+        </ul>
+      </div>
+      <span aria-hidden />
     </div>
   );
 }
