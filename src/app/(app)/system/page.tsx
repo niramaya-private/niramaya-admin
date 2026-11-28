@@ -10,19 +10,43 @@ import { Icon } from "@/components/app/icons";
 import { clock } from "@/components/app/format";
 import { errText, t } from "@/i18n";
 
-type Model = { configured: boolean; breaker?: string; models?: Record<string, string> };
+type Model = { configured: boolean; breaker?: string; models?: Record<string, string>; last_error?: string | null; last_error_at?: string | number | null; retry_in_s?: number | null };
 type Sys = { version: string; env: string; postgres: string; neo4j: string; storage: string; providers: Record<string, boolean | string | Model> };
 
 type Health = Record<string, unknown>;
 type Interaction = Record<string, unknown>;
+
+/** "half-open" and "half_open" are the same state. Anything the API sends that is not one of the three is shown as it came. */
+const breakerKey = (b: string | undefined) => (b ?? "").toLowerCase().replace(/-/g, "_");
+const breakerLabel = (b: string | undefined) => (["closed", "half_open", "open"].includes(breakerKey(b)) ? t(`system.breaker.${breakerKey(b)}`) : String(b ?? ""));
+const KNOWN_ERR = new Set(["LLM_QUOTA", "QUOTA", "KEY_REJECTED", "HTTP", "OPEN"]);
+/** The last error as a clause: the code in words when it is a known one, and the time when the API gives it. Nothing is guessed when it gives neither. */
+function lastError(code: unknown, at: unknown): string {
+  const c = typeof code === "string" && code ? code : null;
+  const time = typeof at === "number" ? new Date(at * 1000).toISOString() : typeof at === "string" && at ? at : null;
+  if (!c) return t("system.last_error_none");
+  const words = KNOWN_ERR.has(c) ? t(`system.err.${c}`) : c;
+  return time ? t("system.last_error_at", { code: c, words, time: clock(time) }) : t("system.last_error", { code: c, words });
+}
+
+/** Says in words what a model breaker that is not closed means, and what the model last reported. */
+function BreakerNote({ name, state, err, at, retry }: { name: string; state: string | undefined; err?: unknown; at?: unknown; retry?: number | null }) {
+  const k = breakerKey(state);
+  if (k !== "half_open" && k !== "open") return null;
+  return (
+    <Callout className="mt-14" tone="risk" icon="alert" title={t(`system.breaker_title.${k}`, { name })}>
+      <span className="block">{t(`system.breaker_note.${k}`, { retry: retry ? t("system.retry_in", { s: retry }) : "" })}</span>
+      <span className="mt-4 block font-num text-caption">{lastError(err, at)}</span>
+    </Callout>
+  );
+}
 const text = (v: unknown) => (v == null ? "" : typeof v === "object" ? "" : String(v));
 
 /**
  * Agent health and the interaction log. The agent service owns these two endpoints; until they answer, this card says so
  * plainly and keeps working (an unreachable service is Not checked, never healthy).
  */
-function AgentPanel() {
-  const health = useApi<Health>("/api/admin/agent/health");
+function AgentPanel({ health }: { health: ReturnType<typeof useApi<Health>> }) {
   const log = useApi<Interaction[]>("/api/admin/agent/interactions?limit=10");
   const down = !!health.error;
   const entries = health.data && typeof health.data === "object" ? Object.entries(health.data).filter(([, v]) => typeof v !== "object") : [];
@@ -36,7 +60,7 @@ function AgentPanel() {
         <ul className="m-0 mt-6 list-none p-0">
           {entries.map(([k, v]) => (
             <LedgerRow key={k} label={k.replace(/_/g, " ")}>
-              {typeof v === "boolean" ? (v ? <Status s="active" label={t("system.up")} /> : <Chip tone="stop" icon="alert">{t("system.down")}</Chip>) : <span className="font-num text-caption">{text(v)}</span>}
+              {typeof v === "boolean" ? (v ? <Status s="active" label={t("system.up")} /> : <Chip tone="stop" icon="alert">{t("system.down")}</Chip>) : k === "breaker" ? <Chip tone={breakerKey(String(v)) === "closed" ? "on" : "stop"} icon={breakerKey(String(v)) === "closed" ? "check" : "alert"}>{breakerLabel(String(v))}</Chip> : <span className="font-num text-caption">{text(v)}</span>}
             </LedgerRow>
           ))}
         </ul>
@@ -57,6 +81,7 @@ function AgentPanel() {
 
 export default function System() {
   const { data, error, reload, fetching } = useApi<Sys>("/api/admin/system");
+  const health = useApi<Health>("/api/admin/agent/health");
   const [at, setAt] = useState(() => new Date().toISOString());
   if (error) return <><TitleBar title={t("system.title")} /><Notice title={errText(error)} body={t("common.nothing_lost")} onRetry={reload} /></>;
   if (!data) return <><TitleBar title={t("system.title")} /><Skeleton className="h-[240px] w-full rounded-panel opacity-30" /></>;
@@ -92,15 +117,23 @@ export default function System() {
                   {typeof s === "object" && s !== null ? (
                     <span className="flex items-center gap-8">
                       {s.models?.chat ? <span className="whitespace-nowrap font-num text-caption text-dim-2">{s.models.chat}</span> : null}
-                      {s.breaker && s.breaker !== "closed" ? <Chip tone="stop" icon="alert">{s.breaker}</Chip> : null}
+                      {s.breaker && breakerKey(s.breaker) !== "closed" ? <Chip tone="stop" icon="alert">{breakerLabel(s.breaker)}</Chip> : null}
                       {s.configured ? <Status s="active" label={t("system.on")} /> : <Chip tone="draft" icon="pencil">{t("system.offline_fake")}</Chip>}
                     </span>
                   ) : typeof s === "boolean" ? (s ? <Status s="active" label={t("system.on")} /> : <Chip tone="draft" icon="pencil">{t("system.offline_fake")}</Chip>) : <Chip tone="off">{s}</Chip>}
                 </LedgerRow>
               ))}
             </ul>
+            {Object.entries(data.providers).map(([n, s]) => {
+              if (typeof s !== "object" || s === null) return null;
+              const h = health.data as Health | null;
+              // The provider object is the source; the agent health card only fills what it leaves out.
+              const err = s.last_error ?? h?.last_error;
+              const at = s.last_error_at ?? h?.last_error_at;
+              return <BreakerNote key={n} name={n.charAt(0).toUpperCase() + n.slice(1)} state={s.breaker} err={err} at={at} retry={s.retry_in_s} />;
+            })}
           </Panel>
-          <AgentPanel />
+          <AgentPanel health={health} />
           <Panel>
             <SectionLabel>{t("system.build")}</SectionLabel>
             <Facts className="mt-14" items={[{ label: t("system.version_k"), value: <span className="whitespace-nowrap font-num text-caption">{data.version}</span> }, { label: t("system.env"), value: <span className="whitespace-nowrap font-num text-caption">{data.env}</span> }, { label: t("system.console"), value: <span className="whitespace-nowrap font-num text-caption">{process.env.NEXT_PUBLIC_APP_VERSION}</span> }]} />

@@ -282,12 +282,14 @@ function Devices() {
         search={{ value: q, onChange: (v) => u.set({ q: v }), placeholder: t("devices.search"), label: t("devices.search") }}
       />
       {err ? <Notice className="mb-18" title={err} /> : null}
-      <div className="grid items-start gap-22 2xl:grid-cols-[minmax(0,1fr)_460px]">
+      <div className="grid items-start gap-22 min-[1840px]:grid-cols-[minmax(0,1fr)_460px]">
         <div className="flex min-w-0 flex-col gap-22">
           {error ? (
             <Notice title={errText(error)} body={t("common.nothing_lost")} onRetry={reload} />
           ) : (
             <Panel>
+              {/* Two columns only from 1840px, where the table and its four action buttons fit beside the camera card. Narrower, the camera card goes under the table. If a long name still widens the table, it scrolls here instead of running under the card. */}
+              <div className="overflow-x-auto">
               <DataTable
                 data={rows.slice(0, 100)}
                 columns={columns}
@@ -319,11 +321,12 @@ function Devices() {
                 shortcuts={{ group: t("devices.title"), primary: true, actions: [{ keys: "o", description: t("devices.camera_pick"), run: (d) => (d.status === "active" ? u.set({ selected: d.id }) : false) }] }}
                 emptyState={<EmptyState title={t("devices.empty")} action={<Button variant="ghost" onClick={() => setReg(true)}><Icon name="plus" size={15} />{t("devices.register")}</Button>} />}
               />
+              </div>
               {data ? <p className="m-0 mt-14 border-t border-rule pt-12 font-sans text-caption text-dim-2">{t("devices.showing", { n: Math.min(rows.length, 100), total: data.length })}</p> : null}
             </Panel>
           )}
         </div>
-        <div className="2xl:sticky 2xl:top-0">
+        <div className="min-[1840px]:sticky min-[1840px]:top-0">
           {cam ? (
             <CameraPanel id={cam.id} name={cam.name} />
           ) : (

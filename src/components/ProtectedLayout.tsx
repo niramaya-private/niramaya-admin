@@ -16,6 +16,7 @@ import { Mark } from "@/components/art/mark";
 import { OpenPaletteButton, ShortcutProvider, type NavCount } from "@/components/app/shortcuts";
 import { Rail } from "@/components/app/shell/Rail";
 import { useAuth } from "@/components/Auth";
+import { clock } from "@/components/app/format";
 import { t } from "@/i18n";
 
 /**
@@ -37,8 +38,9 @@ import { t } from "@/i18n";
  */
 
 export type Chain = { ok: boolean; checked: number; first_bad_id?: number; at: string } | null;
-type ShellCtx = { chain: Chain; verify: () => Promise<Chain> };
-const Ctx = createContext<ShellCtx>({ chain: null, verify: async () => null });
+/** `chainFailed`: the last check could not run at all (network or server). That is Unknown, never intact. */
+type ShellCtx = { chain: Chain; chainFailed: boolean; verify: () => Promise<Chain> };
+const Ctx = createContext<ShellCtx>({ chain: null, chainFailed: false, verify: async () => null });
 /** Pages that verify the chain tell the shell, so the chip and the banner never lie. */
 export const useShell = () => useContext(Ctx);
 
@@ -79,14 +81,18 @@ export function ProtectedLayout({ children }: { children: React.ReactNode }) {
   }, [pathname]);
 
   const [chain, setChain] = useState<Chain>(null);
+  const [chainFailed, setChainFailed] = useState(false);
   const verify = useCallback(async () => {
     try {
       const r = (await api<{ ok: boolean; checked: number; first_bad_id?: number }>("/api/admin/audit/verify")).data;
       const c = { ...r, at: new Date().toISOString() };
       setChain(c);
+      setChainFailed(false);
       sessionStorage.setItem(CHAIN_KEY, JSON.stringify(c));
       return c;
     } catch {
+      // The old result stays on screen with its own time; a first check that fails is shown as not checked.
+      setChainFailed(true);
       return null;
     }
   }, []);
@@ -102,7 +108,8 @@ export function ProtectedLayout({ children }: { children: React.ReactNode }) {
     }
     void verify();
   }, [verify]);
-  const broken = chain && !chain.ok;
+  // On the audit page the page itself carries the same alert with the Verify button beside it, so the shell does not stack a second copy.
+  const broken = chain && !chain.ok && pathname !== "/audit";
   const name = user?.name ?? user?.identifier ?? "";
   const startSignOut = () => {
     setSigningOut(true);
@@ -110,7 +117,7 @@ export function ProtectedLayout({ children }: { children: React.ReactNode }) {
   };
 
   return (
-    <Ctx.Provider value={{ chain, verify }}>
+    <Ctx.Provider value={{ chain, chainFailed, verify }}>
       <ShortcutProvider>
         {/*
           ONE SCROLLER PER BREAKPOINT. At `lg` and up the shell is exactly the viewport and
@@ -197,10 +204,10 @@ export function ProtectedLayout({ children }: { children: React.ReactNode }) {
             {broken ? (
               <Notice
                 className="mb-22 max-w-none"
-                title={t("chain.broken_title")}
+                title={chain?.first_bad_id ? t("chain.broken_title", { id: chain.first_bad_id.toLocaleString("en-IN") }) : t("chain.broken_title_unknown")}
                 body={
                   <>
-                    {t("chain.broken_body", { id: chain?.first_bad_id ?? 0 })}{" "}
+                    {chain?.first_bad_id ? t("chain.broken_body", { id: chain.first_bad_id.toLocaleString("en-IN"), time: clock(chain.at) }) : t("chain.broken_body_unknown", { time: clock(chain?.at) })}{" "}
                     <Link href="/audit" className="text-ink underline underline-offset-[3px]">
                       {t("chain.broken_link")}
                     </Link>

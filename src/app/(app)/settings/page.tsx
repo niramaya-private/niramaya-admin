@@ -7,7 +7,7 @@ import { useUrlState } from "@/lib/url-state";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/shadcn/button";
 import { Input } from "@/components/shadcn/input";
-import { Notice, Panel, SectionLabel, Skeleton, TitleBar } from "@/components/app/primitives";
+import { Notice, Panel, SectionLabel, Skeleton, TitleBar, onInkOutline, onInkSolid } from "@/components/app/primitives";
 import { Callout } from "@/components/app/blocks";
 import { Chip } from "@/components/app/chip";
 import { Field } from "@/components/app/form";
@@ -19,12 +19,20 @@ type Setting = { key: string; value: Record<string, string | number | boolean>; 
 type Vals = Record<string, Record<string, string | number | boolean>>;
 
 /** Only the fields with a numeric range keep their hint: the range is not obvious from the label. */
+/** The API lists fields alphabetically. The form reads better in the order a person fills a clinic in. */
+const ORDER = ["name", "address", "phone", "hours_note", "default_language", "idle_minutes", "max_break_glass_per_day"];
+const ordered = (fields: string[]) => [...fields].sort((a, b) => (ORDER.indexOf(a) + 1 || 99) - (ORDER.indexOf(b) + 1 || 99));
 const RANGED = new Set(["security.idle_minutes", "security.max_break_glass_per_day"]);
 
-function SettingField({ id, group, name, value, error, onChange }: { id: string; group: "clinic" | "security"; name: string; value: string; error?: string; onChange: (v: string) => void }) {
+/** `isSet` is false when the API holds no value for the field: the input stays empty and says so, so a blank never passes for a saved value. */
+function SettingField({ id, group, name, value, isSet, error, onChange }: { id: string; group: "clinic" | "security"; name: string; value: string; isSet: boolean; error?: string; onChange: (v: string) => void }) {
   return (
-    <Field id={id} label={t(`settings.${group}.${name}`)} helper={RANGED.has(`${group}.${name}`) ? t(`settings.${group}.${name}_hint`) : undefined}>
-      <Input id={id} type={group === "security" ? "number" : "text"} value={value} invalid={Boolean(error)} onChange={(e) => onChange(e.target.value)} />
+    <Field
+      id={id}
+      label={t(`settings.${group}.${name}`)}
+      helper={RANGED.has(`${group}.${name}`) ? t(`settings.${group}.${name}_hint`) : undefined}
+    >
+      <Input id={id} type={group === "security" ? "number" : "text"} value={value} placeholder={isSet ? undefined : t("settings.not_set")} invalid={Boolean(error)} onChange={(e) => onChange(e.target.value)} />
       {error ? <span role="alert" className="text-caption text-alert">{error}</span> : null}
     </Field>
   );
@@ -100,16 +108,18 @@ function Settings() {
           {section === "clinic" ? (
             <Panel>
               <SectionLabel>{t("settings.clinic.title")}</SectionLabel>
+              {clinic.data.allowed_fields.some((f) => saved.clinic?.[f] === undefined || saved.clinic[f] === "") ? <Callout className="mt-14" icon="dash" title={t("settings.not_set_note")} /> : null}
               <div className="mt-14 flex flex-col gap-18">
-                {clinic.data.allowed_fields.map((f) => <SettingField key={f} id={`${baseId}-clinic-${f}`} group="clinic" name={f} value={String(v.clinic[f] ?? "")} error={errs[`clinic.${f}`]} onChange={(x) => set("clinic", f, x)} />)}
+                {ordered(clinic.data.allowed_fields).map((f) => <SettingField key={f} id={`${baseId}-clinic-${f}`} group="clinic" name={f} value={String(v.clinic[f] ?? "")} isSet={saved.clinic?.[f] !== undefined && saved.clinic[f] !== ""} error={errs[`clinic.${f}`]} onChange={(x) => set("clinic", f, x)} />)}
               </div>
             </Panel>
           ) : null}
           {section === "security" ? (
             <Panel>
               <SectionLabel>{t("settings.security.title")}</SectionLabel>
+              {security.data.allowed_fields.some((f) => saved.security?.[f] === undefined || saved.security[f] === "") ? <Callout className="mt-14" icon="dash" title={t("settings.not_set_note")} /> : null}
               <div className="mt-14 flex flex-col gap-18">
-                {security.data.allowed_fields.map((f) => <SettingField key={f} id={`${baseId}-security-${f}`} group="security" name={f} value={String(v.security[f] ?? "")} error={errs[`security.${f}`]} onChange={(x) => set("security", f, x)} />)}
+                {ordered(security.data.allowed_fields).map((f) => <SettingField key={f} id={`${baseId}-security-${f}`} group="security" name={f} value={String(v.security[f] ?? "")} isSet={saved.security?.[f] !== undefined} error={errs[`security.${f}`]} onChange={(x) => set("security", f, x)} />)}
               </div>
             </Panel>
           ) : null}
@@ -134,8 +144,8 @@ function Settings() {
             <div role="region" aria-label={t("settings.unsaved")} className="sticky bottom-0 z-10 flex flex-wrap items-center gap-x-14 gap-y-8 rounded-panel border-hair border-ink bg-ink px-24 py-14 text-bg">
               <b className="font-semibold">{t("settings.unsaved_n", { n: changed.length })}</b>
               <span className="min-w-0 flex-1" />
-              <Button variant="ghost" size="sm" onClick={discard} disabled={busy}>{t("settings.discard")}</Button>
-              <Button size="sm" className="border-bg bg-bg text-ink hover:bg-ink-wash" busy={busy} onClick={save}>{t("settings.save_changes")}</Button>
+              <Button variant="ghost" size="sm" className={onInkOutline} onClick={discard} disabled={busy}>{t("settings.discard")}</Button>
+              <Button size="sm" className={onInkSolid} busy={busy} onClick={save}>{t("settings.save_changes")}</Button>
             </div>
           ) : null}
         </div>

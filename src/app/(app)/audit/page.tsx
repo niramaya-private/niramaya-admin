@@ -36,7 +36,7 @@ function Audit() {
   const from = u.get("from");
   const to = u.get("to");
   const [slot, setSlot] = useState<HTMLElement | null>(null);
-  const { chain, verify } = useShell();
+  const { chain, chainFailed, verify } = useShell();
   const { showToast } = useToast();
   const qs = new URLSearchParams({ limit: "50", ...(outcome ? { outcome } : {}), ...(actor ? { actor_role: actor } : {}), ...(q ? { q } : {}), ...(from ? { since: from } : {}), ...(to ? { until: to } : {}) });
   const first = useApi<AuditRow[]>(`/api/admin/audit?${qs}`);
@@ -157,13 +157,19 @@ function Audit() {
         }
       />
       {chain === null ? (
-        <Callout className="mb-22" icon="dash" title={t("chain.checking")} />
+        chainFailed ? (
+          <Callout className="mb-22" icon="dash" title={t("audit.chain_unchecked")} action={<Button size="sm" variant="ghost" busy={busy} onClick={runVerify}>{t("chain.retry")}</Button>}>{t("chain.unchecked")}</Callout>
+        ) : (
+          <Callout className="mb-22" icon="dash" title={t("chain.checking")} />
+        )
       ) : chain.ok ? (
         <Callout className="mb-22" icon="check" title={<span className="inline-flex items-center gap-10">{t("audit.intact", { time: clock(chain.at) })}<Chip tone="confirmed" icon="check">{t("status.confirmed")}</Chip></span>}>
           {t("audit.intact_body", { n: (checked?.n ?? chain.checked).toLocaleString("en-IN"), time: clock(chain.at), u: unsealed })}
         </Callout>
       ) : (
-        <Callout className="mb-22" tone="risk" icon="alert" title={t("audit.chain_bad")}>{t("audit.chain_bad_body", { id: chain.first_bad_id ?? 0 })}</Callout>
+        <Callout className="mb-22" tone="risk" icon="alert" title={chain.first_bad_id ? t("audit.chain_bad", { id: chain.first_bad_id.toLocaleString("en-IN") }) : t("chain.broken_title_unknown")}>
+          {chain.first_bad_id ? t("audit.chain_bad_body", { id: chain.first_bad_id.toLocaleString("en-IN"), time: clock(chain.at) }) : t("audit.chain_bad_body_unknown", { time: clock(chain.at) })}
+        </Callout>
       )}
       <FilterBar
         slotRef={setSlot}

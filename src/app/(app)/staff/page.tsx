@@ -8,7 +8,7 @@ import { useUrlState } from "@/lib/url-state";
 import type { Dept, Staff } from "@/lib/types";
 import { Button } from "@/components/shadcn/button";
 import { Input } from "@/components/shadcn/input";
-import { EmptyState, Notice, Panel, Skeleton, TitleBar } from "@/components/app/primitives";
+import { EmptyState, Notice, Panel, Skeleton, TitleBar, onInkBare, onInkOutline } from "@/components/app/primitives";
 import { Callout } from "@/components/app/blocks";
 import { Avatar, Chip, Status } from "@/components/app/chip";
 import { Icon } from "@/components/app/icons";
@@ -101,11 +101,11 @@ function StaffList() {
       {
         id: "name", header: t("staff.name"), accessorFn: (s) => s.name ?? s.identifier, enableHiding: false,
         cell: ({ row }) => (
-          <span className="inline-flex items-center gap-10">
+          <span className="flex min-w-0 items-center gap-10">
             <Avatar name={row.original.name ?? row.original.identifier} />
-            <span className="min-w-0">
-              <Link href={`/staff/${row.original.id}`} className="block font-semibold text-ink no-underline hover:underline">{row.original.name ?? row.original.identifier}</Link>
-              <span className="block text-caption text-dim-2">{row.original.identifier}</span>
+            <span className="min-w-0 flex-1">
+              <Link href={`/staff/${row.original.id}`} className="block truncate font-semibold text-ink no-underline hover:underline">{row.original.name ?? row.original.identifier}</Link>
+              <span className="block truncate text-caption text-dim-2" title={row.original.identifier}>{row.original.identifier}</span>
             </span>
           </span>
         ),
@@ -160,10 +160,10 @@ function StaffList() {
       {picked.size > 0 ? (
         <div role="region" aria-label={t("staff.bulk")} className="mb-18 flex flex-wrap items-center gap-x-14 gap-y-8 rounded-panel border-hair border-ink bg-ink px-24 py-14 text-bg">
           <b className="font-semibold">{t("staff.n_selected", { n: picked.size })}</b>
-          <Button size="sm" variant="ghost" busy={bulkBusy} onClick={() => bulk("signout")}>{t("staff.signout_all")}</Button>
-          <Button size="sm" variant="ghost" busy={bulkBusy} onClick={() => bulk("deactivate")}>{t("staff.deactivate")}</Button>
+          <Button size="sm" variant="ghost" className={onInkOutline} busy={bulkBusy} onClick={() => bulk("signout")}>{t("staff.signout_all")}</Button>
+          <Button size="sm" variant="ghost" className={onInkOutline} busy={bulkBusy} onClick={() => bulk("deactivate")}>{t("staff.deactivate")}</Button>
           <span className="min-w-0 flex-1 text-caption text-rail-dim">{t("staff.bulk_note")}</span>
-          <Button size="sm" variant="bare" className="text-bg hover:text-bg" onClick={() => setPicked(new Set())}>{t("common.cancel")}</Button>
+          <Button size="sm" variant="bare" className={onInkBare} onClick={() => setPicked(new Set())}>{t("common.cancel")}</Button>
         </div>
       ) : null}
       {list.error ? (
