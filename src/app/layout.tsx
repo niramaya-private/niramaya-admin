@@ -11,10 +11,16 @@ import { Providers } from "./providers";
 // Geist is the body face, Fraunces the page titles (shared with the doctor app), Noto carries Devanagari for Hindi.
 const devanagari = Noto_Sans_Devanagari({ subsets: ["devanagari"], variable: "--font-devanagari", display: "swap" });
 
+const TITLE = "Niramaya Admin";
+const DESCRIPTION = "Clinic management console: approvals, devices and the audit trail.";
+
 export const metadata: Metadata = {
-  title: { default: "Niramaya Admin", template: "%s · Niramaya Admin" },
-  description: "Clinic management console.",
+  metadataBase: new URL("https://nirmaya-admin.omrajpal.in"),
+  title: { default: TITLE, template: "%s · Niramaya Admin" },
+  description: DESCRIPTION,
   robots: { index: false, follow: false },
+  openGraph: { title: TITLE, description: DESCRIPTION, siteName: "Niramaya", type: "website", url: "/" },
+  twitter: { card: "summary_large_image", title: TITLE, description: DESCRIPTION },
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
