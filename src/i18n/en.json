@@ -782,5 +782,10 @@
   "devices.assigned_ok": "Assignment saved.",
   "error.APPROVAL_REASON_REQUIRED": "Say why you are declining this request.",
   "overview.l.errors": "Server errors, last 24 h",
-  "time.just_now": "just now"
+  "time.just_now": "just now",
+  "login.orb_approvals": "Approvals",
+  "login.orb_staff": "Staff",
+  "login.orb_devices": "Desk devices",
+  "login.orb_audit": "Audit trail",
+  "login.hero_title": "Run the clinic, safely"
 }
