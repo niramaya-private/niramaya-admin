@@ -10,7 +10,8 @@ import { Icon } from "@/components/app/icons";
 import { clock } from "@/components/app/format";
 import { errText, t } from "@/i18n";
 
-type Sys = { version: string; env: string; postgres: string; neo4j: string; storage: string; providers: Record<string, boolean | string> };
+type Model = { configured: boolean; breaker?: string; models?: Record<string, string> };
+type Sys = { version: string; env: string; postgres: string; neo4j: string; storage: string; providers: Record<string, boolean | string | Model> };
 
 type Health = Record<string, unknown>;
 type Interaction = Record<string, unknown>;
@@ -88,7 +89,13 @@ export default function System() {
             <ul className="m-0 mt-6 list-none p-0">
               {Object.entries(data.providers).map(([n, s]) => (
                 <LedgerRow key={n} label={n === "tts" ? "TTS" : n.charAt(0).toUpperCase() + n.slice(1)}>
-                  {typeof s === "boolean" ? (s ? <Status s="active" label={t("system.on")} /> : <Chip tone="draft" icon="pencil">{t("system.offline_fake")}</Chip>) : <Chip tone="off">{s}</Chip>}
+                  {typeof s === "object" && s !== null ? (
+                    <span className="flex items-center gap-8">
+                      {s.models?.chat ? <span className="whitespace-nowrap font-num text-caption text-dim-2">{s.models.chat}</span> : null}
+                      {s.breaker && s.breaker !== "closed" ? <Chip tone="stop" icon="alert">{s.breaker}</Chip> : null}
+                      {s.configured ? <Status s="active" label={t("system.on")} /> : <Chip tone="draft" icon="pencil">{t("system.offline_fake")}</Chip>}
+                    </span>
+                  ) : typeof s === "boolean" ? (s ? <Status s="active" label={t("system.on")} /> : <Chip tone="draft" icon="pencil">{t("system.offline_fake")}</Chip>) : <Chip tone="off">{s}</Chip>}
                 </LedgerRow>
               ))}
             </ul>
