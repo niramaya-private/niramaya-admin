@@ -56,10 +56,12 @@ export default function Drugs() {
   const c = cov.data;
   const total = Math.max(1, c.brands, c.interaction_pairs);
   const first = res?.brands[0];
+  // Brand names and interaction pairs come from an import. With none, the lookup can only answer from the curated list, and this says so.
+  const missing = c.brands === 0 || c.interaction_pairs === 0;
   const coverage = [
     { label: t("drugs.curated"), v: c.curated.drugs, max: c.curated.drugs, chip: <Chip tone="draft" icon="pencil">{t("drugs.curated_state", { rules: c.curated.interaction_rules })}</Chip> },
-    { label: t("drugs.brands"), v: c.brands, max: total, chip: <Chip tone="draft" icon="pencil">{t("status.not_reviewed")}</Chip> },
-    { label: t("drugs.pairs"), v: c.interaction_pairs, max: total, chip: <Chip tone="draft" icon="pencil">{t("status.not_reviewed")}</Chip> },
+    { label: t("drugs.brands"), v: c.brands, max: total, chip: c.brands === 0 ? <Chip tone="unknown" icon="dash">{t("drugs.not_imported")}</Chip> : <Chip tone="draft" icon="pencil">{t("status.not_reviewed")}</Chip> },
+    { label: t("drugs.pairs"), v: c.interaction_pairs, max: total, chip: c.interaction_pairs === 0 ? <Chip tone="unknown" icon="dash">{t("drugs.not_imported")}</Chip> : <Chip tone="draft" icon="pencil">{t("status.not_reviewed")}</Chip> },
   ];
   return (
     <>
@@ -104,17 +106,19 @@ export default function Drugs() {
         ) : null}
       </Panel>
 
-      <Callout className="my-22" tone="risk" icon="alert" title={t("drugs.coverage_note")}>{c.note}</Callout>
+      <Callout className="mt-22" tone="risk" icon="alert" title={t("drugs.coverage_note")}>{c.note}</Callout>
+      {missing ? <Callout className="mt-14" icon="dash" title={t(c.brands === 0 && c.interaction_pairs === 0 ? "drugs.missing_both" : c.brands === 0 ? "drugs.missing_brands" : "drugs.missing_pairs")} /> : null}
+      <div className="mb-22" />
       <Panel>
         <SectionLabel>{t("drugs.coverage")}</SectionLabel>
         <div className="mt-14 flex flex-col gap-18">
           {coverage.map((x) => (
             <div key={x.label}>
               <div className="mb-6 flex items-center justify-between gap-12"><b className="font-semibold">{x.label}</b><span className="flex items-center gap-10"><span className="font-num text-body-s">{n(x.v)}</span>{x.chip}</span></div>
-              <Bar percent={Math.max(2, (x.v / x.max) * 100)} fill="bg-ink" label={`${x.label}: ${n(x.v)}`} />
+              <Bar percent={x.v === 0 ? 0 : Math.max(2, (x.v / x.max) * 100)} fill="bg-ink" label={`${x.label}: ${n(x.v)}`} />
             </div>
           ))}
-          <p className="m-0 text-caption text-dim-2">{Object.entries(c.pairs_by_severity).map(([k, v]) => `${n(v)} ${k}`).join(", ")}. {t("drugs.ingredients")}: {n(c.ingredients)}.</p>
+          <p className="m-0 text-caption text-dim-2">{[Object.entries(c.pairs_by_severity).map(([k, v]) => `${n(v)} ${k}`).join(", "), `${t("drugs.ingredients")}: ${n(c.ingredients)}`].filter(Boolean).join(". ")}.</p>
         </div>
       </Panel>
       <Panel className="mt-22">

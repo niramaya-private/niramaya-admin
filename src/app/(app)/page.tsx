@@ -28,7 +28,7 @@ const greeting = () => {
 
 export default function Overview() {
   const { user } = useAuth();
-  const { chain, verify } = useShell();
+  const { chain, chainFailed, verify } = useShell();
   const d = useApi<Dash>("/api/admin/dashboard");
   const a = useApi<ApprovalRow[]>("/api/admin/approvals?status=pending");
   const bg = useApi<BG[]>("/api/admin/break-glass?unreviewed=true");
@@ -125,7 +125,7 @@ export default function Overview() {
       </section>
       <p className="m-0 mt-14 inline-flex items-center gap-8 rounded-pill border-hair border-rule bg-surface px-14 py-6 text-caption font-medium text-ink">
         <Icon name={chain && !chain.ok ? "alert" : "check"} size={13} className={chain && !chain.ok ? "text-alert" : "text-pine-2"} />
-        {chain ? (chain.ok ? t("chain.ok", { time: clock(chain.at) }) : t("chain.broken")) : t("chain.checking")}
+        {chain ? (chain.ok ? t("chain.ok", { time: clock(chain.at) }) : t("chain.broken")) : chainFailed ? t("audit.chain_unchecked") : t("chain.checking")}
       </p>
 
       <Panel className="mt-22">
@@ -195,7 +195,7 @@ export default function Overview() {
               {chain ? (
                 <Chip tone={chain.ok ? "confirmed" : "stop"} icon={chain.ok ? "check" : "alert"}>{chain.ok ? t("overview.l.sealed", { time: clock(chain.at) }) : t("chain.broken")}</Chip>
               ) : (
-                <Chip tone="unknown" icon="dash">{t("chain.checking")}</Chip>
+                <Chip tone="unknown" icon="dash">{chainFailed ? t("audit.chain_unchecked") : t("chain.checking")}</Chip>
               )}
             </LedgerRow>
             <LedgerRow label={t("overview.l.bg")}>{x.break_glass_unreviewed}</LedgerRow>

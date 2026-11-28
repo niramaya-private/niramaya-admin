@@ -62,6 +62,14 @@ export function heroButtonClass(tone: HeaderTone, variant: "solid" | "ghost" = "
 }
 
 /**
+ * Buttons that sit on an ink (dark pine) bar, such as the bulk bar and the unsaved changes bar. The normal ghost button is ink on
+ * transparent, which vanishes there, and the default focus ring is ink too. These keep 4.5:1 text and a mint focus ring.
+ */
+export const onInkOutline = "border-bg bg-transparent text-bg hover:bg-rail-wash focus-visible:outline-mint";
+export const onInkSolid = "border-bg bg-bg text-ink hover:bg-ink-wash focus-visible:outline-mint";
+export const onInkBare = "text-bg hover:text-bg underline-offset-[3px] hover:underline focus-visible:outline-mint";
+
+/**
  * The slim top of an Instrument, Ledger or Index page: the one `h1`, an optional
  * meta line under it, actions on the right and an optional `leading` slot above the
  * title (the month switcher sits there on a month-scoped page).
