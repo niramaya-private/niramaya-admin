@@ -1,7 +1,7 @@
 "use client";
 import { createContext, useCallback, useContext, useEffect, useRef, useState } from "react";
 import { usePathname, useRouter } from "next/navigation";
-import { api, ApiError, authEvents, tokenStore } from "@/lib/api";
+import { api, ApiError, authEvents, tokenStore, IDLE_MS } from "@/lib/api";
 import type { Tokens } from "@/lib/types";
 import { Button } from "@/components/shadcn/button";
 import { Modal, Skeleton } from "@/components/app/primitives";
@@ -12,7 +12,6 @@ type User = Tokens["user"];
 type Ctx = { user: User | null; signIn: (tk: Tokens) => void; signOut: () => Promise<void> };
 const AuthCtx = createContext<Ctx>({ user: null, signIn: () => undefined, signOut: async () => undefined });
 export const useAuth = () => useContext(AuthCtx);
-const IDLE_MS = 20 * 60 * 1000;
 const WARN_MS = 2 * 60 * 1000;  // the warning dialog shows this long before sign out
 
 export function AuthProvider({ children }: { children: React.ReactNode }) {
@@ -51,13 +50,16 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       if (alive) setReady(true);
     })();
     const out = () => { setUser(null); router.replace("/login"); };
+    const other = (e: StorageEvent) => { if (e.key === "niramaya.admin.tokens" && !e.newValue) out(); };  // another tab signed out
     authEvents.addEventListener("signed-out", out);
-    return () => { alive = false; authEvents.removeEventListener("signed-out", out); };
+    window.addEventListener("storage", other);
+    return () => { alive = false; authEvents.removeEventListener("signed-out", out); window.removeEventListener("storage", other); };
   }, [router]);
 
   useEffect(() => { // an unattended admin screen signs itself out
     if (!user) return;
-    const reset = () => { clearTimeout(idle.current); clearTimeout(warnT.current); setWarn(false); warnT.current = setTimeout(() => setWarn(true), IDLE_MS - WARN_MS); idle.current = setTimeout(() => { void signOut(); }, IDLE_MS); };
+    let lastTouch = 0;
+    const reset = () => { const now = Date.now(); if (now - lastTouch > 10_000) { lastTouch = now; tokenStore.touch(); } clearTimeout(idle.current); clearTimeout(warnT.current); setWarn(false); warnT.current = setTimeout(() => setWarn(true), IDLE_MS - WARN_MS); idle.current = setTimeout(() => { void signOut(); }, IDLE_MS); };
     reset();
     const evs = ["pointerdown", "keydown", "scroll"] as const;
     evs.forEach((e) => window.addEventListener(e, reset, { passive: true }));

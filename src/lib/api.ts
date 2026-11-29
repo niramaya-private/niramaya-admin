@@ -5,16 +5,25 @@ export class ApiError extends Error {
   }
 }
 
-// sessionStorage, not localStorage: closing the tab ends an admin session.
+// localStorage, so a reload or a new tab keeps the session, with the idle rule kept: 20 minutes without activity in any tab ends it.
+// The last activity time is stored next to the tokens and checked on every read, so a closed laptop cannot be reopened hours later.
 const KEY = "niramaya.admin.tokens";
+const ACTIVE = "niramaya.admin.active";
+export const IDLE_MS = 20 * 60 * 1000;
 type Stored = { access: string; refresh: string };
 export const tokenStore = {
   get(): Stored | null {
     if (typeof window === "undefined") return null;
-    try { return JSON.parse(sessionStorage.getItem(KEY) ?? "null"); } catch { return null; }
+    try {
+      const tok: Stored | null = JSON.parse(localStorage.getItem(KEY) ?? "null");
+      if (!tok) return null;
+      if (Date.now() - Number(localStorage.getItem(ACTIVE) ?? 0) > IDLE_MS) { this.clear(); return null; }
+      return tok;
+    } catch { return null; }
   },
-  set(t: Stored) { sessionStorage.setItem(KEY, JSON.stringify(t)); },
-  clear() { sessionStorage.removeItem(KEY); },
+  set(t: Stored) { try { localStorage.setItem(KEY, JSON.stringify(t)); this.touch(); } catch { /* storage blocked: the session lasts until the page closes */ } },
+  touch() { try { localStorage.setItem(ACTIVE, String(Date.now())); } catch { /* ignore */ } },
+  clear() { try { localStorage.removeItem(KEY); localStorage.removeItem(ACTIVE); sessionStorage.removeItem(KEY); } catch { /* ignore */ } },
 };
 export const authEvents = new EventTarget();
 
