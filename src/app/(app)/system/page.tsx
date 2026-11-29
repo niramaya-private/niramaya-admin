@@ -1,5 +1,5 @@
 "use client";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useApi } from "@/lib/use-api";
 import { Button } from "@/components/shadcn/button";
 import { Notice, Panel, SectionLabel, Skeleton, TitleBar } from "@/components/app/primitives";
@@ -19,14 +19,28 @@ type Interaction = Record<string, unknown>;
 /** "half-open" and "half_open" are the same state. Anything the API sends that is not one of the three is shown as it came. */
 const breakerKey = (b: string | undefined) => (b ?? "").toLowerCase().replace(/-/g, "_");
 const breakerLabel = (b: string | undefined) => (["closed", "half_open", "open"].includes(breakerKey(b)) ? t(`system.breaker.${breakerKey(b)}`) : String(b ?? ""));
-const KNOWN_ERR = new Set(["LLM_QUOTA", "QUOTA", "KEY_REJECTED", "HTTP", "OPEN"]);
+const KNOWN_ERR = new Set(["LLM_QUOTA", "QUOTA", "KEY_REJECTED", "HTTP", "NETWORK", "BAD_RESPONSE", "OPEN"]);
 /** The last error as a clause: the code in words when it is a known one, and the time when the API gives it. Nothing is guessed when it gives neither. */
 function lastError(code: unknown, at: unknown): string {
   const c = typeof code === "string" && code ? code : null;
   const time = typeof at === "number" ? new Date(at * 1000).toISOString() : typeof at === "string" && at ? at : null;
   if (!c) return t("system.last_error_none");
   const words = KNOWN_ERR.has(c) ? t(`system.err.${c}`) : c;
-  return time ? t("system.last_error_at", { code: c, words, time: clock(time) }) : t("system.last_error", { code: c, words });
+  return time ? t("system.last_error_at", { words, time: clock(time) }) : t("system.last_error", { words });
+}
+
+/** Seconds left until the breaker retries. It ticks locally and re-anchors when the server value changes, so a data refresh changes the number and nothing else (plain text, no transition). */
+function RetryIn({ s }: { s: number }) {
+  const until = useRef(0);
+  const [, tick] = useState(0);
+  const last = useRef<number | null>(null);
+  if (last.current !== s) { last.current = s; until.current = Date.now() + s * 1000; }
+  useEffect(() => {
+    const id = setInterval(() => tick((n) => n + 1), 1000);
+    return () => clearInterval(id);
+  }, []);
+  const left = Math.max(0, Math.ceil((until.current - Date.now()) / 1000));
+  return <>{left > 0 ? t("system.retry_in", { s: left }) : ""}</>;
 }
 
 /** Says in words what a model breaker that is not closed means, and what the model last reported. */
@@ -35,8 +49,8 @@ function BreakerNote({ name, state, err, at, retry }: { name: string; state: str
   if (k !== "half_open" && k !== "open") return null;
   return (
     <Callout className="mt-14" tone="risk" icon="alert" title={t(`system.breaker_title.${k}`, { name })}>
-      <span className="block">{t(`system.breaker_note.${k}`, { retry: retry ? t("system.retry_in", { s: retry }) : "" })}</span>
-      <span className="mt-4 block font-num text-caption">{lastError(err, at)}</span>
+      <span className="block">{t(`system.breaker_note.${k}`)}</span>
+      <span className="mt-4 block font-num text-caption">{lastError(err, at)}{k === "open" && retry ? <> <RetryIn s={retry} /></> : null}</span>
     </Callout>
   );
 }
@@ -49,7 +63,7 @@ const text = (v: unknown) => (v == null ? "" : typeof v === "object" ? "" : Stri
 function AgentPanel({ health }: { health: ReturnType<typeof useApi<Health>> }) {
   const log = useApi<Interaction[]>("/api/admin/agent/interactions?limit=10");
   const down = !!health.error;
-  const entries = health.data && typeof health.data === "object" ? Object.entries(health.data).filter(([, v]) => typeof v !== "object") : [];
+  const entries = health.data && typeof health.data === "object" ? Object.entries(health.data).filter(([k, v]) => typeof v !== "object" && !["last_error", "last_error_at", "retry_in_s"].includes(k)) : [];
   const rows = Array.isArray(log.data) ? log.data : [];
   return (
     <Panel>
